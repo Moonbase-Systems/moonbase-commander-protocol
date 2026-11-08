@@ -2,16 +2,17 @@
   "name": "moonbase-commander-protocol",
   "private": true,
   "version": "0.1.0",
-  "workspaces": [
-    "ts",
-    "sandbox"
-  ],
+  "packageManager": "pnpm@10.33.0",
   "scripts": {
+    "preinstall": "npx only-allow pnpm",
     "gen": "tools/gen.sh",
-    "test": "npm run test --workspace @moonbase/commander-protocol && npm run test:c",
+    "test": "pnpm --filter @moonbase/commander-protocol test && pnpm test:c",
     "test:c": "cmake -S tests/c -B build/tests && cmake --build build/tests && ctest --test-dir build/tests --output-on-failure",
-    "vectors": "npm run vectors --workspace @moonbase/commander-protocol",
-    "e2e": "npm run e2e --workspace sandbox",
+    "vectors": "pnpm --filter @moonbase/commander-protocol vectors",
+    "e2e": "pnpm --filter sandbox e2e",
     "check": "tools/check-vectors.sh"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild"]
   }
 }

@@ -31,7 +31,7 @@ Poza repozytorium zostają magistrala I2C na pogo, protokół FaderBuddy i NDEF.
 Wymaga `protoc` i Pythona z pakietem `protobuf`.
 
 ```bash
-npm install
+pnpm install
 tools/gen.sh
 ```
 
@@ -40,17 +40,19 @@ Wygenerowane pliki są w repozytorium. Po zmianie `.proto` generuje się je pono
 Wektory:
 
 ```bash
-npm run vectors
+pnpm vectors
 ```
 
 ## Testy
 
 ```bash
-npm test
-npm run e2e
+pnpm test
+pnpm e2e
 ```
 
-`npm test` puszcza vitest i test C (gcc, nanopb) na tych samych plikach z `vectors/`. Playwright w `npm run e2e` rozmawia z wirtualnym urządzeniem w przeglądarce, bez płytki.
+Sandbox bez płytki: `pnpm --filter sandbox dev`, potem http://127.0.0.1:4173.
+
+`pnpm test` puszcza vitest i test C (gcc, nanopb) na tych samych plikach z `vectors/`. Playwright w `pnpm e2e` rozmawia z wirtualnym urządzeniem w przeglądarce, bez płytki.
 
 ## Vendoring do firmware
 

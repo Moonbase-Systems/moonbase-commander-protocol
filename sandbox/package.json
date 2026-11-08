@@ -9,7 +9,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@moonbase/commander-protocol": "0.1.0"
+    "@moonbase/commander-protocol": "workspace:*"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1",

@@ -15,9 +15,9 @@ python3 "$NANOPB_GEN" \
     --strip-path \
     "$PROTO"
 
-PLUGIN="$ROOT/node_modules/.bin/protoc-gen-es"
+PLUGIN="$ROOT/ts/node_modules/.bin/protoc-gen-es"
 if [[ ! -x "$PLUGIN" ]]; then
-    echo "protoc-gen-es not found. Run npm install from the repo root." >&2
+    echo "protoc-gen-es not found. Run pnpm install from the repo root." >&2
     exit 1
 fi
 
