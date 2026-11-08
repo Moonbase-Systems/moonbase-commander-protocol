@@ -1,0 +1,10 @@
+moonbase.commander.v1.Hello.device_id max_size:16
+moonbase.commander.v1.KeyFace.label max_length:16
+moonbase.commander.v1.ScreenWidgets.active_scene max_length:32
+moonbase.commander.v1.ScreenWidgets.next_scene max_length:32
+moonbase.commander.v1.ScreenWidgets.profile_name max_length:32
+moonbase.commander.v1.ScreenWidgets.levels max_count:8
+moonbase.commander.v1.Profile.name max_length:24
+moonbase.commander.v1.Profile.mappings max_count:32
+moonbase.commander.v1.ProfileList.profiles max_count:8
+moonbase.commander.v1.AssetBegin.name max_length:32

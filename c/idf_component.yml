@@ -1,0 +1,3 @@
+version: "0.1.0"
+description: Moonbase Commander host protocol (envelope, nanopb messages, MIDI projection)
+dependencies: {}

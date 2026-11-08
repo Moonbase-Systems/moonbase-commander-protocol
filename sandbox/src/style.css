@@ -1,0 +1,76 @@
+:root {
+  color: #e7e1d6;
+  background: #1c1915;
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 24px;
+}
+
+header h1,
+section h2 {
+  font-weight: 560;
+  letter-spacing: 0;
+}
+
+header p,
+p {
+  color: #b7aa98;
+}
+
+main {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+section,
+pre {
+  background: #26221c;
+  border: 1px solid #3a332a;
+  padding: 16px;
+}
+
+.keys,
+.faces,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+button {
+  background: #3a332a;
+  color: inherit;
+  border: 1px solid #5c5144;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+button[aria-pressed="true"] {
+  background: #5c4a32;
+}
+
+.faces div,
+dd {
+  min-width: 88px;
+  padding: 8px;
+  background: #14120f;
+}
+
+.screen {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 6px 12px;
+  margin: 0 0 12px;
+}
+
+pre {
+  min-height: 180px;
+  overflow: auto;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+}

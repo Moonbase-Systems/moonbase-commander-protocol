@@ -1,0 +1,242 @@
+syntax = "proto3";
+
+package moonbase.commander.v1;
+
+// Host link of Moonbase Commander. The USB envelope is not this file:
+// see docs/envelope.md. MIDI is not this schema: see docs/modes.md.
+
+enum Role {
+  ROLE_UNSPECIFIED = 0;
+  ROLE_CORE = 1;
+  ROLE_DECK = 2;
+}
+
+enum LinkMode {
+  LINK_MODE_UNSPECIFIED = 0;
+  LINK_MODE_USB_MIDI = 1;
+  LINK_MODE_USB_SERIAL = 2;
+  LINK_MODE_WIFI = 3;
+  LINK_MODE_BLUETOOTH = 4;
+}
+
+enum KeyUiState {
+  KEY_UI_STATE_UNSPECIFIED = 0;
+  KEY_UI_STATE_IDLE = 1;
+  KEY_UI_STATE_PRESSED = 2;
+  KEY_UI_STATE_ACTIVE = 3;
+  KEY_UI_STATE_DISABLED = 4;
+  KEY_UI_STATE_WARNING = 5;
+}
+
+enum PowerState {
+  POWER_STATE_UNSPECIFIED = 0;
+  POWER_STATE_FULL = 1;
+  POWER_STATE_LIMITED = 2;
+  POWER_STATE_PD_REQUIRED = 3;
+  POWER_STATE_PD_TOO_WEAK = 4;
+}
+
+enum PortKind {
+  PORT_KIND_UNSPECIFIED = 0;
+  PORT_KIND_DATA = 1;
+  PORT_KIND_PD = 2;
+}
+
+enum BatteryState {
+  BATTERY_STATE_UNSPECIFIED = 0;
+  BATTERY_STATE_DISCHARGING = 1;
+  BATTERY_STATE_CHARGING = 2;
+  BATTERY_STATE_FULL = 3;
+}
+
+enum ChargeSpeed {
+  CHARGE_SPEED_UNSPECIFIED = 0;
+  CHARGE_SPEED_SLOW = 1;
+  CHARGE_SPEED_NORMAL = 2;
+  CHARGE_SPEED_FAST = 3;
+}
+
+enum TransportState {
+  TRANSPORT_STATE_UNSPECIFIED = 0;
+  TRANSPORT_STATE_IDLE = 1;
+  TRANSPORT_STATE_LIVE = 2;
+  TRANSPORT_STATE_PAUSED = 3;
+}
+
+enum DirectorMode {
+  DIRECTOR_MODE_UNSPECIFIED = 0;
+  DIRECTOR_MODE_AUTO = 1;
+  DIRECTOR_MODE_MANUAL = 2;
+}
+
+enum ErrorCode {
+  ERROR_CODE_UNSPECIFIED = 0;
+  ERROR_CODE_BAD_LENGTH = 1;
+  ERROR_CODE_BAD_CRC = 2;
+  ERROR_CODE_UNKNOWN_MESSAGE = 3;
+  ERROR_CODE_BAD_VERSION = 4;
+  ERROR_CODE_NOT_ALLOWED = 5;
+}
+
+enum Action {
+  ACTION_UNSPECIFIED = 0;
+  ACTION_RECALL_SCENE = 1;
+  ACTION_VOLUME = 2;
+  ACTION_MUTE = 3;
+  ACTION_STREAM_START = 4;
+  ACTION_STREAM_STOP = 5;
+  ACTION_SCREEN_LAYOUT = 6;
+  ACTION_MANUAL_OVERRIDE = 7;
+}
+
+message Hello {
+  Role role = 1;
+  bytes device_id = 2;
+  uint32 key_count = 3;
+  uint32 fw_version = 4;
+  LinkMode link_mode = 5;
+  uint32 protocol_version = 6;
+}
+
+message HelloAck {
+  uint32 protocol_version = 1;
+  bool accepted = 2;
+}
+
+message KeyEvent {
+  uint32 index = 1;
+  bool down = 2;
+}
+
+message EncoderEvent {
+  uint32 index = 1;
+  bool click = 2;
+  oneof motion {
+    uint32 value = 3;
+    int32 delta = 4;
+  }
+}
+
+message FaderEvent {
+  uint32 index = 1;
+  uint32 position = 2;
+  bool touch = 3;
+  bool stall = 4;
+}
+
+message PowerContract {
+  uint32 millivolts = 1;
+  uint32 milliamps = 2;
+}
+
+message PowerVerdict {
+  PowerState state = 1;
+  PortKind port = 2;
+  PowerContract contract = 3;
+  uint32 min_supply_watts = 4;
+}
+
+message BatteryStatus {
+  uint32 percent = 1;
+  BatteryState state = 2;
+  uint32 eta_minutes = 3;
+  ChargeSpeed charge_speed = 4;
+}
+
+message Error {
+  ErrorCode code = 1;
+  uint32 detail = 2;
+}
+
+message KeyFace {
+  uint32 index = 1;
+  KeyUiState state = 2;
+  uint32 icon_id = 3;
+  string label = 4;
+}
+
+message Level {
+  uint32 channel = 1;
+  uint32 level = 2;
+}
+
+message ScreenWidgets {
+  string active_scene = 1;
+  string next_scene = 2;
+  TransportState transport = 3;
+  repeated Level levels = 4;
+  DirectorMode director = 5;
+  string profile_name = 6;
+  PowerVerdict power = 7;
+  BatteryStatus battery = 8;
+  LinkMode link = 9;
+  bool battery_present = 10;
+}
+
+message ControlMapping {
+  uint32 control_id = 1;
+  Action action = 2;
+  uint32 parameter = 3;
+}
+
+message Profile {
+  uint32 id = 1;
+  string name = 2;
+  repeated ControlMapping mappings = 3;
+}
+
+message ProfileList {
+  repeated Profile profiles = 1;
+  uint32 active_id = 2;
+}
+
+message ProfileActivate {
+  uint32 id = 1;
+}
+
+message ProfileStore {
+  Profile profile = 1;
+}
+
+message AssetBegin {
+  uint32 asset_id = 1;
+  uint32 total_length = 2;
+  uint32 crc32 = 3;
+  string name = 4;
+}
+
+message AssetAbort {
+  uint32 asset_id = 1;
+}
+
+message FirmwareUpdateBegin {
+  uint32 total_length = 1;
+  uint32 crc32 = 2;
+  uint32 fw_version = 3;
+}
+
+message FirmwareUpdateCommit {
+  uint32 crc32 = 1;
+}
+
+message CommanderMessage {
+  oneof body {
+    Hello hello = 1;
+    HelloAck hello_ack = 2;
+    KeyEvent key_event = 3;
+    EncoderEvent encoder_event = 4;
+    FaderEvent fader_event = 5;
+    PowerVerdict power_verdict = 6;
+    BatteryStatus battery_status = 7;
+    Error error = 8;
+    KeyFace key_face = 9;
+    ScreenWidgets screen_widgets = 10;
+    ProfileList profile_list = 11;
+    ProfileActivate profile_activate = 12;
+    ProfileStore profile_store = 13;
+    AssetBegin asset_begin = 14;
+    AssetAbort asset_abort = 15;
+    FirmwareUpdateBegin firmware_update_begin = 16;
+    FirmwareUpdateCommit firmware_update_commit = 17;
+  }
+}

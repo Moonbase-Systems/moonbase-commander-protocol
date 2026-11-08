@@ -1,0 +1,33 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install protoc 36.1
+        run: |
+          curl -fsSL -o /tmp/protoc.zip https://github.com/protocolbuffers/protobuf/releases/download/v36.1/protoc-36.1-linux-x86_64.zip
+          sudo unzip -o /tmp/protoc.zip -d /usr/local
+          protoc --version
+      - run: python3 -m pip install "protobuf>=6"
+      - run: npm ci
+      - name: Regenerated sources match the commit
+        run: |
+          tools/gen.sh
+          git diff --exit-code
+      - run: npm test
+      - name: Install Playwright
+        run: npx playwright install --with-deps chromium
+        working-directory: sandbox
+      - run: npm run e2e

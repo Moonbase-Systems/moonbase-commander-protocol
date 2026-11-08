@@ -1,0 +1,10 @@
+node_modules/
+dist/
+build/
+test-results/
+playwright-report/
+blob-report/
+.vite/
+*.tsbuildinfo
+__pycache__/
+tools/nanopb/generator/proto/nanopb_pb2.py

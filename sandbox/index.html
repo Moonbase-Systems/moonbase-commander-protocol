@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Commander protocol sandbox</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Sandbox protokołu</h1>
+      <p>Web Serial i urządzenie wirtualne. Te same ramki, bez płytki.</p>
+    </header>
+    <main>
+      <section>
+        <h2>Klawisze</h2>
+        <div class="keys">
+          <button type="button" data-testid="key-0" data-key="0">Klawisz 0</button>
+          <button type="button" data-testid="key-1" data-key="1">Klawisz 1</button>
+          <button type="button" data-testid="key-2" data-key="2">Klawisz 2</button>
+        </div>
+        <div class="faces">
+          <div data-testid="key-face-0">—</div>
+          <div data-testid="key-face-1">—</div>
+          <div data-testid="key-face-2">—</div>
+        </div>
+      </section>
+      <section>
+        <h2>Ekran 7 cali</h2>
+        <dl class="screen">
+          <dt>Werdykt</dt>
+          <dd data-testid="power-label">brak</dd>
+          <dt>Profil</dt>
+          <dd data-testid="profile-name">brak</dd>
+          <dt>Scena</dt>
+          <dd data-testid="scene-name">brak</dd>
+        </dl>
+        <div class="row">
+          <button type="button" data-testid="power-full">Pełna moc</button>
+          <button type="button" data-testid="power-limited">Ograniczona</button>
+          <button type="button" data-testid="power-pd">Wymagany PD</button>
+          <button type="button" data-testid="power-weak">Za słaby PD</button>
+        </div>
+        <div class="row">
+          <button type="button" data-testid="scenario-profile">Zapisz profil</button>
+          <button type="button" data-testid="scenario-widgets">Wyślij pulpit</button>
+          <button type="button" data-testid="bad-frame">Zła ramka</button>
+        </div>
+        <p data-testid="error-label"></p>
+      </section>
+      <section>
+        <h2>Łącze</h2>
+        <div class="row">
+          <button type="button" data-testid="serial-connect">Web Serial</button>
+          <button type="button" data-testid="midi-toggle" aria-pressed="false">Projekcja MIDI</button>
+        </div>
+        <p data-testid="serial-status">Serial zamknięty. Wirtualne urządzenie działa lokalnie.</p>
+        <p data-testid="midi-line"></p>
+      </section>
+    </main>
+    <pre data-testid="log"></pre>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
