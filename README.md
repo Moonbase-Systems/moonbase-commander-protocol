@@ -50,7 +50,7 @@ pnpm test
 pnpm e2e
 ```
 
-Sandbox bez płytki: `pnpm --filter sandbox dev`, potem http://127.0.0.1:4173.
+Sandbox bez płytki: `pnpm dev`, potem http://127.0.0.1:4173.
 
 `pnpm test` puszcza vitest i test C (gcc, nanopb) na tych samych plikach z `vectors/`. Playwright w `pnpm e2e` rozmawia z wirtualnym urządzeniem w przeglądarce, bez płytki.
 

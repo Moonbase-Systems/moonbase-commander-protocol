@@ -5,6 +5,7 @@
   "packageManager": "pnpm@10.33.0",
   "scripts": {
     "preinstall": "npx only-allow pnpm",
+    "dev": "pnpm --filter sandbox dev",
     "gen": "tools/gen.sh",
     "test": "pnpm --filter @moonbase/commander-protocol test && pnpm test:c",
     "test:c": "cmake -S tests/c -B build/tests && cmake --build build/tests && ctest --test-dir build/tests --output-on-failure",
