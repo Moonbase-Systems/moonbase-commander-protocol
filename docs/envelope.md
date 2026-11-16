@@ -15,7 +15,7 @@ Wielobajtowe liczby są little-endian. Długość ramki to dokładnie 8 + `lengt
 
 `flags` bit 0 (`0x01`) oznacza body surowe (`RAW`). Bit wyzerowany oznacza body Protobuf (`PROTO`). Pozostałe bity są zarezerwowane i w wersji 1 muszą być zerem. Ustawiony bit zarezerwowany jest odrzucany jak zła wersja, żeby stary odbiorca nie połknął ramki, której nie rozumie.
 
-`seq` jest numerem ramki nadawcy. Każda strona liczy własny ciąg. Odbiorca nie sortuje po nim w tej wersji. Pole jest w kopercie, żeby późniejsza sesja szyfrowana nie musiała zmieniać układu.
+`seq` jest numerem ramki nadawcy. Każda strona liczy własny ciąg. Odbiorca nie sortuje po nim w tej wersji. Pole nie jest licznikiem sesji szyfrowanej. 16 bitów zawinęłoby się po 65 536 ramkach i powtórzyło wektor inicjujący AES-GCM. Sesja po Wi-Fi i Bluetooth niesie więc własny 64-bitowy licznik w nagłówku ramki sesji, a koperta, razem z `seq` i CRC, jest jej zaszyfrowaną treścią ([modes.md](./modes.md)).
 
 CRC-16/CCITT-FALSE (wielomian `0x1021`, stan początkowy `0xFFFF`, bez odbicia i bez xor na końcu) liczy się z `version`, `flags`, `seq`, `length` i `body`. Pole `crc16` do rachunku nie wchodzi. Sprawdzian dla ASCII `123456789` to `0x29B1`.
 
