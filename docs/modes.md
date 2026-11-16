@@ -8,6 +8,8 @@ Port Data modułu głównego jako USB CDC. Przeglądarka otwiera go przez Web Se
 
 Ten tryb niesie cały katalog: zdarzenia, twarze klawiszy, widżety ekranu 7 cali, profile, werdykt zasilania, baterię, assety i aktualizację firmware.
 
+Kabel jest też jedną z trzech metod parowania Studio z urządzeniem. Studio nie czyta NFC, więc ustala klucz długoterminowy kablem, porównaniem kodu albo kodem QR przez telefon (overview w `moonbase-commander`, rozdział 2.4). Wiadomości parowania po Web Serial dopiero trafią do tego katalogu.
+
 Sandbox w tym repo udowadnia ten tryb. Wirtualne urządzenie działa bez płytki. Przycisk Web Serial jest do ręcznego sprawdzenia, gdy w porcie jest CDC.
 
 ## Wi-Fi i aplikacja towarzysząca
@@ -37,5 +39,6 @@ Ta droga świadomie nie niesie: `KeyFace`, `ScreenWidgets`, profili, `AssetBegin
 - Lokalny I2C płytki FaderBuddy, protokół v5, adres `0x20`, z tym samym CRC-16.
 - Wiadomość NDEF i token parowania (128 bitów, ważny 10 s).
 - Zestawienie sesji szyfrowanej, drogi Wi-Fi i wybór drogi: certyfikat WSS urządzenia, sygnalizacja WebRTC, przekaźnik, tryb Bridge.
+- Parowanie Studio kodem na ekranie i kodem QR przez telefon.
 
 Wynik polityki mocy wchodzi tu jako `PowerVerdict`. Rachunek budżetu zostaje we firmware modułu głównego.
