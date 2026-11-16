@@ -12,7 +12,7 @@ Sandbox w tym repo udowadnia ten tryb. Wirtualne urządzenie działa bez płytki
 
 ## Wi-Fi i aplikacja towarzysząca
 
-Te same bajty koperty, w środku już zestawionej sesji. Transportem z przeglądarki jest WSS. Wewnątrz niego biegnie sesja zakończona w urządzeniu: ECDH P-256, HKDF z tokenem NFC, potwierdzenie HMAC i AES-GCM. Cała koperta jest treścią jawną jednej ramki sesji. Ramka sesji niesie własny 64-bitowy licznik, z którego powstaje wektor inicjujący AES-GCM. `seq` z koperty tej roli nie pełni (patrz [envelope.md](./envelope.md)). Zestawienie sesji nie jest częścią tego repozytorium, opisuje je overview w `moonbase-commander`, rozdział 4. Bluetooth odpiętego decka też niesie tę kopertę w tej samej sesji, nie osobny schemat. Deck w `Hello` ma rolę `deck`, moduł główny rolę `core`.
+Te same bajty koperty, w środku już zestawionej sesji. Transportem z przeglądarki jest jedna z dróg Wi-Fi: WSS w LAN, WebRTC DataChannel (niezawodny i uporządkowany), przekaźnik przez serwer Moonbase albo Bridge na `127.0.0.1`. Każda droga niesie ramki sesji jako wiadomości binarne, jedna ramka na wiadomość. Wewnątrz biegnie sesja zakończona w urządzeniu: ECDH P-256, HKDF z tokenem NFC, potwierdzenie HMAC i AES-GCM. Koperta i ramka sesji są takie same na każdej drodze. Cała koperta jest treścią jawną jednej ramki sesji. Ramka sesji niesie własny 64-bitowy licznik, z którego powstaje wektor inicjujący AES-GCM. `seq` z koperty tej roli nie pełni (patrz [envelope.md](./envelope.md)). Zestawienie sesji nie jest częścią tego repozytorium, opisuje je overview w `moonbase-commander`, rozdział 4. Bluetooth odpiętego decka też niesie tę kopertę w tej samej sesji, nie osobny schemat. Deck w `Hello` ma rolę `deck`, moduł główny rolę `core`.
 
 ## Web MIDI
 
@@ -36,6 +36,6 @@ Ta droga świadomie nie niesie: `KeyFace`, `ScreenWidgets`, profili, `AssetBegin
 - Magistrala I2C na pogo między ESP32-P4 a RP2040, razem z CRC tej magistrali (ten sam CRC-16/CCITT-FALSE co koperta, liczony też z adresu I2C).
 - Lokalny I2C płytki FaderBuddy, protokół v5, adres `0x20`, z tym samym CRC-16.
 - Wiadomość NDEF i token parowania (128 bitów, ważny 10 s).
-- Zestawienie sesji szyfrowanej i certyfikat WSS urządzenia.
+- Zestawienie sesji szyfrowanej, drogi Wi-Fi i wybór drogi: certyfikat WSS urządzenia, sygnalizacja WebRTC, przekaźnik, tryb Bridge.
 
 Wynik polityki mocy wchodzi tu jako `PowerVerdict`. Rachunek budżetu zostaje we firmware modułu głównego.
