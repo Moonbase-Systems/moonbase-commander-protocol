@@ -28,6 +28,7 @@ import {
   ResultCode,
   Role,
   SettingsSchema,
+  Theme,
   UpdateState,
   textBytes,
   type CommanderMessage,
@@ -88,6 +89,7 @@ function defaultSettings(): Settings {
     deckSleepMinutes: 10,
     rawMeasurements: false,
     deviceName: "Commander",
+    theme: Theme.DARK,
   });
 }
 
@@ -114,6 +116,7 @@ export class VirtualCommander {
   identified?: Uint8Array;
 
   private modules: Module[];
+  private hostTheme = Theme.DARK;
   private link?: Link;
   private readonly listeners = new Set<() => void>();
   private readonly holds = new Map<string, ReturnType<typeof setTimeout>>();
@@ -137,6 +140,12 @@ export class VirtualCommander {
 
   get freeBytes(): number {
     return this.storageBytes - [...this.files.values()].reduce((sum, file) => sum + file.content.length, 0);
+  }
+
+  /** The theme on the screens now. With THEME_HOST it is the last one of Studio, also after the cable is out. */
+  get theme(): Theme.DARK | Theme.LIGHT {
+    const chosen = this.settings.theme === Theme.HOST ? this.hostTheme : this.settings.theme;
+    return chosen === Theme.LIGHT ? Theme.LIGHT : Theme.DARK;
   }
 
   get onAir(): boolean {
@@ -320,6 +329,7 @@ export class VirtualCommander {
         break;
       case "sessionState":
         this.session = body.value;
+        this.hostTheme = body.value.hostTheme || this.hostTheme;
         break;
       case "levels":
         this.levels = body.value.levels;
@@ -463,7 +473,7 @@ export class VirtualCommander {
   }
 
   private writeSettings(change: Settings, answer: (code: ResultCode) => void): void {
-    if ((change.brightnessPercent ?? 0) > 100 || textBytes(change.deviceName ?? "") > LIMITS.deviceName) {
+    if ((change.brightnessPercent ?? 0) > 100 || !(Theme[change.theme ?? Theme.DARK] && change.theme !== Theme.UNSPECIFIED) || textBytes(change.deviceName ?? "") > LIMITS.deviceName) {
       answer(ResultCode.BAD_VALUE);
       return;
     }

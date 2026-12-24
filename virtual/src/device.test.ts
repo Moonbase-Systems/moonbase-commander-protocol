@@ -14,6 +14,7 @@ import {
   RequestKind,
   ResultCode,
   PROTOCOL_VERSION,
+  Theme,
   type CommanderMessage,
   type MessageCase,
   type MessageValue,
@@ -268,6 +269,19 @@ describe("settings, pairing and firmware", () => {
     expect(await code(host.command({ case: "settings", value: { sounds: true } }))).toBe(ResultCode.OK);
     expect(last("settings")).toMatchObject({ sounds: true, brightnessPercent: 70, deviceName: "Commander" });
     expect(await code(host.command({ case: "settings", value: { brightnessPercent: 101 } }))).toBe(ResultCode.BAD_VALUE);
+  });
+
+  it("choose the theme, or follow the one of Studio and keep it without the cable", async () => {
+    const { host, wire, device } = await connected();
+    const choose = (theme: Theme) => code(host.command({ case: "settings", value: { theme } }));
+    host.send({ case: "sessionState", value: { hostTheme: Theme.LIGHT } });
+    await later();
+    expect(device.theme).toBe(Theme.DARK);
+    expect(await choose(Theme.UNSPECIFIED)).toBe(ResultCode.BAD_VALUE);
+    expect(await choose(Theme.HOST)).toBe(ResultCode.OK);
+    expect(device.theme).toBe(Theme.LIGHT);
+    wire.unplug();
+    expect(device.theme).toBe(Theme.LIGHT);
   });
 
   it("pair on the cable and forget on request", async () => {

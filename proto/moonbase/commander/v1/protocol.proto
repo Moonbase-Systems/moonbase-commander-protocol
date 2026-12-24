@@ -288,6 +288,15 @@ message Channel {
   uint32 color = 3;
 }
 
+// Colours of the 7 inch screen and of the key faces.
+enum Theme {
+  THEME_UNSPECIFIED = 0;
+  THEME_DARK = 1;
+  THEME_LIGHT = 2;
+  // The one of the host. Not a value of SessionState.host_theme.
+  THEME_HOST = 3;
+}
+
 message SessionState {
   string active_scene = 1;
   string next_scene = 2;
@@ -295,6 +304,8 @@ message SessionState {
   Output recording = 4;
   Director director = 5;
   repeated Channel channels = 6;
+  // What Studio shows now: THEME_DARK or THEME_LIGHT.
+  Theme host_theme = 7;
 }
 
 // ---- Actions and profiles ----
@@ -670,6 +681,7 @@ message Settings {
   optional uint32 deck_sleep_minutes = 6;
   optional bool raw_measurements = 7;
   optional string device_name = 8;
+  optional Theme theme = 9;
 }
 
 message FaderCalibrate {
