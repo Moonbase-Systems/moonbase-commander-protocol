@@ -1,12 +1,27 @@
 name: ci
 
+# Runner: the repository variable CI_RUNNER_X64 (ci-x64 = the self-hosted runners on the home server) picks the
+# runner; without it the job runs on GitHub-hosted ubuntu-24.04. A self-hosted runner has no sudo, so every tool
+# goes to a folder of the job.
+
 on:
   push:
+    branches: [main]
   pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   host:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER_X64 || 'ubuntu-24.04' }}
+    timeout-minutes: 20
+    env:
+      PUB_CACHE: ${{ github.workspace }}/.pub-cache
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v6
@@ -17,18 +32,34 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install protoc 36.1
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: "3.10"
+      - name: Install the generators
         run: |
-          curl -fsSL -o /tmp/protoc.zip https://github.com/protocolbuffers/protobuf/releases/download/v36.1/protoc-36.1-linux-x86_64.zip
-          sudo unzip -o /tmp/protoc.zip -d /usr/local
-          protoc --version
-      - run: python3 -m pip install "protobuf>=6"
+          curl -fsSL -o "$RUNNER_TEMP/protoc.zip" https://github.com/protocolbuffers/protobuf/releases/download/v36.1/protoc-36.1-linux-x86_64.zip
+          python3 -m zipfile -e "$RUNNER_TEMP/protoc.zip" "$RUNNER_TEMP/protoc"
+          chmod +x "$RUNNER_TEMP/protoc/bin/protoc"
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install "protobuf>=6"
+          dart pub global activate protoc_plugin 25.1.0
+          echo "$RUNNER_TEMP/protoc/bin" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          echo "$PUB_CACHE/bin" >> "$GITHUB_PATH"
       - run: pnpm install --frozen-lockfile
-      - name: Regenerated sources match the commit
+      - name: Regenerated sources and vectors match the commit
         run: |
           tools/gen.sh
-          git diff --exit-code
+          pnpm vectors
+          git add -AN . && git diff --exit-code
+      - run: pnpm --filter @moonbase/commander-protocol typecheck
       - run: pnpm test
-      - name: Install Playwright
-        run: pnpm --filter sandbox exec playwright install --with-deps chromium
+      - name: Dart
+        working-directory: dart
+        run: |
+          dart pub get
+          dart analyze --fatal-infos
+          dart test
+      - name: Install the browser
+        run: pnpm --filter sandbox exec playwright install chromium
       - run: pnpm e2e

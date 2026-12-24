@@ -1,10 +1,65 @@
-moonbase.commander.v1.Hello.device_id max_size:16
-moonbase.commander.v1.KeyFace.label max_length:16
-moonbase.commander.v1.ScreenWidgets.active_scene max_length:32
-moonbase.commander.v1.ScreenWidgets.next_scene max_length:32
-moonbase.commander.v1.ScreenWidgets.profile_name max_length:32
-moonbase.commander.v1.ScreenWidgets.levels max_count:8
-moonbase.commander.v1.Profile.name max_length:24
-moonbase.commander.v1.Profile.mappings max_count:32
+# max_length counts bytes of UTF-8, and a Polish letter takes two.
+# UIDs, file and pairing identifiers: 8 bytes. Identifiers of the Studio project: UUID text, 36 characters.
+moonbase.commander.v1.ControlRef.module_uid max_size:8
+moonbase.commander.v1.Module.uid max_size:8
+moonbase.commander.v1.Module.bay_uid max_size:8
+moonbase.commander.v1.Inventory.modules max_count:16
+moonbase.commander.v1.Identify.module_uid max_size:8
+moonbase.commander.v1.Hello.device_uid max_size:8
+moonbase.commander.v1.Hello.name max_length:32
+
+moonbase.commander.v1.ControlState.text max_length:24
+moonbase.commander.v1.StateUpdate.controls max_count:32
+moonbase.commander.v1.Levels.levels max_count:8
+moonbase.commander.v1.Director.reason max_length:48
+moonbase.commander.v1.Channel.label max_length:24
+moonbase.commander.v1.SessionState.active_scene max_length:48
+moonbase.commander.v1.SessionState.next_scene max_length:48
+moonbase.commander.v1.SessionState.channels max_count:8
+
+moonbase.commander.v1.Action.target_id max_length:40
+moonbase.commander.v1.Action.parameter max_length:24
+moonbase.commander.v1.Mapping.label max_length:24
+moonbase.commander.v1.KeyFace.label max_length:24
+moonbase.commander.v1.KeyFace.file_off max_size:8
+moonbase.commander.v1.KeyFace.file_on max_size:8
+moonbase.commander.v1.KeyFace.source_id max_length:40
+moonbase.commander.v1.Profile.name max_length:32
+moonbase.commander.v1.Profile.mappings max_count:128
+moonbase.commander.v1.Profile.faces max_count:72
+moonbase.commander.v1.Profile.widgets max_count:12
+moonbase.commander.v1.ProfileInfo.name max_length:32
 moonbase.commander.v1.ProfileList.profiles max_count:8
-moonbase.commander.v1.AssetBegin.name max_length:32
+moonbase.commander.v1.KeyPage.module_uid max_size:8
+
+moonbase.commander.v1.KeyFile.id max_size:8
+moonbase.commander.v1.KeyFile.name max_length:32
+moonbase.commander.v1.KeyFileList.files max_count:32
+moonbase.commander.v1.KeyFileDelete.id max_size:8
+moonbase.commander.v1.CameraStill.source_id max_length:40
+moonbase.commander.v1.FirmwareImage.signature max_size:64
+moonbase.commander.v1.FirmwareInstall.module_uid max_size:8
+moonbase.commander.v1.FirmwareStatus.module_uid max_size:8
+
+moonbase.commander.v1.PowerStatus.edges max_count:2
+moonbase.commander.v1.BatteryStatus.module_uid max_size:8
+moonbase.commander.v1.Settings.device_name max_length:32
+
+moonbase.commander.v1.WifiNetwork.ssid max_length:32
+moonbase.commander.v1.WifiScan.networks max_count:16
+moonbase.commander.v1.WifiJoin.ssid max_length:32
+moonbase.commander.v1.WifiJoin.password max_length:64
+moonbase.commander.v1.WifiForget.ssid max_length:32
+moonbase.commander.v1.WifiStatus.ssid max_length:32
+moonbase.commander.v1.WifiStatus.address max_length:45
+moonbase.commander.v1.RouteSettings.order max_count:6
+moonbase.commander.v1.RouteSettings.disabled max_count:6
+moonbase.commander.v1.PairingOffer.public_key max_size:65
+moonbase.commander.v1.PairingOffer.name max_length:32
+moonbase.commander.v1.Pairing.id max_size:8
+moonbase.commander.v1.Pairing.name max_length:32
+moonbase.commander.v1.PairingList.pairings max_count:8
+moonbase.commander.v1.PairingRemove.id max_size:8
+
+moonbase.commander.v1.ModuleDiagnostics.module_uid max_size:8
+moonbase.commander.v1.Diagnostics.modules max_count:16

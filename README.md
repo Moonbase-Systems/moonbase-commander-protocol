@@ -2,16 +2,16 @@
 
 Kontrakt łącza między Moonbase Commanderem a aplikacjami, przede wszystkim stroną w przeglądarce. Deck jest rolą `deck` w `Hello`, nie osobnym protokołem.
 
-To jest zakres CMD-8. Firmware trzech klawiszy (CMD-10) i firmware ekranu 7 cali (CMD-11) biorą stąd bibliotekę C. Strona hosta bierze paczkę TypeScript. To repozytorium nie flashuje MCU i nie zawiera mostka Rust.
+Firmware modułów bierze stąd bibliotekę C, Studio paczkę TypeScript, a aplikacja na telefon paczkę Dart. To repozytorium nie wgrywa niczego do mikrokontrolerów.
 
 ## Co jest na drucie
 
-Protobuf opisuje zdarzenia i stan. Koperta USB jest osobno: wersja, flagi, numer, długość, CRC-16 i body. Duży asset i kawałek firmware idą ramką surową, nie polem `bytes`.
+Protobuf opisuje zdarzenia i stan. Koperta USB jest osobno: wersja, flagi, numer, długość, CRC-16 i body. Profile, pliki klawiszy, obrazy z kamer i firmware idą transferem w ramkach surowych, nie polem `bytes`.
 
 Dokumenty:
 
-- [docs/envelope.md](docs/envelope.md) — układ koperty i body surowe
-- [docs/messages.md](docs/messages.md) — katalog v1
+- [docs/envelope.md](docs/envelope.md) — układ koperty, strumień i transfery
+- [docs/messages.md](docs/messages.md) — katalog wiadomości
 - [docs/modes.md](docs/modes.md) — Serial, MIDI, Wi-Fi
 
 MIDI Class-Compliant nie używa tego schematu. Tablica projekcji jest w dokumencie trybów.
@@ -23,12 +23,13 @@ Poza repozytorium zostają magistrala I2C na pogo, protokół FaderBuddy i NDEF.
 - `proto/moonbase/commander/v1/protocol.proto` — źródło wiadomości
 - `c/` — komponent ESP-IDF `mb_commander_protocol`, razem z nanopb 0.4.9.1
 - `ts/` — paczka `@moonbase/commander-protocol`
+- `dart/` — paczka `moonbase_commander_protocol`
 - `sandbox/` — strona Vite do Web Serial i urządzenia wirtualnego
-- `vectors/` — wspólne ramki, które C i TypeScript muszą odtworzyć
+- `vectors/` — wspólne ramki, które C, TypeScript i Dart muszą odtworzyć
 
 ## Generowanie
 
-Wymaga `protoc` i Pythona z pakietem `protobuf`.
+Wymaga `protoc` 36.1, Pythona z pakietem `protobuf` i generatora Darta: `dart pub global activate protoc_plugin 25.1.0`, z `~/.pub-cache/bin` w `PATH`.
 
 ```bash
 pnpm install
@@ -47,15 +48,16 @@ pnpm vectors
 
 ```bash
 pnpm test
+(cd dart && dart pub get && dart test)
 pnpm e2e
 ```
 
 Sandbox bez płytki: `pnpm dev`, potem http://127.0.0.1:4173.
 
-`pnpm test` puszcza vitest i test C (gcc, nanopb) na tych samych plikach z `vectors/`. Playwright w `pnpm e2e` rozmawia z wirtualnym urządzeniem w przeglądarce, bez płytki.
+`pnpm test` puszcza vitest i test C (gcc, nanopb), a `dart test` paczkę Dart, na tych samych plikach z `vectors/`. Nowa wiadomość bez wektora nie przechodzi testu. Playwright w `pnpm e2e` rozmawia z wirtualnym urządzeniem w przeglądarce, bez płytki.
 
 ## Vendoring do firmware
 
 Skopiować katalog `c/` jako komponent ESP-IDF albo dodać to repozytorium submodule i wskazać `c/` w `EXTRA_COMPONENT_DIRS`. Pinout S3 i P4 zostaje w repozytoriach firmware. Aplikacji do flashowania tu nie ma.
 
-Nanopb jest w `c/third_party/nanopb` (licencja zlib, `LICENSE.txt`). `CommanderMessage` z pełną listą profili zajmuje kilka kilobajtów. We firmware trzymać ją statycznie, nie na małym stosie zadania.
+Nanopb jest w `c/third_party/nanopb` (licencja zlib, `LICENSE.txt`). `CommanderMessage` zajmuje około 2,5 KB, a `Profile` około 32 KB. We firmware trzymać je statycznie albo w PSRAM, nie na stosie zadania.

@@ -108,36 +108,39 @@ mb_status_t mb_envelope_decode(const uint8_t *in, size_t in_len, uint8_t *versio
     return MB_OK;
 }
 
-mb_status_t mb_raw_body_encode(uint8_t *out, size_t out_cap, size_t *out_len, uint32_t offset,
+mb_status_t mb_raw_body_encode(uint8_t *out, size_t out_cap, size_t *out_len, uint16_t transfer_id, uint32_t offset,
                                const uint8_t *data, uint16_t data_len) {
     if (out == NULL || out_len == NULL || (data == NULL && data_len != 0)) {
         return MB_ERR_BAD_LENGTH;
     }
-    const size_t total = 4u + data_len;
+    const size_t total = (size_t)MB_RAW_HEADER_SIZE + data_len;
     if (total > MB_ENVELOPE_MAX_BODY) {
         return MB_ERR_BAD_LENGTH;
     }
     if (out_cap < total) {
         return MB_ERR_NO_SPACE;
     }
-    write_u32(out, offset);
+    write_u16(out, transfer_id);
+    write_u16(out + 2, 0);
+    write_u32(out + 4, offset);
     if (data_len != 0) {
-        memcpy(out + 4, data, data_len);
+        memcpy(out + MB_RAW_HEADER_SIZE, data, data_len);
     }
     *out_len = total;
     return MB_OK;
 }
 
-mb_status_t mb_raw_body_decode(const uint8_t *body, uint16_t body_len, uint32_t *offset, const uint8_t **data,
-                               uint16_t *data_len) {
-    if (body == NULL || offset == NULL || data == NULL || data_len == NULL) {
+mb_status_t mb_raw_body_decode(const uint8_t *body, uint16_t body_len, uint16_t *transfer_id, uint32_t *offset,
+                               const uint8_t **data, uint16_t *data_len) {
+    if (body == NULL || transfer_id == NULL || offset == NULL || data == NULL || data_len == NULL) {
         return MB_ERR_BAD_LENGTH;
     }
-    if (body_len < 4) {
+    if (body_len < MB_RAW_HEADER_SIZE || read_u16(body + 2) != 0) {
         return MB_ERR_BAD_LENGTH;
     }
-    *offset = read_u32(body);
-    *data = body + 4;
-    *data_len = (uint16_t)(body_len - 4);
+    *transfer_id = read_u16(body);
+    *offset = read_u32(body + 4);
+    *data = body + MB_RAW_HEADER_SIZE;
+    *data_len = (uint16_t)(body_len - MB_RAW_HEADER_SIZE);
     return MB_OK;
 }

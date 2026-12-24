@@ -10,7 +10,180 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file protocol.proto.
  */
 export const file_protocol: GenFile = /*@__PURE__*/
-  fileDesc("Cg5wcm90b2NvbC5wcm90bxIVbW9vbmJhc2UuY29tbWFuZGVyLnYxIroBCgVIZWxsbxIpCgRyb2xlGAEgASgOMhsubW9vbmJhc2UuY29tbWFuZGVyLnYxLlJvbGUSEQoJZGV2aWNlX2lkGAIgASgMEhEKCWtleV9jb3VudBgDIAEoDRISCgpmd192ZXJzaW9uGAQgASgNEjIKCWxpbmtfbW9kZRgFIAEoDjIfLm1vb25iYXNlLmNvbW1hbmRlci52MS5MaW5rTW9kZRIYChBwcm90b2NvbF92ZXJzaW9uGAYgASgNIjYKCEhlbGxvQWNrEhgKEHByb3RvY29sX3ZlcnNpb24YASABKA0SEAoIYWNjZXB0ZWQYAiABKAgiJwoIS2V5RXZlbnQSDQoFaW5kZXgYASABKA0SDAoEZG93bhgCIAEoCCJYCgxFbmNvZGVyRXZlbnQSDQoFaW5kZXgYASABKA0SDQoFY2xpY2sYAiABKAgSDwoFdmFsdWUYAyABKA1IABIPCgVkZWx0YRgEIAEoBUgAQggKBm1vdGlvbiJLCgpGYWRlckV2ZW50Eg0KBWluZGV4GAEgASgNEhAKCHBvc2l0aW9uGAIgASgNEg0KBXRvdWNoGAMgASgIEg0KBXN0YWxsGAQgASgIIjYKDVBvd2VyQ29udHJhY3QSEgoKbWlsbGl2b2x0cxgBIAEoDRIRCgltaWxsaWFtcHMYAiABKA0iwQEKDFBvd2VyVmVyZGljdBIwCgVzdGF0ZRgBIAEoDjIhLm1vb25iYXNlLmNvbW1hbmRlci52MS5Qb3dlclN0YXRlEi0KBHBvcnQYAiABKA4yHy5tb29uYmFzZS5jb21tYW5kZXIudjEuUG9ydEtpbmQSNgoIY29udHJhY3QYAyABKAsyJC5tb29uYmFzZS5jb21tYW5kZXIudjEuUG93ZXJDb250cmFjdBIYChBtaW5fc3VwcGx5X3dhdHRzGAQgASgNIqMBCg1CYXR0ZXJ5U3RhdHVzEg8KB3BlcmNlbnQYASABKA0SMgoFc3RhdGUYAiABKA4yIy5tb29uYmFzZS5jb21tYW5kZXIudjEuQmF0dGVyeVN0YXRlEhMKC2V0YV9taW51dGVzGAMgASgNEjgKDGNoYXJnZV9zcGVlZBgEIAEoDjIiLm1vb25iYXNlLmNvbW1hbmRlci52MS5DaGFyZ2VTcGVlZCJHCgVFcnJvchIuCgRjb2RlGAEgASgOMiAubW9vbmJhc2UuY29tbWFuZGVyLnYxLkVycm9yQ29kZRIOCgZkZXRhaWwYAiABKA0iagoHS2V5RmFjZRINCgVpbmRleBgBIAEoDRIwCgVzdGF0ZRgCIAEoDjIhLm1vb25iYXNlLmNvbW1hbmRlci52MS5LZXlVaVN0YXRlEg8KB2ljb25faWQYAyABKA0SDQoFbGFiZWwYBCABKAkiJwoFTGV2ZWwSDwoHY2hhbm5lbBgBIAEoDRINCgVsZXZlbBgCIAEoDSKhAwoNU2NyZWVuV2lkZ2V0cxIUCgxhY3RpdmVfc2NlbmUYASABKAkSEgoKbmV4dF9zY2VuZRgCIAEoCRI4Cgl0cmFuc3BvcnQYAyABKA4yJS5tb29uYmFzZS5jb21tYW5kZXIudjEuVHJhbnNwb3J0U3RhdGUSLAoGbGV2ZWxzGAQgAygLMhwubW9vbmJhc2UuY29tbWFuZGVyLnYxLkxldmVsEjUKCGRpcmVjdG9yGAUgASgOMiMubW9vbmJhc2UuY29tbWFuZGVyLnYxLkRpcmVjdG9yTW9kZRIUCgxwcm9maWxlX25hbWUYBiABKAkSMgoFcG93ZXIYByABKAsyIy5tb29uYmFzZS5jb21tYW5kZXIudjEuUG93ZXJWZXJkaWN0EjUKB2JhdHRlcnkYCCABKAsyJC5tb29uYmFzZS5jb21tYW5kZXIudjEuQmF0dGVyeVN0YXR1cxItCgRsaW5rGAkgASgOMh8ubW9vbmJhc2UuY29tbWFuZGVyLnYxLkxpbmtNb2RlEhcKD2JhdHRlcnlfcHJlc2VudBgKIAEoCCJmCg5Db250cm9sTWFwcGluZxISCgpjb250cm9sX2lkGAEgASgNEi0KBmFjdGlvbhgCIAEoDjIdLm1vb25iYXNlLmNvbW1hbmRlci52MS5BY3Rpb24SEQoJcGFyYW1ldGVyGAMgASgNIlwKB1Byb2ZpbGUSCgoCaWQYASABKA0SDAoEbmFtZRgCIAEoCRI3CghtYXBwaW5ncxgDIAMoCzIlLm1vb25iYXNlLmNvbW1hbmRlci52MS5Db250cm9sTWFwcGluZyJSCgtQcm9maWxlTGlzdBIwCghwcm9maWxlcxgBIAMoCzIeLm1vb25iYXNlLmNvbW1hbmRlci52MS5Qcm9maWxlEhEKCWFjdGl2ZV9pZBgCIAEoDSIdCg9Qcm9maWxlQWN0aXZhdGUSCgoCaWQYASABKA0iPwoMUHJvZmlsZVN0b3JlEi8KB3Byb2ZpbGUYASABKAsyHi5tb29uYmFzZS5jb21tYW5kZXIudjEuUHJvZmlsZSJRCgpBc3NldEJlZ2luEhAKCGFzc2V0X2lkGAEgASgNEhQKDHRvdGFsX2xlbmd0aBgCIAEoDRINCgVjcmMzMhgDIAEoDRIMCgRuYW1lGAQgASgJIh4KCkFzc2V0QWJvcnQSEAoIYXNzZXRfaWQYASABKA0iTgoTRmlybXdhcmVVcGRhdGVCZWdpbhIUCgx0b3RhbF9sZW5ndGgYASABKA0SDQoFY3JjMzIYAiABKA0SEgoKZndfdmVyc2lvbhgDIAEoDSIlChRGaXJtd2FyZVVwZGF0ZUNvbW1pdBINCgVjcmMzMhgBIAEoDSKcCAoQQ29tbWFuZGVyTWVzc2FnZRItCgVoZWxsbxgBIAEoCzIcLm1vb25iYXNlLmNvbW1hbmRlci52MS5IZWxsb0gAEjQKCWhlbGxvX2FjaxgCIAEoCzIfLm1vb25iYXNlLmNvbW1hbmRlci52MS5IZWxsb0Fja0gAEjQKCWtleV9ldmVudBgDIAEoCzIfLm1vb25iYXNlLmNvbW1hbmRlci52MS5LZXlFdmVudEgAEjwKDWVuY29kZXJfZXZlbnQYBCABKAsyIy5tb29uYmFzZS5jb21tYW5kZXIudjEuRW5jb2RlckV2ZW50SAASOAoLZmFkZXJfZXZlbnQYBSABKAsyIS5tb29uYmFzZS5jb21tYW5kZXIudjEuRmFkZXJFdmVudEgAEjwKDXBvd2VyX3ZlcmRpY3QYBiABKAsyIy5tb29uYmFzZS5jb21tYW5kZXIudjEuUG93ZXJWZXJkaWN0SAASPgoOYmF0dGVyeV9zdGF0dXMYByABKAsyJC5tb29uYmFzZS5jb21tYW5kZXIudjEuQmF0dGVyeVN0YXR1c0gAEi0KBWVycm9yGAggASgLMhwubW9vbmJhc2UuY29tbWFuZGVyLnYxLkVycm9ySAASMgoIa2V5X2ZhY2UYCSABKAsyHi5tb29uYmFzZS5jb21tYW5kZXIudjEuS2V5RmFjZUgAEj4KDnNjcmVlbl93aWRnZXRzGAogASgLMiQubW9vbmJhc2UuY29tbWFuZGVyLnYxLlNjcmVlbldpZGdldHNIABI6Cgxwcm9maWxlX2xpc3QYCyABKAsyIi5tb29uYmFzZS5jb21tYW5kZXIudjEuUHJvZmlsZUxpc3RIABJCChBwcm9maWxlX2FjdGl2YXRlGAwgASgLMiYubW9vbmJhc2UuY29tbWFuZGVyLnYxLlByb2ZpbGVBY3RpdmF0ZUgAEjwKDXByb2ZpbGVfc3RvcmUYDSABKAsyIy5tb29uYmFzZS5jb21tYW5kZXIudjEuUHJvZmlsZVN0b3JlSAASOAoLYXNzZXRfYmVnaW4YDiABKAsyIS5tb29uYmFzZS5jb21tYW5kZXIudjEuQXNzZXRCZWdpbkgAEjgKC2Fzc2V0X2Fib3J0GA8gASgLMiEubW9vbmJhc2UuY29tbWFuZGVyLnYxLkFzc2V0QWJvcnRIABJLChVmaXJtd2FyZV91cGRhdGVfYmVnaW4YECABKAsyKi5tb29uYmFzZS5jb21tYW5kZXIudjEuRmlybXdhcmVVcGRhdGVCZWdpbkgAEk0KFmZpcm13YXJlX3VwZGF0ZV9jb21taXQYESABKAsyKy5tb29uYmFzZS5jb21tYW5kZXIudjEuRmlybXdhcmVVcGRhdGVDb21taXRIAEIGCgRib2R5KjoKBFJvbGUSFAoQUk9MRV9VTlNQRUNJRklFRBAAEg0KCVJPTEVfQ09SRRABEg0KCVJPTEVfREVDSxACKoQBCghMaW5rTW9kZRIZChVMSU5LX01PREVfVU5TUEVDSUZJRUQQABIWChJMSU5LX01PREVfVVNCX01JREkQARIYChRMSU5LX01PREVfVVNCX1NFUklBTBACEhIKDkxJTktfTU9ERV9XSUZJEAMSFwoTTElOS19NT0RFX0JMVUVUT09USBAEKqkBCgpLZXlVaVN0YXRlEhwKGEtFWV9VSV9TVEFURV9VTlNQRUNJRklFRBAAEhUKEUtFWV9VSV9TVEFURV9JRExFEAESGAoUS0VZX1VJX1NUQVRFX1BSRVNTRUQQAhIXChNLRVlfVUlfU1RBVEVfQUNUSVZFEAMSGQoVS0VZX1VJX1NUQVRFX0RJU0FCTEVEEAQSGAoUS0VZX1VJX1NUQVRFX1dBUk5JTkcQBSqSAQoKUG93ZXJTdGF0ZRIbChdQT1dFUl9TVEFURV9VTlNQRUNJRklFRBAAEhQKEFBPV0VSX1NUQVRFX0ZVTEwQARIXChNQT1dFUl9TVEFURV9MSU1JVEVEEAISGwoXUE9XRVJfU1RBVEVfUERfUkVRVUlSRUQQAxIbChdQT1dFUl9TVEFURV9QRF9UT09fV0VBSxAEKksKCFBvcnRLaW5kEhkKFVBPUlRfS0lORF9VTlNQRUNJRklFRBAAEhIKDlBPUlRfS0lORF9EQVRBEAESEAoMUE9SVF9LSU5EX1BEEAIqgAEKDEJhdHRlcnlTdGF0ZRIdChlCQVRURVJZX1NUQVRFX1VOU1BFQ0lGSUVEEAASHQoZQkFUVEVSWV9TVEFURV9ESVNDSEFSR0lORxABEhoKFkJBVFRFUllfU1RBVEVfQ0hBUkdJTkcQAhIWChJCQVRURVJZX1NUQVRFX0ZVTEwQAypyCgtDaGFyZ2VTcGVlZBIcChhDSEFSR0VfU1BFRURfVU5TUEVDSUZJRUQQABIVChFDSEFSR0VfU1BFRURfU0xPVxABEhcKE0NIQVJHRV9TUEVFRF9OT1JNQUwQAhIVChFDSEFSR0VfU1BFRURfRkFTVBADKoEBCg5UcmFuc3BvcnRTdGF0ZRIfChtUUkFOU1BPUlRfU1RBVEVfVU5TUEVDSUZJRUQQABIYChRUUkFOU1BPUlRfU1RBVEVfSURMRRABEhgKFFRSQU5TUE9SVF9TVEFURV9MSVZFEAISGgoWVFJBTlNQT1JUX1NUQVRFX1BBVVNFRBADKl8KDERpcmVjdG9yTW9kZRIdChlESVJFQ1RPUl9NT0RFX1VOU1BFQ0lGSUVEEAASFgoSRElSRUNUT1JfTU9ERV9BVVRPEAESGAoURElSRUNUT1JfTU9ERV9NQU5VQUwQAiqyAQoJRXJyb3JDb2RlEhoKFkVSUk9SX0NPREVfVU5TUEVDSUZJRUQQABIZChVFUlJPUl9DT0RFX0JBRF9MRU5HVEgQARIWChJFUlJPUl9DT0RFX0JBRF9DUkMQAhIeChpFUlJPUl9DT0RFX1VOS05PV05fTUVTU0FHRRADEhoKFkVSUk9SX0NPREVfQkFEX1ZFUlNJT04QBBIaChZFUlJPUl9DT0RFX05PVF9BTExPV0VEEAUqxAEKBkFjdGlvbhIWChJBQ1RJT05fVU5TUEVDSUZJRUQQABIXChNBQ1RJT05fUkVDQUxMX1NDRU5FEAESEQoNQUNUSU9OX1ZPTFVNRRACEg8KC0FDVElPTl9NVVRFEAMSFwoTQUNUSU9OX1NUUkVBTV9TVEFSVBAEEhYKEkFDVElPTl9TVFJFQU1fU1RPUBAFEhgKFEFDVElPTl9TQ1JFRU5fTEFZT1VUEAYSGgoWQUNUSU9OX01BTlVBTF9PVkVSUklERRAHYgZwcm90bzM");
+  fileDesc("Cg5wcm90b2NvbC5wcm90bxIVbW9vbmJhc2UuY29tbWFuZGVyLnYxImEKCkNvbnRyb2xSZWYSEgoKbW9kdWxlX3VpZBgBIAEoDBIwCgRraW5kGAIgASgOMiIubW9vbmJhc2UuY29tbWFuZGVyLnYxLkNvbnRyb2xLaW5kEg0KBWluZGV4GAMgASgNIsECCgZNb2R1bGUSCwoDdWlkGAEgASgMEi8KBHR5cGUYAiABKA4yIS5tb29uYmFzZS5jb21tYW5kZXIudjEuTW9kdWxlVHlwZRIxCgVzdGF0ZRgDIAEoDjIiLm1vb25iYXNlLmNvbW1hbmRlci52MS5Nb2R1bGVTdGF0ZRIpCgRlZGdlGAQgASgOMhsubW9vbmJhc2UuY29tbWFuZGVyLnYxLkVkZ2USEAoIcG9zaXRpb24YBSABKA0SDwoHYmF5X3VpZBgGIAEoDBIQCghiYXlfc2xvdBgHIAEoDRISCgpmd192ZXJzaW9uGAggASgNEhMKC2h3X3JldmlzaW9uGAkgASgNEhEKCWtleV9jb3VudBgKIAEoDRIVCg1lbmNvZGVyX2NvdW50GAsgASgNEhMKC2ZhZGVyX2NvdW50GAwgASgNIlEKCUludmVudG9yeRIuCgdtb2R1bGVzGAEgAygLMh0ubW9vbmJhc2UuY29tbWFuZGVyLnYxLk1vZHVsZRIUCgxjaGFpbl9icm9rZW4YAiABKAgibwoLTW9kdWxlRXZlbnQSLQoGbW9kdWxlGAEgASgLMh0ubW9vbmJhc2UuY29tbWFuZGVyLnYxLk1vZHVsZRIxCgVmYXVsdBgCIAEoDjIiLm1vb25iYXNlLmNvbW1hbmRlci52MS5Nb2R1bGVGYXVsdCIzCghJZGVudGlmeRISCgptb2R1bGVfdWlkGAEgASgMEhMKC2R1cmF0aW9uX21zGAIgASgNIrYBCgVIZWxsbxIpCgRyb2xlGAEgASgOMhsubW9vbmJhc2UuY29tbWFuZGVyLnYxLlJvbGUSEgoKZGV2aWNlX3VpZBgCIAEoDBIMCgRuYW1lGAMgASgJEhIKCmZ3X3ZlcnNpb24YBCABKA0SMgoJbGlua19tb2RlGAUgASgOMh8ubW9vbmJhc2UuY29tbWFuZGVyLnYxLkxpbmtNb2RlEhgKEHByb3RvY29sX3ZlcnNpb24YBiABKA0iTAoISGVsbG9BY2sSGAoQcHJvdG9jb2xfdmVyc2lvbhgBIAEoDRIQCghhY2NlcHRlZBgCIAEoCBIUCgx1bml4X3RpbWVfbXMYAyABKAQiXgoGUmVzdWx0EhMKC3JlcXVlc3Rfc2VxGAEgASgNEi8KBGNvZGUYAiABKA4yIS5tb29uYmFzZS5jb21tYW5kZXIudjEuUmVzdWx0Q29kZRIOCgZkZXRhaWwYAyABKA0iOwoHUmVxdWVzdBIwCgRraW5kGAEgASgOMiIubW9vbmJhc2UuY29tbWFuZGVyLnYxLlJlcXVlc3RLaW5kImgKCEtleUV2ZW50EjIKB2NvbnRyb2wYASABKAsyIS5tb29uYmFzZS5jb21tYW5kZXIudjEuQ29udHJvbFJlZhIMCgRkb3duGAIgASgIEgwKBGhlbGQYAyABKAgSDAoEcGFnZRgEIAEoDSJfCgxFbmNvZGVyRXZlbnQSMgoHY29udHJvbBgBIAEoCzIhLm1vb25iYXNlLmNvbW1hbmRlci52MS5Db250cm9sUmVmEg0KBWRlbHRhGAIgASgREgwKBGRvd24YAyABKAgiYQoKRmFkZXJFdmVudBIyCgdjb250cm9sGAEgASgLMiEubW9vbmJhc2UuY29tbWFuZGVyLnYxLkNvbnRyb2xSZWYSEAoIcG9zaXRpb24YAiABKA0SDQoFdG91Y2gYAyABKAgiUAoIS2V5VmFsdWUSMAoFc3RhdGUYASABKA4yIS5tb29uYmFzZS5jb21tYW5kZXIudjEuS2V5VWlTdGF0ZRISCgpvbl9wcm9ncmFtGAIgASgIIl0KDEVuY29kZXJWYWx1ZRINCgV2YWx1ZRgBIAEoDRIvCgVzdHlsZRgCIAEoDjIgLm1vb25iYXNlLmNvbW1hbmRlci52MS5SaW5nU3R5bGUSDQoFbXV0ZWQYAyABKAgiLQoKRmFkZXJWYWx1ZRIQCghwb3NpdGlvbhgBIAEoDRINCgVtdXRlZBgCIAEoCCKhAgoMQ29udHJvbFN0YXRlEjIKB2NvbnRyb2wYASABKAsyIS5tb29uYmFzZS5jb21tYW5kZXIudjEuQ29udHJvbFJlZhIMCgRwYWdlGAIgASgNEi4KA2tleRgDIAEoCzIfLm1vb25iYXNlLmNvbW1hbmRlci52MS5LZXlWYWx1ZUgAEjYKB2VuY29kZXIYBCABKAsyIy5tb29uYmFzZS5jb21tYW5kZXIudjEuRW5jb2RlclZhbHVlSAASMgoFZmFkZXIYBSABKAsyIS5tb29uYmFzZS5jb21tYW5kZXIudjEuRmFkZXJWYWx1ZUgAEhIKBWNvbG9yGAYgASgNSAGIAQESDAoEdGV4dBgHIAEoCUIHCgV2YWx1ZUIICgZfY29sb3IiRAoLU3RhdGVVcGRhdGUSNQoIY29udHJvbHMYASADKAsyIy5tb29uYmFzZS5jb21tYW5kZXIudjEuQ29udHJvbFN0YXRlIjIKBUxldmVsEgwKBHNsb3QYASABKA0SDAoEbGVmdBgCIAEoDRINCgVyaWdodBgDIAEoDSI2CgZMZXZlbHMSLAoGbGV2ZWxzGAEgAygLMhwubW9vbmJhc2UuY29tbWFuZGVyLnYxLkxldmVsIk4KBk91dHB1dBIxCgVzdGF0ZRgBIAEoDjIiLm1vb25iYXNlLmNvbW1hbmRlci52MS5PdXRwdXRTdGF0ZRIRCgllbGFwc2VkX3MYAiABKA0icwoIRGlyZWN0b3ISMQoEbW9kZRgBIAEoDjIjLm1vb25iYXNlLmNvbW1hbmRlci52MS5EaXJlY3Rvck1vZGUSDgoGcGF1c2VkGAIgASgIEg4KBnJlYXNvbhgDIAEoCRIUCgxjb3VudGRvd25fbXMYBCABKA0iNgoHQ2hhbm5lbBINCgVsYWJlbBgBIAEoCRINCgVtdXRlZBgCIAEoCBINCgVjb2xvchgDIAEoDSL+AQoMU2Vzc2lvblN0YXRlEhQKDGFjdGl2ZV9zY2VuZRgBIAEoCRISCgpuZXh0X3NjZW5lGAIgASgJEi0KBnN0cmVhbRgDIAEoCzIdLm1vb25iYXNlLmNvbW1hbmRlci52MS5PdXRwdXQSMAoJcmVjb3JkaW5nGAQgASgLMh0ubW9vbmJhc2UuY29tbWFuZGVyLnYxLk91dHB1dBIxCghkaXJlY3RvchgFIAEoCzIfLm1vb25iYXNlLmNvbW1hbmRlci52MS5EaXJlY3RvchIwCghjaGFubmVscxgGIAMoCzIeLm1vb25iYXNlLmNvbW1hbmRlci52MS5DaGFubmVsIm8KBkFjdGlvbhIvCgRraW5kGAEgASgOMiEubW9vbmJhc2UuY29tbWFuZGVyLnYxLkFjdGlvbktpbmQSEQoJdGFyZ2V0X2lkGAIgASgJEg4KBm51bWJlchgDIAEoDRIRCglwYXJhbWV0ZXIYBCABKAkiYQoKVmFsdWVSYW5nZRILCgNtaW4YASABKBESCwoDbWF4GAIgASgREgwKBHN0ZXAYAyABKA0SKwoFY3VydmUYBCABKA4yHC5tb29uYmFzZS5jb21tYW5kZXIudjEuQ3VydmUijAIKB01hcHBpbmcSMgoHY29udHJvbBgBIAEoCzIhLm1vb25iYXNlLmNvbW1hbmRlci52MS5Db250cm9sUmVmEgwKBHBhZ2UYAiABKA0SLwoHZ2VzdHVyZRgDIAEoDjIeLm1vb25iYXNlLmNvbW1hbmRlci52MS5HZXN0dXJlEi0KBmFjdGlvbhgEIAEoCzIdLm1vb25iYXNlLmNvbW1hbmRlci52MS5BY3Rpb24SDQoFbGFiZWwYBSABKAkSDQoFY29sb3IYBiABKA0SDwoHaG9sZF9tcxgHIAEoDRIwCgVyYW5nZRgIIAEoCzIhLm1vb25iYXNlLmNvbW1hbmRlci52MS5WYWx1ZVJhbmdlIpUCCgdLZXlGYWNlEjIKB2NvbnRyb2wYASABKAsyIS5tb29uYmFzZS5jb21tYW5kZXIudjEuQ29udHJvbFJlZhIMCgRwYWdlGAIgASgNEi0KBGtpbmQYAyABKA4yHy5tb29uYmFzZS5jb21tYW5kZXIudjEuRmFjZUtpbmQSDQoFbGFiZWwYBCABKAkSEAoIZmlsZV9vZmYYBSABKAwSDwoHZmlsZV9vbhgGIAEoDBIxCghwbGF5YmFjaxgHIAEoDjIfLm1vb25iYXNlLmNvbW1hbmRlci52MS5QbGF5YmFjaxIRCglzb3VyY2VfaWQYCCABKAkSEgoKcmVmcmVzaF9tcxgJIAEoDRINCgVjb2xvchgKIAEoDSJ1CgZXaWRnZXQSLwoEa2luZBgBIAEoDjIhLm1vb25iYXNlLmNvbW1hbmRlci52MS5XaWRnZXRLaW5kEg4KBmNvbHVtbhgCIAEoDRILCgNyb3cYAyABKA0SDwoHY29sdW1ucxgEIAEoDRIMCgRyb3dzGAUgASgNIp4CCgdQcm9maWxlEgoKAmlkGAEgASgNEgwKBG5hbWUYAiABKAkSEAoIcmV2aXNpb24YAyABKA0SDQoFY29sb3IYBCABKA0SMAoIbWFwcGluZ3MYBSADKAsyHi5tb29uYmFzZS5jb21tYW5kZXIudjEuTWFwcGluZxItCgVmYWNlcxgGIAMoCzIeLm1vb25iYXNlLmNvbW1hbmRlci52MS5LZXlGYWNlEhEKCWtleV9wYWdlcxgHIAEoDRI0CgZsYXlvdXQYCCABKA4yJC5tb29uYmFzZS5jb21tYW5kZXIudjEuU2Vzc2lvbkxheW91dBIuCgd3aWRnZXRzGAkgAygLMh0ubW9vbmJhc2UuY29tbWFuZGVyLnYxLldpZGdldCJICgtQcm9maWxlSW5mbxIKCgJpZBgBIAEoDRIMCgRuYW1lGAIgASgJEhAKCHJldmlzaW9uGAMgASgNEg0KBWNvbG9yGAQgASgNIlYKC1Byb2ZpbGVMaXN0EjQKCHByb2ZpbGVzGAEgAygLMiIubW9vbmJhc2UuY29tbWFuZGVyLnYxLlByb2ZpbGVJbmZvEhEKCWFjdGl2ZV9pZBgCIAEoDSIZCgtQcm9maWxlUmVhZBIKCgJpZBgBIAEoDSIbCg1Qcm9maWxlRGVsZXRlEgoKAmlkGAEgASgNIh0KD1Byb2ZpbGVBY3RpdmF0ZRIKCgJpZBgBIAEoDSI8CgdLZXlQYWdlEhIKCm1vZHVsZV91aWQYASABKAwSDAoEcGFnZRgCIAEoDRIPCgd2aXNpYmxlGAMgASgIImYKB0tleUZpbGUSCgoCaWQYASABKAwSMQoGZm9ybWF0GAIgASgOMiEubW9vbmJhc2UuY29tbWFuZGVyLnYxLkZpbGVGb3JtYXQSDAoEbmFtZRgDIAEoCRIOCgZsZW5ndGgYBCABKA0ibwoLS2V5RmlsZUxpc3QSLQoFZmlsZXMYASADKAsyHi5tb29uYmFzZS5jb21tYW5kZXIudjEuS2V5RmlsZRISCgpmcmVlX2J5dGVzGAIgASgNEg4KBm9mZnNldBgDIAEoDRINCgV0b3RhbBgEIAEoDSIbCg1LZXlGaWxlRGVsZXRlEgoKAmlkGAEgASgMIjEKDFByb2ZpbGVXcml0ZRIKCgJpZBgBIAEoDRIVCg1iYXNlX3JldmlzaW9uGAIgASgNIjAKC0NhbWVyYVN0aWxsEhEKCXNvdXJjZV9pZBgBIAEoCRIOCgZudW1iZXIYAiABKA0ibgoNRmlybXdhcmVJbWFnZRI2Cgttb2R1bGVfdHlwZRgBIAEoDjIhLm1vb25iYXNlLmNvbW1hbmRlci52MS5Nb2R1bGVUeXBlEhIKCmZ3X3ZlcnNpb24YAiABKA0SEQoJc2lnbmF0dXJlGAMgASgMIq8CCg1UcmFuc2ZlckJlZ2luEhMKC3RyYW5zZmVyX2lkGAEgASgNEhQKDHRvdGFsX2xlbmd0aBgCIAEoDRINCgVjcmMzMhgDIAEoDRIyCghrZXlfZmlsZRgEIAEoCzIeLm1vb25iYXNlLmNvbW1hbmRlci52MS5LZXlGaWxlSAASNgoHcHJvZmlsZRgFIAEoCzIjLm1vb25iYXNlLmNvbW1hbmRlci52MS5Qcm9maWxlV3JpdGVIABIzCgVzdGlsbBgGIAEoCzIiLm1vb25iYXNlLmNvbW1hbmRlci52MS5DYW1lcmFTdGlsbEgAEjgKCGZpcm13YXJlGAcgASgLMiQubW9vbmJhc2UuY29tbWFuZGVyLnYxLkZpcm13YXJlSW1hZ2VIAEIJCgdjb250ZW50IkkKEFRyYW5zZmVyUHJvZ3Jlc3MSEwoLdHJhbnNmZXJfaWQYASABKA0SEAoIcmVjZWl2ZWQYAiABKA0SDgoGd2luZG93GAMgASgNIlMKC1RyYW5zZmVyRW5kEhMKC3RyYW5zZmVyX2lkGAEgASgNEi8KBGNvZGUYAiABKA4yIS5tb29uYmFzZS5jb21tYW5kZXIudjEuUmVzdWx0Q29kZSI5Cg9GaXJtd2FyZUluc3RhbGwSEgoKbW9kdWxlX3VpZBgBIAEoDBISCgpmd192ZXJzaW9uGAIgASgNInwKDkZpcm13YXJlU3RhdHVzEhIKCm1vZHVsZV91aWQYASABKAwSMQoFc3RhdGUYAiABKA4yIi5tb29uYmFzZS5jb21tYW5kZXIudjEuVXBkYXRlU3RhdGUSDwoHcGVyY2VudBgDIAEoDRISCgpmd192ZXJzaW9uGAQgASgNIjYKDVBvd2VyQ29udHJhY3QSEgoKbWlsbGl2b2x0cxgBIAEoDRIRCgltaWxsaWFtcHMYAiABKA0iXwoJRWRnZVBvd2VyEikKBGVkZ2UYASABKA4yGy5tb29uYmFzZS5jb21tYW5kZXIudjEuRWRnZRIPCgdlbmFibGVkGAIgASgIEhYKDmJ1ZGdldF9wZXJjZW50GAMgASgNIvEBCgtQb3dlclN0YXR1cxIwCgVzdGF0ZRgBIAEoDjIhLm1vb25iYXNlLmNvbW1hbmRlci52MS5Qb3dlclN0YXRlEi0KBHBvcnQYAiABKA4yHy5tb29uYmFzZS5jb21tYW5kZXIudjEuUG9ydEtpbmQSNgoIY29udHJhY3QYAyABKAsyJC5tb29uYmFzZS5jb21tYW5kZXIudjEuUG93ZXJDb250cmFjdBIYChBtaW5fc3VwcGx5X3dhdHRzGAQgASgNEi8KBWVkZ2VzGAUgAygLMiAubW9vbmJhc2UuY29tbWFuZGVyLnYxLkVkZ2VQb3dlciK3AQoNQmF0dGVyeVN0YXR1cxISCgptb2R1bGVfdWlkGAEgASgMEg8KB3BlcmNlbnQYAiABKA0SMgoFc3RhdGUYAyABKA4yIy5tb29uYmFzZS5jb21tYW5kZXIudjEuQmF0dGVyeVN0YXRlEhMKC2V0YV9taW51dGVzGAQgASgNEjgKDGNoYXJnZV9zcGVlZBgFIAEoDjIiLm1vb25iYXNlLmNvbW1hbmRlci52MS5DaGFyZ2VTcGVlZCKjAwoIU2V0dGluZ3MSHwoSYnJpZ2h0bmVzc19wZXJjZW50GAEgASgNSACIAQESHAoPYnJpZ2h0bmVzc19hdXRvGAIgASgISAGIAQESEwoGc291bmRzGAMgASgISAKIAQESNgoIbGFuZ3VhZ2UYBCABKA4yHy5tb29uYmFzZS5jb21tYW5kZXIudjEuTGFuZ3VhZ2VIA4gBARIdChBkZWNrX2Z1bGxfY2hhcmdlGAUgASgISASIAQESHwoSZGVja19zbGVlcF9taW51dGVzGAYgASgNSAWIAQESHQoQcmF3X21lYXN1cmVtZW50cxgHIAEoCEgGiAEBEhgKC2RldmljZV9uYW1lGAggASgJSAeIAQFCFQoTX2JyaWdodG5lc3NfcGVyY2VudEISChBfYnJpZ2h0bmVzc19hdXRvQgkKB19zb3VuZHNCCwoJX2xhbmd1YWdlQhMKEV9kZWNrX2Z1bGxfY2hhcmdlQhUKE19kZWNrX3NsZWVwX21pbnV0ZXNCEwoRX3Jhd19tZWFzdXJlbWVudHNCDgoMX2RldmljZV9uYW1lIkQKDkZhZGVyQ2FsaWJyYXRlEjIKB2NvbnRyb2wYASABKAsyIS5tb29uYmFzZS5jb21tYW5kZXIudjEuQ29udHJvbFJlZiIlCgxGYWN0b3J5UmVzZXQSFQoNa2VlcF9wYWlyaW5ncxgBIAEoCCJNCgtXaWZpTmV0d29yaxIMCgRzc2lkGAEgASgJEhAKCHJzc2lfZGJtGAIgASgREg8KB3NlY3VyZWQYAyABKAgSDQoFc2F2ZWQYBCABKAgiQAoIV2lmaVNjYW4SNAoIbmV0d29ya3MYASADKAsyIi5tb29uYmFzZS5jb21tYW5kZXIudjEuV2lmaU5ldHdvcmsiKgoIV2lmaUpvaW4SDAoEc3NpZBgBIAEoCRIQCghwYXNzd29yZBgCIAEoCSIaCgpXaWZpRm9yZ2V0EgwKBHNzaWQYASABKAkigQEKCldpZmlTdGF0dXMSEQoJY29ubmVjdGVkGAEgASgIEgwKBHNzaWQYAiABKAkSEAoIcnNzaV9kYm0YAyABKBESDwoHYWRkcmVzcxgEIAEoCRIvCgVyb3V0ZRgFIAEoDjIgLm1vb25iYXNlLmNvbW1hbmRlci52MS5MaW5rUm91dGUidAoNUm91dGVTZXR0aW5ncxIvCgVvcmRlchgBIAMoDjIgLm1vb25iYXNlLmNvbW1hbmRlci52MS5MaW5rUm91dGUSMgoIZGlzYWJsZWQYAiADKA4yIC5tb29uYmFzZS5jb21tYW5kZXIudjEuTGlua1JvdXRlIjAKDFBhaXJpbmdPZmZlchISCgpwdWJsaWNfa2V5GAEgASgMEgwKBG5hbWUYAiABKAkiWQoNUGFpcmluZ1N0YXR1cxIyCgVzdGF0ZRgBIAEoDjIjLm1vb25iYXNlLmNvbW1hbmRlci52MS5QYWlyaW5nU3RhdGUSFAoMc2Vjb25kc19sZWZ0GAIgASgNIjkKB1BhaXJpbmcSCgoCaWQYASABKAwSDAoEbmFtZRgCIAEoCRIUCgxsYXN0X3NlZW5fbXMYAyABKAQiPwoLUGFpcmluZ0xpc3QSMAoIcGFpcmluZ3MYASADKAsyHi5tb29uYmFzZS5jb21tYW5kZXIudjEuUGFpcmluZyIbCg1QYWlyaW5nUmVtb3ZlEgoKAmlkGAEgASgMIlwKEU1vZHVsZURpYWdub3N0aWNzEhIKCm1vZHVsZV91aWQYASABKAwSDgoGZnJhbWVzGAIgASgNEhIKCmNyY19lcnJvcnMYAyABKA0SDwoHcmV0cmllcxgEIAEoDSKoAQoLRGlhZ25vc3RpY3MSEAoIdXB0aW1lX3MYASABKA0SEQoJZnJlZV9oZWFwGAIgASgNEhEKCWZyYW1lc19pbhgDIAEoDRISCgpmcmFtZXNfb3V0GAQgASgNEhIKCmNyY19lcnJvcnMYBSABKA0SOQoHbW9kdWxlcxgGIAMoCzIoLm1vb25iYXNlLmNvbW1hbmRlci52MS5Nb2R1bGVEaWFnbm9zdGljcyIlCgRQaW5nEg4KBm51bWJlchgBIAEoDRINCgVyZXBseRgCIAEoCCKNEwoQQ29tbWFuZGVyTWVzc2FnZRItCgVoZWxsbxgBIAEoCzIcLm1vb25iYXNlLmNvbW1hbmRlci52MS5IZWxsb0gAEjQKCWhlbGxvX2FjaxgCIAEoCzIfLm1vb25iYXNlLmNvbW1hbmRlci52MS5IZWxsb0Fja0gAEi8KBnJlc3VsdBgDIAEoCzIdLm1vb25iYXNlLmNvbW1hbmRlci52MS5SZXN1bHRIABIxCgdyZXF1ZXN0GAQgASgLMh4ubW9vbmJhc2UuY29tbWFuZGVyLnYxLlJlcXVlc3RIABIrCgRwaW5nGAUgASgLMhsubW9vbmJhc2UuY29tbWFuZGVyLnYxLlBpbmdIABI0CglrZXlfZXZlbnQYCiABKAsyHy5tb29uYmFzZS5jb21tYW5kZXIudjEuS2V5RXZlbnRIABI8Cg1lbmNvZGVyX2V2ZW50GAsgASgLMiMubW9vbmJhc2UuY29tbWFuZGVyLnYxLkVuY29kZXJFdmVudEgAEjgKC2ZhZGVyX2V2ZW50GAwgASgLMiEubW9vbmJhc2UuY29tbWFuZGVyLnYxLkZhZGVyRXZlbnRIABIyCghrZXlfcGFnZRgNIAEoCzIeLm1vb25iYXNlLmNvbW1hbmRlci52MS5LZXlQYWdlSAASOgoMc3RhdGVfdXBkYXRlGBQgASgLMiIubW9vbmJhc2UuY29tbWFuZGVyLnYxLlN0YXRlVXBkYXRlSAASLwoGbGV2ZWxzGBUgASgLMh0ubW9vbmJhc2UuY29tbWFuZGVyLnYxLkxldmVsc0gAEjwKDXNlc3Npb25fc3RhdGUYFiABKAsyIy5tb29uYmFzZS5jb21tYW5kZXIudjEuU2Vzc2lvblN0YXRlSAASNQoJaW52ZW50b3J5GB4gASgLMiAubW9vbmJhc2UuY29tbWFuZGVyLnYxLkludmVudG9yeUgAEjoKDG1vZHVsZV9ldmVudBgfIAEoCzIiLm1vb25iYXNlLmNvbW1hbmRlci52MS5Nb2R1bGVFdmVudEgAEjMKCGlkZW50aWZ5GCAgASgLMh8ubW9vbmJhc2UuY29tbWFuZGVyLnYxLklkZW50aWZ5SAASOgoMcHJvZmlsZV9saXN0GCggASgLMiIubW9vbmJhc2UuY29tbWFuZGVyLnYxLlByb2ZpbGVMaXN0SAASOgoMcHJvZmlsZV9yZWFkGCkgASgLMiIubW9vbmJhc2UuY29tbWFuZGVyLnYxLlByb2ZpbGVSZWFkSAASPgoOcHJvZmlsZV9kZWxldGUYKiABKAsyJC5tb29uYmFzZS5jb21tYW5kZXIudjEuUHJvZmlsZURlbGV0ZUgAEkIKEHByb2ZpbGVfYWN0aXZhdGUYKyABKAsyJi5tb29uYmFzZS5jb21tYW5kZXIudjEuUHJvZmlsZUFjdGl2YXRlSAASPgoOdHJhbnNmZXJfYmVnaW4YMiABKAsyJC5tb29uYmFzZS5jb21tYW5kZXIudjEuVHJhbnNmZXJCZWdpbkgAEkQKEXRyYW5zZmVyX3Byb2dyZXNzGDMgASgLMicubW9vbmJhc2UuY29tbWFuZGVyLnYxLlRyYW5zZmVyUHJvZ3Jlc3NIABI6Cgx0cmFuc2Zlcl9lbmQYNCABKAsyIi5tb29uYmFzZS5jb21tYW5kZXIudjEuVHJhbnNmZXJFbmRIABI7Cg1rZXlfZmlsZV9saXN0GDUgASgLMiIubW9vbmJhc2UuY29tbWFuZGVyLnYxLktleUZpbGVMaXN0SAASPwoPa2V5X2ZpbGVfZGVsZXRlGDYgASgLMiQubW9vbmJhc2UuY29tbWFuZGVyLnYxLktleUZpbGVEZWxldGVIABJCChBmaXJtd2FyZV9pbnN0YWxsGDwgASgLMiYubW9vbmJhc2UuY29tbWFuZGVyLnYxLkZpcm13YXJlSW5zdGFsbEgAEkAKD2Zpcm13YXJlX3N0YXR1cxg9IAEoCzIlLm1vb25iYXNlLmNvbW1hbmRlci52MS5GaXJtd2FyZVN0YXR1c0gAEjoKDHBvd2VyX3N0YXR1cxhGIAEoCzIiLm1vb25iYXNlLmNvbW1hbmRlci52MS5Qb3dlclN0YXR1c0gAEj4KDmJhdHRlcnlfc3RhdHVzGEcgASgLMiQubW9vbmJhc2UuY29tbWFuZGVyLnYxLkJhdHRlcnlTdGF0dXNIABIzCghzZXR0aW5ncxhQIAEoCzIfLm1vb25iYXNlLmNvbW1hbmRlci52MS5TZXR0aW5nc0gAEkAKD2ZhZGVyX2NhbGlicmF0ZRhRIAEoCzIlLm1vb25iYXNlLmNvbW1hbmRlci52MS5GYWRlckNhbGlicmF0ZUgAEjwKDWZhY3RvcnlfcmVzZXQYUiABKAsyIy5tb29uYmFzZS5jb21tYW5kZXIudjEuRmFjdG9yeVJlc2V0SAASNAoJd2lmaV9zY2FuGFogASgLMh8ubW9vbmJhc2UuY29tbWFuZGVyLnYxLldpZmlTY2FuSAASNAoJd2lmaV9qb2luGFsgASgLMh8ubW9vbmJhc2UuY29tbWFuZGVyLnYxLldpZmlKb2luSAASOAoLd2lmaV9mb3JnZXQYXCABKAsyIS5tb29uYmFzZS5jb21tYW5kZXIudjEuV2lmaUZvcmdldEgAEjgKC3dpZmlfc3RhdHVzGF0gASgLMiEubW9vbmJhc2UuY29tbWFuZGVyLnYxLldpZmlTdGF0dXNIABI+Cg5yb3V0ZV9zZXR0aW5ncxheIAEoCzIkLm1vb25iYXNlLmNvbW1hbmRlci52MS5Sb3V0ZVNldHRpbmdzSAASPAoNcGFpcmluZ19vZmZlchhkIAEoCzIjLm1vb25iYXNlLmNvbW1hbmRlci52MS5QYWlyaW5nT2ZmZXJIABI+Cg5wYWlyaW5nX3N0YXR1cxhlIAEoCzIkLm1vb25iYXNlLmNvbW1hbmRlci52MS5QYWlyaW5nU3RhdHVzSAASOgoMcGFpcmluZ19saXN0GGYgASgLMiIubW9vbmJhc2UuY29tbWFuZGVyLnYxLlBhaXJpbmdMaXN0SAASPgoOcGFpcmluZ19yZW1vdmUYZyABKAsyJC5tb29uYmFzZS5jb21tYW5kZXIudjEuUGFpcmluZ1JlbW92ZUgAEjkKC2RpYWdub3N0aWNzGG4gASgLMiIubW9vbmJhc2UuY29tbWFuZGVyLnYxLkRpYWdub3N0aWNzSABCBgoEYm9keSo6CgRSb2xlEhQKEFJPTEVfVU5TUEVDSUZJRUQQABINCglST0xFX0NPUkUQARINCglST0xFX0RFQ0sQAirFAQoKTW9kdWxlVHlwZRIbChdNT0RVTEVfVFlQRV9VTlNQRUNJRklFRBAAEhQKEE1PRFVMRV9UWVBFX0NPUkUQARIUChBNT0RVTEVfVFlQRV9ERUNLEAISHAoYTU9EVUxFX1RZUEVfU1RSSVBfTUFTVEVSEAMSHQoZTU9EVUxFX1RZUEVfU1RSSVBfQ0hBTk5FTBAEEhwKGE1PRFVMRV9UWVBFX0VOQ09ERVJfREVDSxAFEhMKD01PRFVMRV9UWVBFX0JBWRAGKjsKBEVkZ2USFAoQRURHRV9VTlNQRUNJRklFRBAAEg0KCUVER0VfTEVGVBABEg4KCkVER0VfUklHSFQQAiqCAgoLTW9kdWxlU3RhdGUSHAoYTU9EVUxFX1NUQVRFX1VOU1BFQ0lGSUVEEAASGQoVTU9EVUxFX1NUQVRFX1NUQVJUSU5HEAESFgoSTU9EVUxFX1NUQVRFX1JFQURZEAISGAoUTU9EVUxFX1NUQVRFX0xJTUlURUQQAxIZChVNT0RVTEVfU1RBVEVfVVBEQVRJTkcQBBIdChlNT0RVTEVfU1RBVEVfSU5DT01QQVRJQkxFEAUSGwoXTU9EVUxFX1NUQVRFX09WRVJfTElNSVQQBhIWChJNT0RVTEVfU1RBVEVfRkFVTFQQBxIZChVNT0RVTEVfU1RBVEVfREVUQUNIRUQQCCpzCgtDb250cm9sS2luZBIcChhDT05UUk9MX0tJTkRfVU5TUEVDSUZJRUQQABIUChBDT05UUk9MX0tJTkRfS0VZEAESGAoUQ09OVFJPTF9LSU5EX0VOQ09ERVIQAhIWChJDT05UUk9MX0tJTkRfRkFERVIQAyroAQoLTW9kdWxlRmF1bHQSHAoYTU9EVUxFX0ZBVUxUX1VOU1BFQ0lGSUVEEAASHAoYTU9EVUxFX0ZBVUxUX0ZBREVSX1NUQUxMEAESGwoXTU9EVUxFX0ZBVUxUX0JVU19FUlJPUlMQAhIZChVNT0RVTEVfRkFVTFRfQkFZX0ZVU0UQAxIhCh1NT0RVTEVfRkFVTFRfRURHRV9PVkVSQ1VSUkVOVBAEEh8KG01PRFVMRV9GQVVMVF9FREdFX0JVU19TVFVDSxAFEiEKHU1PRFVMRV9GQVVMVF9BRERSRVNTX0NPTkZMSUNUEAYqhAEKCExpbmtNb2RlEhkKFUxJTktfTU9ERV9VTlNQRUNJRklFRBAAEhYKEkxJTktfTU9ERV9VU0JfTUlESRABEhgKFExJTktfTU9ERV9VU0JfU0VSSUFMEAISEgoOTElOS19NT0RFX1dJRkkQAxIXChNMSU5LX01PREVfQkxVRVRPT1RIEAQqlgMKClJlc3VsdENvZGUSGwoXUkVTVUxUX0NPREVfVU5TUEVDSUZJRUQQABISCg5SRVNVTFRfQ09ERV9PSxABEhoKFlJFU1VMVF9DT0RFX0JBRF9MRU5HVEgQAhIXChNSRVNVTFRfQ09ERV9CQURfQ1JDEAMSHwobUkVTVUxUX0NPREVfVU5LTk9XTl9NRVNTQUdFEAQSGwoXUkVTVUxUX0NPREVfQkFEX1ZFUlNJT04QBRIbChdSRVNVTFRfQ09ERV9OT1RfQUxMT1dFRBAGEhkKFVJFU1VMVF9DT0RFX05PVF9GT1VORBAHEhgKFFJFU1VMVF9DT0RFX05PX1NQQUNFEAgSFAoQUkVTVUxUX0NPREVfQlVTWRAJEhgKFFJFU1VMVF9DT0RFX0NPTkZMSUNUEAoSGQoVUkVTVUxUX0NPREVfQkFEX1ZBTFVFEAsSFgoSUkVTVUxUX0NPREVfT05fQUlSEAwSFgoSUkVTVUxUX0NPREVfRkFJTEVEEA0SFwoTUkVTVUxUX0NPREVfQUJPUlRFRBAOKrACCgtSZXF1ZXN0S2luZBIcChhSRVFVRVNUX0tJTkRfVU5TUEVDSUZJRUQQABIaChZSRVFVRVNUX0tJTkRfSU5WRU5UT1JZEAESHQoZUkVRVUVTVF9LSU5EX1BST0ZJTEVfTElTVBACEhkKFVJFUVVFU1RfS0lORF9TRVRUSU5HUxADEh4KGlJFUVVFU1RfS0lORF9LRVlfRklMRV9MSVNUEAQSGgoWUkVRVUVTVF9LSU5EX1dJRklfU0NBThAFEhwKGFJFUVVFU1RfS0lORF9XSUZJX1NUQVRVUxAGEh0KGVJFUVVFU1RfS0lORF9QQUlSSU5HX0xJU1QQBxIcChhSRVFVRVNUX0tJTkRfRElBR05PU1RJQ1MQCBIWChJSRVFVRVNUX0tJTkRfUE9XRVIQCSqpAQoKS2V5VWlTdGF0ZRIcChhLRVlfVUlfU1RBVEVfVU5TUEVDSUZJRUQQABIVChFLRVlfVUlfU1RBVEVfSURMRRABEhcKE0tFWV9VSV9TVEFURV9BQ1RJVkUQAhIZChVLRVlfVUlfU1RBVEVfRElTQUJMRUQQAxIYChRLRVlfVUlfU1RBVEVfV0FSTklORxAEEhgKFEtFWV9VSV9TVEFURV9XQUlUSU5HEAUqfAoJUmluZ1N0eWxlEhoKFlJJTkdfU1RZTEVfVU5TUEVDSUZJRUQQABIUChBSSU5HX1NUWUxFX0xFVkVMEAESFQoRUklOR19TVFlMRV9DRU5URVIQAhISCg5SSU5HX1NUWUxFX0RPVBADEhIKDlJJTkdfU1RZTEVfT0ZGEAQqpwEKC091dHB1dFN0YXRlEhwKGE9VVFBVVF9TVEFURV9VTlNQRUNJRklFRBAAEhUKEU9VVFBVVF9TVEFURV9JRExFEAESGQoVT1VUUFVUX1NUQVRFX1NUQVJUSU5HEAISFQoRT1VUUFVUX1NUQVRFX0xJVkUQAxIZChVPVVRQVVRfU1RBVEVfU1RPUFBJTkcQBBIWChJPVVRQVVRfU1RBVEVfRVJST1IQBSp+CgxEaXJlY3Rvck1vZGUSHQoZRElSRUNUT1JfTU9ERV9VTlNQRUNJRklFRBAAEhYKEkRJUkVDVE9SX01PREVfQVVUTxABEhgKFERJUkVDVE9SX01PREVfTUFOVUFMEAISHQoZRElSRUNUT1JfTU9ERV9VTkFWQUlMQUJMRRADKo8LCgpBY3Rpb25LaW5kEhsKF0FDVElPTl9LSU5EX1VOU1BFQ0lGSUVEEAASIAocQUNUSU9OX0tJTkRfU0NFTkVfVE9fUFJPR1JBTRAKEiAKHEFDVElPTl9LSU5EX1NDRU5FX1RPX1BSRVZJRVcQCxIiCh5BQ1RJT05fS0lORF9QUkVWSUVXX1RPX1BST0dSQU0QDBIaChZBQ1RJT05fS0lORF9TQ0VORV9ORVhUEA0SHgoaQUNUSU9OX0tJTkRfU0NFTkVfUFJFVklPVVMQDhIeChpBQ1RJT05fS0lORF9ESVJFQ1RPUl9TQ0VORRAPEhsKF0FDVElPTl9LSU5EX09SQklUX1NDRU5FEBASIQodQUNUSU9OX0tJTkRfQ0FNRVJBX1RPX1BST0dSQU0QERIkCiBBQ1RJT05fS0lORF9ESVJFQ1RPUl9NT0RFX1RPR0dMRRAeEiUKIUFDVElPTl9LSU5EX0RJUkVDVE9SX1BBVVNFX1RPR0dMRRAfEiMKH0FDVElPTl9LSU5EX0RJUkVDVE9SX1NXSVRDSF9OT1cQIBIcChhBQ1RJT05fS0lORF9TVFJFQU1fU1RBUlQQKBIbChdBQ1RJT05fS0lORF9TVFJFQU1fU1RPUBApEh0KGUFDVElPTl9LSU5EX1NUUkVBTV9UT0dHTEUQKhIdChlBQ1RJT05fS0lORF9TVFJFQU1fUkVTVU1FECsSHwobQUNUSU9OX0tJTkRfUkVDT1JESU5HX1NUQVJUECwSHgoaQUNUSU9OX0tJTkRfUkVDT1JESU5HX1NUT1AQLRIgChxBQ1RJT05fS0lORF9SRUNPUkRJTkdfVE9HR0xFEC4SHgoaQUNUSU9OX0tJTkRfQ0hBTk5FTF9WT0xVTUUQPBIdChlBQ1RJT05fS0lORF9NQVNURVJfVk9MVU1FED0SHgoaQUNUSU9OX0tJTkRfT1ZFUkxBWV9WT0xVTUUQPhIcChhBQ1RJT05fS0lORF9DSEFOTkVMX01VVEUQPxIbChdBQ1RJT05fS0lORF9NQVNURVJfTVVURRBAEhwKGEFDVElPTl9LSU5EX09WRVJMQVlfTVVURRBBEhwKGEFDVElPTl9LSU5EX0NIQU5ORUxfU09MTxBCEhsKF0FDVElPTl9LSU5EX0NIQU5ORUxfUEFOEEMSHAoYQUNUSU9OX0tJTkRfQ0hBTk5FTF9UUklNEEQSHwobQUNUSU9OX0tJTkRfQ0hBTk5FTF9NT05JVE9SEEUSHAoYQUNUSU9OX0tJTkRfUFVTSF9UT19UQUxLEEYSHAoYQUNUSU9OX0tJTkRfUFVTSF9UT19NVVRFEEcSHQoZQUNUSU9OX0tJTkRfRUZGRUNUX1RPR0dMRRBIEiAKHEFDVElPTl9LSU5EX0VGRkVDVF9QQVJBTUVURVIQSRIcChhBQ1RJT05fS0lORF9TT1VORF9UT0dHTEUQWhIcChhBQ1RJT05fS0lORF9WSURFT19UT0dHTEUQWxIdChlBQ1RJT05fS0lORF9WSURFT19SRVNUQVJUEFwSHAoYQUNUSU9OX0tJTkRfTEFZRVJfVE9HR0xFEF0SFwoTQUNUSU9OX0tJTkRfUFJPRklMRRBuEhwKGEFDVElPTl9LSU5EX1BST0ZJTEVfTkVYVBBvEhgKFEFDVElPTl9LSU5EX0tFWV9QQUdFEHASHQoZQUNUSU9OX0tJTkRfS0VZX1BBR0VfTkVYVBBxEiEKHUFDVElPTl9LSU5EX0VOQ09ERVJfQkFOS19ORVhUEHISHgoaQUNUSU9OX0tJTkRfU0VTU0lPTl9MQVlPVVQQcxIbChdBQ1RJT05fS0lORF9TQ1JFRU5fVklFVxB0EhoKFkFDVElPTl9LSU5EX0JSSUdIVE5FU1MQdSprCgdHZXN0dXJlEhcKE0dFU1RVUkVfVU5TUEVDSUZJRUQQABIRCg1HRVNUVVJFX1BSRVNTEAESEAoMR0VTVFVSRV9IT0xEEAISEAoMR0VTVFVSRV9UVVJOEAMSEAoMR0VTVFVSRV9NT1ZFEAQqQQoFQ3VydmUSFQoRQ1VSVkVfVU5TUEVDSUZJRUQQABIQCgxDVVJWRV9MSU5FQVIQARIPCgtDVVJWRV9BVURJTxACKpMBCghGYWNlS2luZBIZChVGQUNFX0tJTkRfVU5TUEVDSUZJRUQQABISCg5GQUNFX0tJTkRfSUNPThABEhsKF0ZBQ0VfS0lORF9BTklNQVRFRF9JQ09OEAISEQoNRkFDRV9LSU5EX0dJRhADEhQKEEZBQ0VfS0lORF9DQU1FUkEQBBISCg5GQUNFX0tJTkRfVEVYVBAFKk4KCFBsYXliYWNrEhgKFFBMQVlCQUNLX1VOU1BFQ0lGSUVEEAASEQoNUExBWUJBQ0tfTE9PUBABEhUKEVBMQVlCQUNLX09OX1BSRVNTEAIqhQIKCldpZGdldEtpbmQSGwoXV0lER0VUX0tJTkRfVU5TUEVDSUZJRUQQABIWChJXSURHRVRfS0lORF9TQ0VORVMQARIWChJXSURHRVRfS0lORF9TVFJFQU0QAhIZChVXSURHRVRfS0lORF9SRUNPUkRJTkcQAxIYChRXSURHRVRfS0lORF9ESVJFQ1RPUhAEEhYKEldJREdFVF9LSU5EX0xFVkVMUxAFEhUKEVdJREdFVF9LSU5EX1BPV0VSEAYSFwoTV0lER0VUX0tJTkRfQkFUVEVSWRAHEhQKEFdJREdFVF9LSU5EX0xJTksQCBIXChNXSURHRVRfS0lORF9QUk9GSUxFEAkquAEKDVNlc3Npb25MYXlvdXQSHgoaU0VTU0lPTl9MQVlPVVRfVU5TUEVDSUZJRUQQABIaChZTRVNTSU9OX0xBWU9VVF9GQUNUT1JZEAESGQoVU0VTU0lPTl9MQVlPVVRfU0NFTkVTEAISGAoUU0VTU0lPTl9MQVlPVVRfQVVESU8QAxIbChdTRVNTSU9OX0xBWU9VVF9ESVJFQ1RPUhAEEhkKFVNFU1NJT05fTEFZT1VUX0NVU1RPTRAFKlQKCkZpbGVGb3JtYXQSGwoXRklMRV9GT1JNQVRfVU5TUEVDSUZJRUQQABIUChBGSUxFX0ZPUk1BVF9KUEVHEAESEwoPRklMRV9GT1JNQVRfR0lGEAIqygEKC1VwZGF0ZVN0YXRlEhwKGFVQREFURV9TVEFURV9VTlNQRUNJRklFRBAAEhgKFFVQREFURV9TVEFURV9XQUlUSU5HEAESGAoUVVBEQVRFX1NUQVRFX1dSSVRJTkcQAhIbChdVUERBVEVfU1RBVEVfUkVTVEFSVElORxADEhUKEVVQREFURV9TVEFURV9ET05FEAQSHAoYVVBEQVRFX1NUQVRFX1JPTExFRF9CQUNLEAUSFwoTVVBEQVRFX1NUQVRFX0ZBSUxFRBAGKpIBCgpQb3dlclN0YXRlEhsKF1BPV0VSX1NUQVRFX1VOU1BFQ0lGSUVEEAASFAoQUE9XRVJfU1RBVEVfRlVMTBABEhcKE1BPV0VSX1NUQVRFX0xJTUlURUQQAhIbChdQT1dFUl9TVEFURV9QRF9SRVFVSVJFRBADEhsKF1BPV0VSX1NUQVRFX1BEX1RPT19XRUFLEAQqSwoIUG9ydEtpbmQSGQoVUE9SVF9LSU5EX1VOU1BFQ0lGSUVEEAASEgoOUE9SVF9LSU5EX0RBVEEQARIQCgxQT1JUX0tJTkRfUEQQAiqAAQoMQmF0dGVyeVN0YXRlEh0KGUJBVFRFUllfU1RBVEVfVU5TUEVDSUZJRUQQABIdChlCQVRURVJZX1NUQVRFX0RJU0NIQVJHSU5HEAESGgoWQkFUVEVSWV9TVEFURV9DSEFSR0lORxACEhYKEkJBVFRFUllfU1RBVEVfRlVMTBADKnIKC0NoYXJnZVNwZWVkEhwKGENIQVJHRV9TUEVFRF9VTlNQRUNJRklFRBAAEhUKEUNIQVJHRV9TUEVFRF9TTE9XEAESFwoTQ0hBUkdFX1NQRUVEX05PUk1BTBACEhUKEUNIQVJHRV9TUEVFRF9GQVNUEAMqTwoITGFuZ3VhZ2USGAoUTEFOR1VBR0VfVU5TUEVDSUZJRUQQABITCg9MQU5HVUFHRV9QT0xJU0gQARIUChBMQU5HVUFHRV9FTkdMSVNIEAIqrwEKCUxpbmtSb3V0ZRIaChZMSU5LX1JPVVRFX1VOU1BFQ0lGSUVEEAASFAoQTElOS19ST1VURV9DQUJMRRABEhIKDkxJTktfUk9VVEVfTEFOEAISFQoRTElOS19ST1VURV9XRUJSVEMQAxIUChBMSU5LX1JPVVRFX1JFTEFZEAQSFQoRTElOS19ST1VURV9CUklER0UQBRIYChRMSU5LX1JPVVRFX0JMVUVUT09USBAGKtEBCgxQYWlyaW5nU3RhdGUSHQoZUEFJUklOR19TVEFURV9VTlNQRUNJRklFRBAAEhkKFVBBSVJJTkdfU1RBVEVfT0ZGRVJFRBABEhwKGFBBSVJJTkdfU1RBVEVfQ09ORklSTUlORxACEhgKFFBBSVJJTkdfU1RBVEVfUEFJUkVEEAMSGgoWUEFJUklOR19TVEFURV9SRUpFQ1RFRBAEEhkKFVBBSVJJTkdfU1RBVEVfRVhQSVJFRBAFEhgKFFBBSVJJTkdfU1RBVEVfTE9DS0VEEAZiBnByb3RvMw");
+
+/**
+ * One physical control. The UID belongs to the module, not to its place in the row.
+ *
+ * @generated from message moonbase.commander.v1.ControlRef
+ */
+export type ControlRef = Message<"moonbase.commander.v1.ControlRef"> & {
+  /**
+   * @generated from field: bytes module_uid = 1;
+   */
+  moduleUid: Uint8Array;
+
+  /**
+   * @generated from field: moonbase.commander.v1.ControlKind kind = 2;
+   */
+  kind: ControlKind;
+
+  /**
+   * @generated from field: uint32 index = 3;
+   */
+  index: number;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.ControlRef.
+ * Use `create(ControlRefSchema)` to create a new message.
+ */
+export const ControlRefSchema: GenMessage<ControlRef> = /*@__PURE__*/
+  messageDesc(file_protocol, 0);
+
+/**
+ * @generated from message moonbase.commander.v1.Module
+ */
+export type Module = Message<"moonbase.commander.v1.Module"> & {
+  /**
+   * @generated from field: bytes uid = 1;
+   */
+  uid: Uint8Array;
+
+  /**
+   * @generated from field: moonbase.commander.v1.ModuleType type = 2;
+   */
+  type: ModuleType;
+
+  /**
+   * @generated from field: moonbase.commander.v1.ModuleState state = 3;
+   */
+  state: ModuleState;
+
+  /**
+   * @generated from field: moonbase.commander.v1.Edge edge = 4;
+   */
+  edge: Edge;
+
+  /**
+   * @generated from field: uint32 position = 5;
+   */
+  position: number;
+
+  /**
+   * Set for a module that sits in a bay: the UID of the bay and its slot.
+   *
+   * @generated from field: bytes bay_uid = 6;
+   */
+  bayUid: Uint8Array;
+
+  /**
+   * @generated from field: uint32 bay_slot = 7;
+   */
+  baySlot: number;
+
+  /**
+   * @generated from field: uint32 fw_version = 8;
+   */
+  fwVersion: number;
+
+  /**
+   * @generated from field: uint32 hw_revision = 9;
+   */
+  hwRevision: number;
+
+  /**
+   * @generated from field: uint32 key_count = 10;
+   */
+  keyCount: number;
+
+  /**
+   * @generated from field: uint32 encoder_count = 11;
+   */
+  encoderCount: number;
+
+  /**
+   * @generated from field: uint32 fader_count = 12;
+   */
+  faderCount: number;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.Module.
+ * Use `create(ModuleSchema)` to create a new message.
+ */
+export const ModuleSchema: GenMessage<Module> = /*@__PURE__*/
+  messageDesc(file_protocol, 1);
+
+/**
+ * @generated from message moonbase.commander.v1.Inventory
+ */
+export type Inventory = Message<"moonbase.commander.v1.Inventory"> & {
+  /**
+   * @generated from field: repeated moonbase.commander.v1.Module modules = 1;
+   */
+  modules: Module[];
+
+  /**
+   * @generated from field: bool chain_broken = 2;
+   */
+  chainBroken: boolean;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.Inventory.
+ * Use `create(InventorySchema)` to create a new message.
+ */
+export const InventorySchema: GenMessage<Inventory> = /*@__PURE__*/
+  messageDesc(file_protocol, 2);
+
+/**
+ * A module was attached, detached, changed its state or failed.
+ *
+ * @generated from message moonbase.commander.v1.ModuleEvent
+ */
+export type ModuleEvent = Message<"moonbase.commander.v1.ModuleEvent"> & {
+  /**
+   * @generated from field: moonbase.commander.v1.Module module = 1;
+   */
+  module?: Module | undefined;
+
+  /**
+   * @generated from field: moonbase.commander.v1.ModuleFault fault = 2;
+   */
+  fault: ModuleFault;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.ModuleEvent.
+ * Use `create(ModuleEventSchema)` to create a new message.
+ */
+export const ModuleEventSchema: GenMessage<ModuleEvent> = /*@__PURE__*/
+  messageDesc(file_protocol, 3);
+
+/**
+ * Blink the module so that a person can find it.
+ *
+ * @generated from message moonbase.commander.v1.Identify
+ */
+export type Identify = Message<"moonbase.commander.v1.Identify"> & {
+  /**
+   * @generated from field: bytes module_uid = 1;
+   */
+  moduleUid: Uint8Array;
+
+  /**
+   * @generated from field: uint32 duration_ms = 2;
+   */
+  durationMs: number;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.Identify.
+ * Use `create(IdentifySchema)` to create a new message.
+ */
+export const IdentifySchema: GenMessage<Identify> = /*@__PURE__*/
+  messageDesc(file_protocol, 4);
 
 /**
  * @generated from message moonbase.commander.v1.Hello
@@ -22,14 +195,14 @@ export type Hello = Message<"moonbase.commander.v1.Hello"> & {
   role: Role;
 
   /**
-   * @generated from field: bytes device_id = 2;
+   * @generated from field: bytes device_uid = 2;
    */
-  deviceId: Uint8Array;
+  deviceUid: Uint8Array;
 
   /**
-   * @generated from field: uint32 key_count = 3;
+   * @generated from field: string name = 3;
    */
-  keyCount: number;
+  name: string;
 
   /**
    * @generated from field: uint32 fw_version = 4;
@@ -52,7 +225,7 @@ export type Hello = Message<"moonbase.commander.v1.Hello"> & {
  * Use `create(HelloSchema)` to create a new message.
  */
 export const HelloSchema: GenMessage<Hello> = /*@__PURE__*/
-  messageDesc(file_protocol, 0);
+  messageDesc(file_protocol, 5);
 
 /**
  * @generated from message moonbase.commander.v1.HelloAck
@@ -67,6 +240,11 @@ export type HelloAck = Message<"moonbase.commander.v1.HelloAck"> & {
    * @generated from field: bool accepted = 2;
    */
   accepted: boolean;
+
+  /**
+   * @generated from field: uint64 unix_time_ms = 3;
+   */
+  unixTimeMs: bigint;
 };
 
 /**
@@ -74,21 +252,81 @@ export type HelloAck = Message<"moonbase.commander.v1.HelloAck"> & {
  * Use `create(HelloAckSchema)` to create a new message.
  */
 export const HelloAckSchema: GenMessage<HelloAck> = /*@__PURE__*/
-  messageDesc(file_protocol, 1);
+  messageDesc(file_protocol, 6);
+
+/**
+ * Answer to the frame with this envelope seq.
+ *
+ * @generated from message moonbase.commander.v1.Result
+ */
+export type Result = Message<"moonbase.commander.v1.Result"> & {
+  /**
+   * @generated from field: uint32 request_seq = 1;
+   */
+  requestSeq: number;
+
+  /**
+   * @generated from field: moonbase.commander.v1.ResultCode code = 2;
+   */
+  code: ResultCode;
+
+  /**
+   * @generated from field: uint32 detail = 3;
+   */
+  detail: number;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.Result.
+ * Use `create(ResultSchema)` to create a new message.
+ */
+export const ResultSchema: GenMessage<Result> = /*@__PURE__*/
+  messageDesc(file_protocol, 7);
+
+/**
+ * Ask the device to send the message of this kind.
+ *
+ * @generated from message moonbase.commander.v1.Request
+ */
+export type Request = Message<"moonbase.commander.v1.Request"> & {
+  /**
+   * @generated from field: moonbase.commander.v1.RequestKind kind = 1;
+   */
+  kind: RequestKind;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.Request.
+ * Use `create(RequestSchema)` to create a new message.
+ */
+export const RequestSchema: GenMessage<Request> = /*@__PURE__*/
+  messageDesc(file_protocol, 8);
 
 /**
  * @generated from message moonbase.commander.v1.KeyEvent
  */
 export type KeyEvent = Message<"moonbase.commander.v1.KeyEvent"> & {
   /**
-   * @generated from field: uint32 index = 1;
+   * @generated from field: moonbase.commander.v1.ControlRef control = 1;
    */
-  index: number;
+  control?: ControlRef | undefined;
 
   /**
    * @generated from field: bool down = 2;
    */
   down: boolean;
+
+  /**
+   * The hold time of the mapping has passed. Sent once, between down and up.
+   *
+   * @generated from field: bool held = 3;
+   */
+  held: boolean;
+
+  /**
+   * @generated from field: uint32 page = 4;
+   */
+  page: number;
 };
 
 /**
@@ -96,38 +334,26 @@ export type KeyEvent = Message<"moonbase.commander.v1.KeyEvent"> & {
  * Use `create(KeyEventSchema)` to create a new message.
  */
 export const KeyEventSchema: GenMessage<KeyEvent> = /*@__PURE__*/
-  messageDesc(file_protocol, 2);
+  messageDesc(file_protocol, 9);
 
 /**
  * @generated from message moonbase.commander.v1.EncoderEvent
  */
 export type EncoderEvent = Message<"moonbase.commander.v1.EncoderEvent"> & {
   /**
-   * @generated from field: uint32 index = 1;
+   * @generated from field: moonbase.commander.v1.ControlRef control = 1;
    */
-  index: number;
+  control?: ControlRef | undefined;
 
   /**
-   * @generated from field: bool click = 2;
+   * @generated from field: sint32 delta = 2;
    */
-  click: boolean;
+  delta: number;
 
   /**
-   * @generated from oneof moonbase.commander.v1.EncoderEvent.motion
+   * @generated from field: bool down = 3;
    */
-  motion: {
-    /**
-     * @generated from field: uint32 value = 3;
-     */
-    value: number;
-    case: "value";
-  } | {
-    /**
-     * @generated from field: int32 delta = 4;
-     */
-    value: number;
-    case: "delta";
-  } | { case: undefined; value?: undefined };
+  down: boolean;
 };
 
 /**
@@ -135,16 +361,16 @@ export type EncoderEvent = Message<"moonbase.commander.v1.EncoderEvent"> & {
  * Use `create(EncoderEventSchema)` to create a new message.
  */
 export const EncoderEventSchema: GenMessage<EncoderEvent> = /*@__PURE__*/
-  messageDesc(file_protocol, 3);
+  messageDesc(file_protocol, 10);
 
 /**
  * @generated from message moonbase.commander.v1.FaderEvent
  */
 export type FaderEvent = Message<"moonbase.commander.v1.FaderEvent"> & {
   /**
-   * @generated from field: uint32 index = 1;
+   * @generated from field: moonbase.commander.v1.ControlRef control = 1;
    */
-  index: number;
+  control?: ControlRef | undefined;
 
   /**
    * @generated from field: uint32 position = 2;
@@ -155,11 +381,6 @@ export type FaderEvent = Message<"moonbase.commander.v1.FaderEvent"> & {
    * @generated from field: bool touch = 3;
    */
   touch: boolean;
-
-  /**
-   * @generated from field: bool stall = 4;
-   */
-  stall: boolean;
 };
 
 /**
@@ -167,7 +388,1064 @@ export type FaderEvent = Message<"moonbase.commander.v1.FaderEvent"> & {
  * Use `create(FaderEventSchema)` to create a new message.
  */
 export const FaderEventSchema: GenMessage<FaderEvent> = /*@__PURE__*/
-  messageDesc(file_protocol, 4);
+  messageDesc(file_protocol, 11);
+
+/**
+ * @generated from message moonbase.commander.v1.KeyValue
+ */
+export type KeyValue = Message<"moonbase.commander.v1.KeyValue"> & {
+  /**
+   * @generated from field: moonbase.commander.v1.KeyUiState state = 1;
+   */
+  state: KeyUiState;
+
+  /**
+   * The camera of this key is on Program: green frame.
+   *
+   * @generated from field: bool on_program = 2;
+   */
+  onProgram: boolean;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.KeyValue.
+ * Use `create(KeyValueSchema)` to create a new message.
+ */
+export const KeyValueSchema: GenMessage<KeyValue> = /*@__PURE__*/
+  messageDesc(file_protocol, 12);
+
+/**
+ * @generated from message moonbase.commander.v1.EncoderValue
+ */
+export type EncoderValue = Message<"moonbase.commander.v1.EncoderValue"> & {
+  /**
+   * @generated from field: uint32 value = 1;
+   */
+  value: number;
+
+  /**
+   * @generated from field: moonbase.commander.v1.RingStyle style = 2;
+   */
+  style: RingStyle;
+
+  /**
+   * @generated from field: bool muted = 3;
+   */
+  muted: boolean;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.EncoderValue.
+ * Use `create(EncoderValueSchema)` to create a new message.
+ */
+export const EncoderValueSchema: GenMessage<EncoderValue> = /*@__PURE__*/
+  messageDesc(file_protocol, 13);
+
+/**
+ * @generated from message moonbase.commander.v1.FaderValue
+ */
+export type FaderValue = Message<"moonbase.commander.v1.FaderValue"> & {
+  /**
+   * @generated from field: uint32 position = 1;
+   */
+  position: number;
+
+  /**
+   * @generated from field: bool muted = 2;
+   */
+  muted: boolean;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.FaderValue.
+ * Use `create(FaderValueSchema)` to create a new message.
+ */
+export const FaderValueSchema: GenMessage<FaderValue> = /*@__PURE__*/
+  messageDesc(file_protocol, 14);
+
+/**
+ * @generated from message moonbase.commander.v1.ControlState
+ */
+export type ControlState = Message<"moonbase.commander.v1.ControlState"> & {
+  /**
+   * @generated from field: moonbase.commander.v1.ControlRef control = 1;
+   */
+  control?: ControlRef | undefined;
+
+  /**
+   * @generated from field: uint32 page = 2;
+   */
+  page: number;
+
+  /**
+   * @generated from oneof moonbase.commander.v1.ControlState.value
+   */
+  value: {
+    /**
+     * @generated from field: moonbase.commander.v1.KeyValue key = 3;
+     */
+    value: KeyValue;
+    case: "key";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.EncoderValue encoder = 4;
+     */
+    value: EncoderValue;
+    case: "encoder";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.FaderValue fader = 5;
+     */
+    value: FaderValue;
+    case: "fader";
+  } | { case: undefined; value?: undefined };
+
+  /**
+   * 0xRRGGBB. Missing: the colour of the mapping.
+   *
+   * @generated from field: optional uint32 color = 6;
+   */
+  color?: number | undefined;
+
+  /**
+   * Text of the value for the overlay of the 7 inch screen, for example "-6.0 dB".
+   *
+   * @generated from field: string text = 7;
+   */
+  text: string;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.ControlState.
+ * Use `create(ControlStateSchema)` to create a new message.
+ */
+export const ControlStateSchema: GenMessage<ControlState> = /*@__PURE__*/
+  messageDesc(file_protocol, 15);
+
+/**
+ * @generated from message moonbase.commander.v1.StateUpdate
+ */
+export type StateUpdate = Message<"moonbase.commander.v1.StateUpdate"> & {
+  /**
+   * @generated from field: repeated moonbase.commander.v1.ControlState controls = 1;
+   */
+  controls: ControlState[];
+};
+
+/**
+ * Describes the message moonbase.commander.v1.StateUpdate.
+ * Use `create(StateUpdateSchema)` to create a new message.
+ */
+export const StateUpdateSchema: GenMessage<StateUpdate> = /*@__PURE__*/
+  messageDesc(file_protocol, 16);
+
+/**
+ * @generated from message moonbase.commander.v1.Level
+ */
+export type Level = Message<"moonbase.commander.v1.Level"> & {
+  /**
+   * @generated from field: uint32 slot = 1;
+   */
+  slot: number;
+
+  /**
+   * @generated from field: uint32 left = 2;
+   */
+  left: number;
+
+  /**
+   * @generated from field: uint32 right = 3;
+   */
+  right: number;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.Level.
+ * Use `create(LevelSchema)` to create a new message.
+ */
+export const LevelSchema: GenMessage<Level> = /*@__PURE__*/
+  messageDesc(file_protocol, 17);
+
+/**
+ * Lossy, up to 30 times a second. Slots are those of SessionState.channels.
+ *
+ * @generated from message moonbase.commander.v1.Levels
+ */
+export type Levels = Message<"moonbase.commander.v1.Levels"> & {
+  /**
+   * @generated from field: repeated moonbase.commander.v1.Level levels = 1;
+   */
+  levels: Level[];
+};
+
+/**
+ * Describes the message moonbase.commander.v1.Levels.
+ * Use `create(LevelsSchema)` to create a new message.
+ */
+export const LevelsSchema: GenMessage<Levels> = /*@__PURE__*/
+  messageDesc(file_protocol, 18);
+
+/**
+ * @generated from message moonbase.commander.v1.Output
+ */
+export type Output = Message<"moonbase.commander.v1.Output"> & {
+  /**
+   * @generated from field: moonbase.commander.v1.OutputState state = 1;
+   */
+  state: OutputState;
+
+  /**
+   * @generated from field: uint32 elapsed_s = 2;
+   */
+  elapsedS: number;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.Output.
+ * Use `create(OutputSchema)` to create a new message.
+ */
+export const OutputSchema: GenMessage<Output> = /*@__PURE__*/
+  messageDesc(file_protocol, 19);
+
+/**
+ * @generated from message moonbase.commander.v1.Director
+ */
+export type Director = Message<"moonbase.commander.v1.Director"> & {
+  /**
+   * @generated from field: moonbase.commander.v1.DirectorMode mode = 1;
+   */
+  mode: DirectorMode;
+
+  /**
+   * @generated from field: bool paused = 2;
+   */
+  paused: boolean;
+
+  /**
+   * @generated from field: string reason = 3;
+   */
+  reason: string;
+
+  /**
+   * @generated from field: uint32 countdown_ms = 4;
+   */
+  countdownMs: number;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.Director.
+ * Use `create(DirectorSchema)` to create a new message.
+ */
+export const DirectorSchema: GenMessage<Director> = /*@__PURE__*/
+  messageDesc(file_protocol, 20);
+
+/**
+ * @generated from message moonbase.commander.v1.Channel
+ */
+export type Channel = Message<"moonbase.commander.v1.Channel"> & {
+  /**
+   * @generated from field: string label = 1;
+   */
+  label: string;
+
+  /**
+   * @generated from field: bool muted = 2;
+   */
+  muted: boolean;
+
+  /**
+   * @generated from field: uint32 color = 3;
+   */
+  color: number;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.Channel.
+ * Use `create(ChannelSchema)` to create a new message.
+ */
+export const ChannelSchema: GenMessage<Channel> = /*@__PURE__*/
+  messageDesc(file_protocol, 21);
+
+/**
+ * @generated from message moonbase.commander.v1.SessionState
+ */
+export type SessionState = Message<"moonbase.commander.v1.SessionState"> & {
+  /**
+   * @generated from field: string active_scene = 1;
+   */
+  activeScene: string;
+
+  /**
+   * @generated from field: string next_scene = 2;
+   */
+  nextScene: string;
+
+  /**
+   * @generated from field: moonbase.commander.v1.Output stream = 3;
+   */
+  stream?: Output | undefined;
+
+  /**
+   * @generated from field: moonbase.commander.v1.Output recording = 4;
+   */
+  recording?: Output | undefined;
+
+  /**
+   * @generated from field: moonbase.commander.v1.Director director = 5;
+   */
+  director?: Director | undefined;
+
+  /**
+   * @generated from field: repeated moonbase.commander.v1.Channel channels = 6;
+   */
+  channels: Channel[];
+};
+
+/**
+ * Describes the message moonbase.commander.v1.SessionState.
+ * Use `create(SessionStateSchema)` to create a new message.
+ */
+export const SessionStateSchema: GenMessage<SessionState> = /*@__PURE__*/
+  messageDesc(file_protocol, 22);
+
+/**
+ * @generated from message moonbase.commander.v1.Action
+ */
+export type Action = Message<"moonbase.commander.v1.Action"> & {
+  /**
+   * @generated from field: moonbase.commander.v1.ActionKind kind = 1;
+   */
+  kind: ActionKind;
+
+  /**
+   * Identifier in the Studio project. The device stores it and never reads it.
+   *
+   * @generated from field: string target_id = 2;
+   */
+  targetId: string;
+
+  /**
+   * Number of the scene, profile, page, layout or view.
+   *
+   * @generated from field: uint32 number = 3;
+   */
+  number: number;
+
+  /**
+   * Name of the effect parameter.
+   *
+   * @generated from field: string parameter = 4;
+   */
+  parameter: string;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.Action.
+ * Use `create(ActionSchema)` to create a new message.
+ */
+export const ActionSchema: GenMessage<Action> = /*@__PURE__*/
+  messageDesc(file_protocol, 23);
+
+/**
+ * @generated from message moonbase.commander.v1.ValueRange
+ */
+export type ValueRange = Message<"moonbase.commander.v1.ValueRange"> & {
+  /**
+   * @generated from field: sint32 min = 1;
+   */
+  min: number;
+
+  /**
+   * @generated from field: sint32 max = 2;
+   */
+  max: number;
+
+  /**
+   * @generated from field: uint32 step = 3;
+   */
+  step: number;
+
+  /**
+   * @generated from field: moonbase.commander.v1.Curve curve = 4;
+   */
+  curve: Curve;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.ValueRange.
+ * Use `create(ValueRangeSchema)` to create a new message.
+ */
+export const ValueRangeSchema: GenMessage<ValueRange> = /*@__PURE__*/
+  messageDesc(file_protocol, 24);
+
+/**
+ * @generated from message moonbase.commander.v1.Mapping
+ */
+export type Mapping = Message<"moonbase.commander.v1.Mapping"> & {
+  /**
+   * @generated from field: moonbase.commander.v1.ControlRef control = 1;
+   */
+  control?: ControlRef | undefined;
+
+  /**
+   * Page of deck keys or bank of encoders, from 0.
+   *
+   * @generated from field: uint32 page = 2;
+   */
+  page: number;
+
+  /**
+   * @generated from field: moonbase.commander.v1.Gesture gesture = 3;
+   */
+  gesture: Gesture;
+
+  /**
+   * @generated from field: moonbase.commander.v1.Action action = 4;
+   */
+  action?: Action | undefined;
+
+  /**
+   * @generated from field: string label = 5;
+   */
+  label: string;
+
+  /**
+   * @generated from field: uint32 color = 6;
+   */
+  color: number;
+
+  /**
+   * @generated from field: uint32 hold_ms = 7;
+   */
+  holdMs: number;
+
+  /**
+   * @generated from field: moonbase.commander.v1.ValueRange range = 8;
+   */
+  range?: ValueRange | undefined;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.Mapping.
+ * Use `create(MappingSchema)` to create a new message.
+ */
+export const MappingSchema: GenMessage<Mapping> = /*@__PURE__*/
+  messageDesc(file_protocol, 25);
+
+/**
+ * @generated from message moonbase.commander.v1.KeyFace
+ */
+export type KeyFace = Message<"moonbase.commander.v1.KeyFace"> & {
+  /**
+   * @generated from field: moonbase.commander.v1.ControlRef control = 1;
+   */
+  control?: ControlRef | undefined;
+
+  /**
+   * @generated from field: uint32 page = 2;
+   */
+  page: number;
+
+  /**
+   * @generated from field: moonbase.commander.v1.FaceKind kind = 3;
+   */
+  kind: FaceKind;
+
+  /**
+   * @generated from field: string label = 4;
+   */
+  label: string;
+
+  /**
+   * KeyFile.id of the picture for the idle and for the active state.
+   *
+   * @generated from field: bytes file_off = 5;
+   */
+  fileOff: Uint8Array;
+
+  /**
+   * @generated from field: bytes file_on = 6;
+   */
+  fileOn: Uint8Array;
+
+  /**
+   * @generated from field: moonbase.commander.v1.Playback playback = 7;
+   */
+  playback: Playback;
+
+  /**
+   * Studio source of a camera face and the time between two stills.
+   *
+   * @generated from field: string source_id = 8;
+   */
+  sourceId: string;
+
+  /**
+   * @generated from field: uint32 refresh_ms = 9;
+   */
+  refreshMs: number;
+
+  /**
+   * @generated from field: uint32 color = 10;
+   */
+  color: number;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.KeyFace.
+ * Use `create(KeyFaceSchema)` to create a new message.
+ */
+export const KeyFaceSchema: GenMessage<KeyFace> = /*@__PURE__*/
+  messageDesc(file_protocol, 26);
+
+/**
+ * @generated from message moonbase.commander.v1.Widget
+ */
+export type Widget = Message<"moonbase.commander.v1.Widget"> & {
+  /**
+   * @generated from field: moonbase.commander.v1.WidgetKind kind = 1;
+   */
+  kind: WidgetKind;
+
+  /**
+   * @generated from field: uint32 column = 2;
+   */
+  column: number;
+
+  /**
+   * @generated from field: uint32 row = 3;
+   */
+  row: number;
+
+  /**
+   * @generated from field: uint32 columns = 4;
+   */
+  columns: number;
+
+  /**
+   * @generated from field: uint32 rows = 5;
+   */
+  rows: number;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.Widget.
+ * Use `create(WidgetSchema)` to create a new message.
+ */
+export const WidgetSchema: GenMessage<Widget> = /*@__PURE__*/
+  messageDesc(file_protocol, 27);
+
+/**
+ * Not a member of CommanderMessage: it does not fit one frame, so it travels as
+ * the content of a transfer.
+ *
+ * @generated from message moonbase.commander.v1.Profile
+ */
+export type Profile = Message<"moonbase.commander.v1.Profile"> & {
+  /**
+   * @generated from field: uint32 id = 1;
+   */
+  id: number;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: uint32 revision = 3;
+   */
+  revision: number;
+
+  /**
+   * @generated from field: uint32 color = 4;
+   */
+  color: number;
+
+  /**
+   * @generated from field: repeated moonbase.commander.v1.Mapping mappings = 5;
+   */
+  mappings: Mapping[];
+
+  /**
+   * @generated from field: repeated moonbase.commander.v1.KeyFace faces = 6;
+   */
+  faces: KeyFace[];
+
+  /**
+   * @generated from field: uint32 key_pages = 7;
+   */
+  keyPages: number;
+
+  /**
+   * @generated from field: moonbase.commander.v1.SessionLayout layout = 8;
+   */
+  layout: SessionLayout;
+
+  /**
+   * @generated from field: repeated moonbase.commander.v1.Widget widgets = 9;
+   */
+  widgets: Widget[];
+};
+
+/**
+ * Describes the message moonbase.commander.v1.Profile.
+ * Use `create(ProfileSchema)` to create a new message.
+ */
+export const ProfileSchema: GenMessage<Profile> = /*@__PURE__*/
+  messageDesc(file_protocol, 28);
+
+/**
+ * @generated from message moonbase.commander.v1.ProfileInfo
+ */
+export type ProfileInfo = Message<"moonbase.commander.v1.ProfileInfo"> & {
+  /**
+   * @generated from field: uint32 id = 1;
+   */
+  id: number;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: uint32 revision = 3;
+   */
+  revision: number;
+
+  /**
+   * @generated from field: uint32 color = 4;
+   */
+  color: number;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.ProfileInfo.
+ * Use `create(ProfileInfoSchema)` to create a new message.
+ */
+export const ProfileInfoSchema: GenMessage<ProfileInfo> = /*@__PURE__*/
+  messageDesc(file_protocol, 29);
+
+/**
+ * @generated from message moonbase.commander.v1.ProfileList
+ */
+export type ProfileList = Message<"moonbase.commander.v1.ProfileList"> & {
+  /**
+   * @generated from field: repeated moonbase.commander.v1.ProfileInfo profiles = 1;
+   */
+  profiles: ProfileInfo[];
+
+  /**
+   * @generated from field: uint32 active_id = 2;
+   */
+  activeId: number;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.ProfileList.
+ * Use `create(ProfileListSchema)` to create a new message.
+ */
+export const ProfileListSchema: GenMessage<ProfileList> = /*@__PURE__*/
+  messageDesc(file_protocol, 30);
+
+/**
+ * @generated from message moonbase.commander.v1.ProfileRead
+ */
+export type ProfileRead = Message<"moonbase.commander.v1.ProfileRead"> & {
+  /**
+   * @generated from field: uint32 id = 1;
+   */
+  id: number;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.ProfileRead.
+ * Use `create(ProfileReadSchema)` to create a new message.
+ */
+export const ProfileReadSchema: GenMessage<ProfileRead> = /*@__PURE__*/
+  messageDesc(file_protocol, 31);
+
+/**
+ * @generated from message moonbase.commander.v1.ProfileDelete
+ */
+export type ProfileDelete = Message<"moonbase.commander.v1.ProfileDelete"> & {
+  /**
+   * @generated from field: uint32 id = 1;
+   */
+  id: number;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.ProfileDelete.
+ * Use `create(ProfileDeleteSchema)` to create a new message.
+ */
+export const ProfileDeleteSchema: GenMessage<ProfileDelete> = /*@__PURE__*/
+  messageDesc(file_protocol, 32);
+
+/**
+ * @generated from message moonbase.commander.v1.ProfileActivate
+ */
+export type ProfileActivate = Message<"moonbase.commander.v1.ProfileActivate"> & {
+  /**
+   * @generated from field: uint32 id = 1;
+   */
+  id: number;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.ProfileActivate.
+ * Use `create(ProfileActivateSchema)` to create a new message.
+ */
+export const ProfileActivateSchema: GenMessage<ProfileActivate> = /*@__PURE__*/
+  messageDesc(file_protocol, 33);
+
+/**
+ * The page of deck keys that is on now. The host sends stills only for it.
+ *
+ * @generated from message moonbase.commander.v1.KeyPage
+ */
+export type KeyPage = Message<"moonbase.commander.v1.KeyPage"> & {
+  /**
+   * @generated from field: bytes module_uid = 1;
+   */
+  moduleUid: Uint8Array;
+
+  /**
+   * @generated from field: uint32 page = 2;
+   */
+  page: number;
+
+  /**
+   * @generated from field: bool visible = 3;
+   */
+  visible: boolean;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.KeyPage.
+ * Use `create(KeyPageSchema)` to create a new message.
+ */
+export const KeyPageSchema: GenMessage<KeyPage> = /*@__PURE__*/
+  messageDesc(file_protocol, 34);
+
+/**
+ * @generated from message moonbase.commander.v1.KeyFile
+ */
+export type KeyFile = Message<"moonbase.commander.v1.KeyFile"> & {
+  /**
+   * First 8 bytes of SHA-256 of the content, so the same picture is sent once.
+   *
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+
+  /**
+   * @generated from field: moonbase.commander.v1.FileFormat format = 2;
+   */
+  format: FileFormat;
+
+  /**
+   * @generated from field: string name = 3;
+   */
+  name: string;
+
+  /**
+   * @generated from field: uint32 length = 4;
+   */
+  length: number;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.KeyFile.
+ * Use `create(KeyFileSchema)` to create a new message.
+ */
+export const KeyFileSchema: GenMessage<KeyFile> = /*@__PURE__*/
+  messageDesc(file_protocol, 35);
+
+/**
+ * @generated from message moonbase.commander.v1.KeyFileList
+ */
+export type KeyFileList = Message<"moonbase.commander.v1.KeyFileList"> & {
+  /**
+   * @generated from field: repeated moonbase.commander.v1.KeyFile files = 1;
+   */
+  files: KeyFile[];
+
+  /**
+   * @generated from field: uint32 free_bytes = 2;
+   */
+  freeBytes: number;
+
+  /**
+   * @generated from field: uint32 offset = 3;
+   */
+  offset: number;
+
+  /**
+   * @generated from field: uint32 total = 4;
+   */
+  total: number;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.KeyFileList.
+ * Use `create(KeyFileListSchema)` to create a new message.
+ */
+export const KeyFileListSchema: GenMessage<KeyFileList> = /*@__PURE__*/
+  messageDesc(file_protocol, 36);
+
+/**
+ * @generated from message moonbase.commander.v1.KeyFileDelete
+ */
+export type KeyFileDelete = Message<"moonbase.commander.v1.KeyFileDelete"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.KeyFileDelete.
+ * Use `create(KeyFileDeleteSchema)` to create a new message.
+ */
+export const KeyFileDeleteSchema: GenMessage<KeyFileDelete> = /*@__PURE__*/
+  messageDesc(file_protocol, 37);
+
+/**
+ * @generated from message moonbase.commander.v1.ProfileWrite
+ */
+export type ProfileWrite = Message<"moonbase.commander.v1.ProfileWrite"> & {
+  /**
+   * @generated from field: uint32 id = 1;
+   */
+  id: number;
+
+  /**
+   * Revision that the host has read. Another one on the device is a conflict.
+   *
+   * @generated from field: uint32 base_revision = 2;
+   */
+  baseRevision: number;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.ProfileWrite.
+ * Use `create(ProfileWriteSchema)` to create a new message.
+ */
+export const ProfileWriteSchema: GenMessage<ProfileWrite> = /*@__PURE__*/
+  messageDesc(file_protocol, 38);
+
+/**
+ * @generated from message moonbase.commander.v1.CameraStill
+ */
+export type CameraStill = Message<"moonbase.commander.v1.CameraStill"> & {
+  /**
+   * @generated from field: string source_id = 1;
+   */
+  sourceId: string;
+
+  /**
+   * @generated from field: uint32 number = 2;
+   */
+  number: number;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.CameraStill.
+ * Use `create(CameraStillSchema)` to create a new message.
+ */
+export const CameraStillSchema: GenMessage<CameraStill> = /*@__PURE__*/
+  messageDesc(file_protocol, 39);
+
+/**
+ * @generated from message moonbase.commander.v1.FirmwareImage
+ */
+export type FirmwareImage = Message<"moonbase.commander.v1.FirmwareImage"> & {
+  /**
+   * @generated from field: moonbase.commander.v1.ModuleType module_type = 1;
+   */
+  moduleType: ModuleType;
+
+  /**
+   * @generated from field: uint32 fw_version = 2;
+   */
+  fwVersion: number;
+
+  /**
+   * @generated from field: bytes signature = 3;
+   */
+  signature: Uint8Array;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.FirmwareImage.
+ * Use `create(FirmwareImageSchema)` to create a new message.
+ */
+export const FirmwareImageSchema: GenMessage<FirmwareImage> = /*@__PURE__*/
+  messageDesc(file_protocol, 40);
+
+/**
+ * @generated from message moonbase.commander.v1.TransferBegin
+ */
+export type TransferBegin = Message<"moonbase.commander.v1.TransferBegin"> & {
+  /**
+   * @generated from field: uint32 transfer_id = 1;
+   */
+  transferId: number;
+
+  /**
+   * @generated from field: uint32 total_length = 2;
+   */
+  totalLength: number;
+
+  /**
+   * @generated from field: uint32 crc32 = 3;
+   */
+  crc32: number;
+
+  /**
+   * @generated from oneof moonbase.commander.v1.TransferBegin.content
+   */
+  content: {
+    /**
+     * @generated from field: moonbase.commander.v1.KeyFile key_file = 4;
+     */
+    value: KeyFile;
+    case: "keyFile";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.ProfileWrite profile = 5;
+     */
+    value: ProfileWrite;
+    case: "profile";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.CameraStill still = 6;
+     */
+    value: CameraStill;
+    case: "still";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.FirmwareImage firmware = 7;
+     */
+    value: FirmwareImage;
+    case: "firmware";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message moonbase.commander.v1.TransferBegin.
+ * Use `create(TransferBeginSchema)` to create a new message.
+ */
+export const TransferBeginSchema: GenMessage<TransferBegin> = /*@__PURE__*/
+  messageDesc(file_protocol, 41);
+
+/**
+ * The receiver has everything below this offset. The sender keeps at most one
+ * window of unconfirmed bytes on the way.
+ *
+ * @generated from message moonbase.commander.v1.TransferProgress
+ */
+export type TransferProgress = Message<"moonbase.commander.v1.TransferProgress"> & {
+  /**
+   * @generated from field: uint32 transfer_id = 1;
+   */
+  transferId: number;
+
+  /**
+   * @generated from field: uint32 received = 2;
+   */
+  received: number;
+
+  /**
+   * @generated from field: uint32 window = 3;
+   */
+  window: number;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.TransferProgress.
+ * Use `create(TransferProgressSchema)` to create a new message.
+ */
+export const TransferProgressSchema: GenMessage<TransferProgress> = /*@__PURE__*/
+  messageDesc(file_protocol, 42);
+
+/**
+ * @generated from message moonbase.commander.v1.TransferEnd
+ */
+export type TransferEnd = Message<"moonbase.commander.v1.TransferEnd"> & {
+  /**
+   * @generated from field: uint32 transfer_id = 1;
+   */
+  transferId: number;
+
+  /**
+   * @generated from field: moonbase.commander.v1.ResultCode code = 2;
+   */
+  code: ResultCode;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.TransferEnd.
+ * Use `create(TransferEndSchema)` to create a new message.
+ */
+export const TransferEndSchema: GenMessage<TransferEnd> = /*@__PURE__*/
+  messageDesc(file_protocol, 43);
+
+/**
+ * @generated from message moonbase.commander.v1.FirmwareInstall
+ */
+export type FirmwareInstall = Message<"moonbase.commander.v1.FirmwareInstall"> & {
+  /**
+   * @generated from field: bytes module_uid = 1;
+   */
+  moduleUid: Uint8Array;
+
+  /**
+   * @generated from field: uint32 fw_version = 2;
+   */
+  fwVersion: number;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.FirmwareInstall.
+ * Use `create(FirmwareInstallSchema)` to create a new message.
+ */
+export const FirmwareInstallSchema: GenMessage<FirmwareInstall> = /*@__PURE__*/
+  messageDesc(file_protocol, 44);
+
+/**
+ * @generated from message moonbase.commander.v1.FirmwareStatus
+ */
+export type FirmwareStatus = Message<"moonbase.commander.v1.FirmwareStatus"> & {
+  /**
+   * @generated from field: bytes module_uid = 1;
+   */
+  moduleUid: Uint8Array;
+
+  /**
+   * @generated from field: moonbase.commander.v1.UpdateState state = 2;
+   */
+  state: UpdateState;
+
+  /**
+   * @generated from field: uint32 percent = 3;
+   */
+  percent: number;
+
+  /**
+   * @generated from field: uint32 fw_version = 4;
+   */
+  fwVersion: number;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.FirmwareStatus.
+ * Use `create(FirmwareStatusSchema)` to create a new message.
+ */
+export const FirmwareStatusSchema: GenMessage<FirmwareStatus> = /*@__PURE__*/
+  messageDesc(file_protocol, 45);
 
 /**
  * @generated from message moonbase.commander.v1.PowerContract
@@ -189,12 +1467,39 @@ export type PowerContract = Message<"moonbase.commander.v1.PowerContract"> & {
  * Use `create(PowerContractSchema)` to create a new message.
  */
 export const PowerContractSchema: GenMessage<PowerContract> = /*@__PURE__*/
-  messageDesc(file_protocol, 5);
+  messageDesc(file_protocol, 46);
 
 /**
- * @generated from message moonbase.commander.v1.PowerVerdict
+ * @generated from message moonbase.commander.v1.EdgePower
  */
-export type PowerVerdict = Message<"moonbase.commander.v1.PowerVerdict"> & {
+export type EdgePower = Message<"moonbase.commander.v1.EdgePower"> & {
+  /**
+   * @generated from field: moonbase.commander.v1.Edge edge = 1;
+   */
+  edge: Edge;
+
+  /**
+   * @generated from field: bool enabled = 2;
+   */
+  enabled: boolean;
+
+  /**
+   * @generated from field: uint32 budget_percent = 3;
+   */
+  budgetPercent: number;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.EdgePower.
+ * Use `create(EdgePowerSchema)` to create a new message.
+ */
+export const EdgePowerSchema: GenMessage<EdgePower> = /*@__PURE__*/
+  messageDesc(file_protocol, 47);
+
+/**
+ * @generated from message moonbase.commander.v1.PowerStatus
+ */
+export type PowerStatus = Message<"moonbase.commander.v1.PowerStatus"> & {
   /**
    * @generated from field: moonbase.commander.v1.PowerState state = 1;
    */
@@ -214,36 +1519,46 @@ export type PowerVerdict = Message<"moonbase.commander.v1.PowerVerdict"> & {
    * @generated from field: uint32 min_supply_watts = 4;
    */
   minSupplyWatts: number;
+
+  /**
+   * @generated from field: repeated moonbase.commander.v1.EdgePower edges = 5;
+   */
+  edges: EdgePower[];
 };
 
 /**
- * Describes the message moonbase.commander.v1.PowerVerdict.
- * Use `create(PowerVerdictSchema)` to create a new message.
+ * Describes the message moonbase.commander.v1.PowerStatus.
+ * Use `create(PowerStatusSchema)` to create a new message.
  */
-export const PowerVerdictSchema: GenMessage<PowerVerdict> = /*@__PURE__*/
-  messageDesc(file_protocol, 6);
+export const PowerStatusSchema: GenMessage<PowerStatus> = /*@__PURE__*/
+  messageDesc(file_protocol, 48);
 
 /**
  * @generated from message moonbase.commander.v1.BatteryStatus
  */
 export type BatteryStatus = Message<"moonbase.commander.v1.BatteryStatus"> & {
   /**
-   * @generated from field: uint32 percent = 1;
+   * @generated from field: bytes module_uid = 1;
+   */
+  moduleUid: Uint8Array;
+
+  /**
+   * @generated from field: uint32 percent = 2;
    */
   percent: number;
 
   /**
-   * @generated from field: moonbase.commander.v1.BatteryState state = 2;
+   * @generated from field: moonbase.commander.v1.BatteryState state = 3;
    */
   state: BatteryState;
 
   /**
-   * @generated from field: uint32 eta_minutes = 3;
+   * @generated from field: uint32 eta_minutes = 4;
    */
   etaMinutes: number;
 
   /**
-   * @generated from field: moonbase.commander.v1.ChargeSpeed charge_speed = 4;
+   * @generated from field: moonbase.commander.v1.ChargeSpeed charge_speed = 5;
    */
   chargeSpeed: ChargeSpeed;
 };
@@ -253,181 +1568,299 @@ export type BatteryStatus = Message<"moonbase.commander.v1.BatteryStatus"> & {
  * Use `create(BatteryStatusSchema)` to create a new message.
  */
 export const BatteryStatusSchema: GenMessage<BatteryStatus> = /*@__PURE__*/
-  messageDesc(file_protocol, 7);
+  messageDesc(file_protocol, 49);
 
 /**
- * @generated from message moonbase.commander.v1.Error
+ * Only the fields that are present are written. The device answers with all of them.
+ *
+ * @generated from message moonbase.commander.v1.Settings
  */
-export type Error = Message<"moonbase.commander.v1.Error"> & {
+export type Settings = Message<"moonbase.commander.v1.Settings"> & {
   /**
-   * @generated from field: moonbase.commander.v1.ErrorCode code = 1;
+   * @generated from field: optional uint32 brightness_percent = 1;
    */
-  code: ErrorCode;
+  brightnessPercent?: number | undefined;
 
   /**
-   * @generated from field: uint32 detail = 2;
+   * @generated from field: optional bool brightness_auto = 2;
    */
-  detail: number;
+  brightnessAuto?: boolean | undefined;
+
+  /**
+   * @generated from field: optional bool sounds = 3;
+   */
+  sounds?: boolean | undefined;
+
+  /**
+   * @generated from field: optional moonbase.commander.v1.Language language = 4;
+   */
+  language?: Language | undefined;
+
+  /**
+   * @generated from field: optional bool deck_full_charge = 5;
+   */
+  deckFullCharge?: boolean | undefined;
+
+  /**
+   * @generated from field: optional uint32 deck_sleep_minutes = 6;
+   */
+  deckSleepMinutes?: number | undefined;
+
+  /**
+   * @generated from field: optional bool raw_measurements = 7;
+   */
+  rawMeasurements?: boolean | undefined;
+
+  /**
+   * @generated from field: optional string device_name = 8;
+   */
+  deviceName?: string | undefined;
 };
 
 /**
- * Describes the message moonbase.commander.v1.Error.
- * Use `create(ErrorSchema)` to create a new message.
+ * Describes the message moonbase.commander.v1.Settings.
+ * Use `create(SettingsSchema)` to create a new message.
  */
-export const ErrorSchema: GenMessage<Error> = /*@__PURE__*/
-  messageDesc(file_protocol, 8);
+export const SettingsSchema: GenMessage<Settings> = /*@__PURE__*/
+  messageDesc(file_protocol, 50);
 
 /**
- * @generated from message moonbase.commander.v1.KeyFace
+ * @generated from message moonbase.commander.v1.FaderCalibrate
  */
-export type KeyFace = Message<"moonbase.commander.v1.KeyFace"> & {
+export type FaderCalibrate = Message<"moonbase.commander.v1.FaderCalibrate"> & {
   /**
-   * @generated from field: uint32 index = 1;
+   * @generated from field: moonbase.commander.v1.ControlRef control = 1;
    */
-  index: number;
-
-  /**
-   * @generated from field: moonbase.commander.v1.KeyUiState state = 2;
-   */
-  state: KeyUiState;
-
-  /**
-   * @generated from field: uint32 icon_id = 3;
-   */
-  iconId: number;
-
-  /**
-   * @generated from field: string label = 4;
-   */
-  label: string;
+  control?: ControlRef | undefined;
 };
 
 /**
- * Describes the message moonbase.commander.v1.KeyFace.
- * Use `create(KeyFaceSchema)` to create a new message.
+ * Describes the message moonbase.commander.v1.FaderCalibrate.
+ * Use `create(FaderCalibrateSchema)` to create a new message.
  */
-export const KeyFaceSchema: GenMessage<KeyFace> = /*@__PURE__*/
-  messageDesc(file_protocol, 9);
+export const FaderCalibrateSchema: GenMessage<FaderCalibrate> = /*@__PURE__*/
+  messageDesc(file_protocol, 51);
 
 /**
- * @generated from message moonbase.commander.v1.Level
+ * @generated from message moonbase.commander.v1.FactoryReset
  */
-export type Level = Message<"moonbase.commander.v1.Level"> & {
+export type FactoryReset = Message<"moonbase.commander.v1.FactoryReset"> & {
   /**
-   * @generated from field: uint32 channel = 1;
+   * @generated from field: bool keep_pairings = 1;
    */
-  channel: number;
-
-  /**
-   * @generated from field: uint32 level = 2;
-   */
-  level: number;
+  keepPairings: boolean;
 };
 
 /**
- * Describes the message moonbase.commander.v1.Level.
- * Use `create(LevelSchema)` to create a new message.
+ * Describes the message moonbase.commander.v1.FactoryReset.
+ * Use `create(FactoryResetSchema)` to create a new message.
  */
-export const LevelSchema: GenMessage<Level> = /*@__PURE__*/
-  messageDesc(file_protocol, 10);
+export const FactoryResetSchema: GenMessage<FactoryReset> = /*@__PURE__*/
+  messageDesc(file_protocol, 52);
 
 /**
- * @generated from message moonbase.commander.v1.ScreenWidgets
+ * @generated from message moonbase.commander.v1.WifiNetwork
  */
-export type ScreenWidgets = Message<"moonbase.commander.v1.ScreenWidgets"> & {
+export type WifiNetwork = Message<"moonbase.commander.v1.WifiNetwork"> & {
   /**
-   * @generated from field: string active_scene = 1;
+   * @generated from field: string ssid = 1;
    */
-  activeScene: string;
+  ssid: string;
 
   /**
-   * @generated from field: string next_scene = 2;
+   * @generated from field: sint32 rssi_dbm = 2;
    */
-  nextScene: string;
+  rssiDbm: number;
 
   /**
-   * @generated from field: moonbase.commander.v1.TransportState transport = 3;
+   * @generated from field: bool secured = 3;
    */
-  transport: TransportState;
+  secured: boolean;
 
   /**
-   * @generated from field: repeated moonbase.commander.v1.Level levels = 4;
+   * @generated from field: bool saved = 4;
    */
-  levels: Level[];
-
-  /**
-   * @generated from field: moonbase.commander.v1.DirectorMode director = 5;
-   */
-  director: DirectorMode;
-
-  /**
-   * @generated from field: string profile_name = 6;
-   */
-  profileName: string;
-
-  /**
-   * @generated from field: moonbase.commander.v1.PowerVerdict power = 7;
-   */
-  power?: PowerVerdict | undefined;
-
-  /**
-   * @generated from field: moonbase.commander.v1.BatteryStatus battery = 8;
-   */
-  battery?: BatteryStatus | undefined;
-
-  /**
-   * @generated from field: moonbase.commander.v1.LinkMode link = 9;
-   */
-  link: LinkMode;
-
-  /**
-   * @generated from field: bool battery_present = 10;
-   */
-  batteryPresent: boolean;
+  saved: boolean;
 };
 
 /**
- * Describes the message moonbase.commander.v1.ScreenWidgets.
- * Use `create(ScreenWidgetsSchema)` to create a new message.
+ * Describes the message moonbase.commander.v1.WifiNetwork.
+ * Use `create(WifiNetworkSchema)` to create a new message.
  */
-export const ScreenWidgetsSchema: GenMessage<ScreenWidgets> = /*@__PURE__*/
-  messageDesc(file_protocol, 11);
+export const WifiNetworkSchema: GenMessage<WifiNetwork> = /*@__PURE__*/
+  messageDesc(file_protocol, 53);
 
 /**
- * @generated from message moonbase.commander.v1.ControlMapping
+ * @generated from message moonbase.commander.v1.WifiScan
  */
-export type ControlMapping = Message<"moonbase.commander.v1.ControlMapping"> & {
+export type WifiScan = Message<"moonbase.commander.v1.WifiScan"> & {
   /**
-   * @generated from field: uint32 control_id = 1;
+   * @generated from field: repeated moonbase.commander.v1.WifiNetwork networks = 1;
    */
-  controlId: number;
-
-  /**
-   * @generated from field: moonbase.commander.v1.Action action = 2;
-   */
-  action: Action;
-
-  /**
-   * @generated from field: uint32 parameter = 3;
-   */
-  parameter: number;
+  networks: WifiNetwork[];
 };
 
 /**
- * Describes the message moonbase.commander.v1.ControlMapping.
- * Use `create(ControlMappingSchema)` to create a new message.
+ * Describes the message moonbase.commander.v1.WifiScan.
+ * Use `create(WifiScanSchema)` to create a new message.
  */
-export const ControlMappingSchema: GenMessage<ControlMapping> = /*@__PURE__*/
-  messageDesc(file_protocol, 12);
+export const WifiScanSchema: GenMessage<WifiScan> = /*@__PURE__*/
+  messageDesc(file_protocol, 54);
 
 /**
- * @generated from message moonbase.commander.v1.Profile
+ * Allowed on the cable and inside an encrypted session only.
+ *
+ * @generated from message moonbase.commander.v1.WifiJoin
  */
-export type Profile = Message<"moonbase.commander.v1.Profile"> & {
+export type WifiJoin = Message<"moonbase.commander.v1.WifiJoin"> & {
   /**
-   * @generated from field: uint32 id = 1;
+   * @generated from field: string ssid = 1;
    */
-  id: number;
+  ssid: string;
+
+  /**
+   * @generated from field: string password = 2;
+   */
+  password: string;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.WifiJoin.
+ * Use `create(WifiJoinSchema)` to create a new message.
+ */
+export const WifiJoinSchema: GenMessage<WifiJoin> = /*@__PURE__*/
+  messageDesc(file_protocol, 55);
+
+/**
+ * @generated from message moonbase.commander.v1.WifiForget
+ */
+export type WifiForget = Message<"moonbase.commander.v1.WifiForget"> & {
+  /**
+   * @generated from field: string ssid = 1;
+   */
+  ssid: string;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.WifiForget.
+ * Use `create(WifiForgetSchema)` to create a new message.
+ */
+export const WifiForgetSchema: GenMessage<WifiForget> = /*@__PURE__*/
+  messageDesc(file_protocol, 56);
+
+/**
+ * @generated from message moonbase.commander.v1.WifiStatus
+ */
+export type WifiStatus = Message<"moonbase.commander.v1.WifiStatus"> & {
+  /**
+   * @generated from field: bool connected = 1;
+   */
+  connected: boolean;
+
+  /**
+   * @generated from field: string ssid = 2;
+   */
+  ssid: string;
+
+  /**
+   * @generated from field: sint32 rssi_dbm = 3;
+   */
+  rssiDbm: number;
+
+  /**
+   * @generated from field: string address = 4;
+   */
+  address: string;
+
+  /**
+   * @generated from field: moonbase.commander.v1.LinkRoute route = 5;
+   */
+  route: LinkRoute;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.WifiStatus.
+ * Use `create(WifiStatusSchema)` to create a new message.
+ */
+export const WifiStatusSchema: GenMessage<WifiStatus> = /*@__PURE__*/
+  messageDesc(file_protocol, 57);
+
+/**
+ * @generated from message moonbase.commander.v1.RouteSettings
+ */
+export type RouteSettings = Message<"moonbase.commander.v1.RouteSettings"> & {
+  /**
+   * @generated from field: repeated moonbase.commander.v1.LinkRoute order = 1;
+   */
+  order: LinkRoute[];
+
+  /**
+   * @generated from field: repeated moonbase.commander.v1.LinkRoute disabled = 2;
+   */
+  disabled: LinkRoute[];
+};
+
+/**
+ * Describes the message moonbase.commander.v1.RouteSettings.
+ * Use `create(RouteSettingsSchema)` to create a new message.
+ */
+export const RouteSettingsSchema: GenMessage<RouteSettings> = /*@__PURE__*/
+  messageDesc(file_protocol, 58);
+
+/**
+ * Pairing on the cable: both sides send their P-256 public key.
+ *
+ * @generated from message moonbase.commander.v1.PairingOffer
+ */
+export type PairingOffer = Message<"moonbase.commander.v1.PairingOffer"> & {
+  /**
+   * @generated from field: bytes public_key = 1;
+   */
+  publicKey: Uint8Array;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.PairingOffer.
+ * Use `create(PairingOfferSchema)` to create a new message.
+ */
+export const PairingOfferSchema: GenMessage<PairingOffer> = /*@__PURE__*/
+  messageDesc(file_protocol, 59);
+
+/**
+ * @generated from message moonbase.commander.v1.PairingStatus
+ */
+export type PairingStatus = Message<"moonbase.commander.v1.PairingStatus"> & {
+  /**
+   * @generated from field: moonbase.commander.v1.PairingState state = 1;
+   */
+  state: PairingState;
+
+  /**
+   * @generated from field: uint32 seconds_left = 2;
+   */
+  secondsLeft: number;
+};
+
+/**
+ * Describes the message moonbase.commander.v1.PairingStatus.
+ * Use `create(PairingStatusSchema)` to create a new message.
+ */
+export const PairingStatusSchema: GenMessage<PairingStatus> = /*@__PURE__*/
+  messageDesc(file_protocol, 60);
+
+/**
+ * @generated from message moonbase.commander.v1.Pairing
+ */
+export type Pairing = Message<"moonbase.commander.v1.Pairing"> & {
+  /**
+   * @generated from field: bytes id = 1;
+   */
+  id: Uint8Array;
 
   /**
    * @generated from field: string name = 2;
@@ -435,166 +1868,149 @@ export type Profile = Message<"moonbase.commander.v1.Profile"> & {
   name: string;
 
   /**
-   * @generated from field: repeated moonbase.commander.v1.ControlMapping mappings = 3;
+   * @generated from field: uint64 last_seen_ms = 3;
    */
-  mappings: ControlMapping[];
+  lastSeenMs: bigint;
 };
 
 /**
- * Describes the message moonbase.commander.v1.Profile.
- * Use `create(ProfileSchema)` to create a new message.
+ * Describes the message moonbase.commander.v1.Pairing.
+ * Use `create(PairingSchema)` to create a new message.
  */
-export const ProfileSchema: GenMessage<Profile> = /*@__PURE__*/
-  messageDesc(file_protocol, 13);
+export const PairingSchema: GenMessage<Pairing> = /*@__PURE__*/
+  messageDesc(file_protocol, 61);
 
 /**
- * @generated from message moonbase.commander.v1.ProfileList
+ * @generated from message moonbase.commander.v1.PairingList
  */
-export type ProfileList = Message<"moonbase.commander.v1.ProfileList"> & {
+export type PairingList = Message<"moonbase.commander.v1.PairingList"> & {
   /**
-   * @generated from field: repeated moonbase.commander.v1.Profile profiles = 1;
+   * @generated from field: repeated moonbase.commander.v1.Pairing pairings = 1;
    */
-  profiles: Profile[];
-
-  /**
-   * @generated from field: uint32 active_id = 2;
-   */
-  activeId: number;
+  pairings: Pairing[];
 };
 
 /**
- * Describes the message moonbase.commander.v1.ProfileList.
- * Use `create(ProfileListSchema)` to create a new message.
+ * Describes the message moonbase.commander.v1.PairingList.
+ * Use `create(PairingListSchema)` to create a new message.
  */
-export const ProfileListSchema: GenMessage<ProfileList> = /*@__PURE__*/
-  messageDesc(file_protocol, 14);
+export const PairingListSchema: GenMessage<PairingList> = /*@__PURE__*/
+  messageDesc(file_protocol, 62);
 
 /**
- * @generated from message moonbase.commander.v1.ProfileActivate
+ * @generated from message moonbase.commander.v1.PairingRemove
  */
-export type ProfileActivate = Message<"moonbase.commander.v1.ProfileActivate"> & {
+export type PairingRemove = Message<"moonbase.commander.v1.PairingRemove"> & {
   /**
-   * @generated from field: uint32 id = 1;
+   * @generated from field: bytes id = 1;
    */
-  id: number;
+  id: Uint8Array;
 };
 
 /**
- * Describes the message moonbase.commander.v1.ProfileActivate.
- * Use `create(ProfileActivateSchema)` to create a new message.
+ * Describes the message moonbase.commander.v1.PairingRemove.
+ * Use `create(PairingRemoveSchema)` to create a new message.
  */
-export const ProfileActivateSchema: GenMessage<ProfileActivate> = /*@__PURE__*/
-  messageDesc(file_protocol, 15);
+export const PairingRemoveSchema: GenMessage<PairingRemove> = /*@__PURE__*/
+  messageDesc(file_protocol, 63);
 
 /**
- * @generated from message moonbase.commander.v1.ProfileStore
+ * @generated from message moonbase.commander.v1.ModuleDiagnostics
  */
-export type ProfileStore = Message<"moonbase.commander.v1.ProfileStore"> & {
+export type ModuleDiagnostics = Message<"moonbase.commander.v1.ModuleDiagnostics"> & {
   /**
-   * @generated from field: moonbase.commander.v1.Profile profile = 1;
+   * @generated from field: bytes module_uid = 1;
    */
-  profile?: Profile | undefined;
+  moduleUid: Uint8Array;
+
+  /**
+   * @generated from field: uint32 frames = 2;
+   */
+  frames: number;
+
+  /**
+   * @generated from field: uint32 crc_errors = 3;
+   */
+  crcErrors: number;
+
+  /**
+   * @generated from field: uint32 retries = 4;
+   */
+  retries: number;
 };
 
 /**
- * Describes the message moonbase.commander.v1.ProfileStore.
- * Use `create(ProfileStoreSchema)` to create a new message.
+ * Describes the message moonbase.commander.v1.ModuleDiagnostics.
+ * Use `create(ModuleDiagnosticsSchema)` to create a new message.
  */
-export const ProfileStoreSchema: GenMessage<ProfileStore> = /*@__PURE__*/
-  messageDesc(file_protocol, 16);
+export const ModuleDiagnosticsSchema: GenMessage<ModuleDiagnostics> = /*@__PURE__*/
+  messageDesc(file_protocol, 64);
 
 /**
- * @generated from message moonbase.commander.v1.AssetBegin
+ * @generated from message moonbase.commander.v1.Diagnostics
  */
-export type AssetBegin = Message<"moonbase.commander.v1.AssetBegin"> & {
+export type Diagnostics = Message<"moonbase.commander.v1.Diagnostics"> & {
   /**
-   * @generated from field: uint32 asset_id = 1;
+   * @generated from field: uint32 uptime_s = 1;
    */
-  assetId: number;
+  uptimeS: number;
 
   /**
-   * @generated from field: uint32 total_length = 2;
+   * @generated from field: uint32 free_heap = 2;
    */
-  totalLength: number;
+  freeHeap: number;
 
   /**
-   * @generated from field: uint32 crc32 = 3;
+   * @generated from field: uint32 frames_in = 3;
    */
-  crc32: number;
+  framesIn: number;
 
   /**
-   * @generated from field: string name = 4;
+   * @generated from field: uint32 frames_out = 4;
    */
-  name: string;
+  framesOut: number;
+
+  /**
+   * @generated from field: uint32 crc_errors = 5;
+   */
+  crcErrors: number;
+
+  /**
+   * @generated from field: repeated moonbase.commander.v1.ModuleDiagnostics modules = 6;
+   */
+  modules: ModuleDiagnostics[];
 };
 
 /**
- * Describes the message moonbase.commander.v1.AssetBegin.
- * Use `create(AssetBeginSchema)` to create a new message.
+ * Describes the message moonbase.commander.v1.Diagnostics.
+ * Use `create(DiagnosticsSchema)` to create a new message.
  */
-export const AssetBeginSchema: GenMessage<AssetBegin> = /*@__PURE__*/
-  messageDesc(file_protocol, 17);
+export const DiagnosticsSchema: GenMessage<Diagnostics> = /*@__PURE__*/
+  messageDesc(file_protocol, 65);
 
 /**
- * @generated from message moonbase.commander.v1.AssetAbort
+ * The receiver sends the same number back. Measures the latency of the link.
+ *
+ * @generated from message moonbase.commander.v1.Ping
  */
-export type AssetAbort = Message<"moonbase.commander.v1.AssetAbort"> & {
+export type Ping = Message<"moonbase.commander.v1.Ping"> & {
   /**
-   * @generated from field: uint32 asset_id = 1;
+   * @generated from field: uint32 number = 1;
    */
-  assetId: number;
+  number: number;
+
+  /**
+   * @generated from field: bool reply = 2;
+   */
+  reply: boolean;
 };
 
 /**
- * Describes the message moonbase.commander.v1.AssetAbort.
- * Use `create(AssetAbortSchema)` to create a new message.
+ * Describes the message moonbase.commander.v1.Ping.
+ * Use `create(PingSchema)` to create a new message.
  */
-export const AssetAbortSchema: GenMessage<AssetAbort> = /*@__PURE__*/
-  messageDesc(file_protocol, 18);
-
-/**
- * @generated from message moonbase.commander.v1.FirmwareUpdateBegin
- */
-export type FirmwareUpdateBegin = Message<"moonbase.commander.v1.FirmwareUpdateBegin"> & {
-  /**
-   * @generated from field: uint32 total_length = 1;
-   */
-  totalLength: number;
-
-  /**
-   * @generated from field: uint32 crc32 = 2;
-   */
-  crc32: number;
-
-  /**
-   * @generated from field: uint32 fw_version = 3;
-   */
-  fwVersion: number;
-};
-
-/**
- * Describes the message moonbase.commander.v1.FirmwareUpdateBegin.
- * Use `create(FirmwareUpdateBeginSchema)` to create a new message.
- */
-export const FirmwareUpdateBeginSchema: GenMessage<FirmwareUpdateBegin> = /*@__PURE__*/
-  messageDesc(file_protocol, 19);
-
-/**
- * @generated from message moonbase.commander.v1.FirmwareUpdateCommit
- */
-export type FirmwareUpdateCommit = Message<"moonbase.commander.v1.FirmwareUpdateCommit"> & {
-  /**
-   * @generated from field: uint32 crc32 = 1;
-   */
-  crc32: number;
-};
-
-/**
- * Describes the message moonbase.commander.v1.FirmwareUpdateCommit.
- * Use `create(FirmwareUpdateCommitSchema)` to create a new message.
- */
-export const FirmwareUpdateCommitSchema: GenMessage<FirmwareUpdateCommit> = /*@__PURE__*/
-  messageDesc(file_protocol, 20);
+export const PingSchema: GenMessage<Ping> = /*@__PURE__*/
+  messageDesc(file_protocol, 66);
 
 /**
  * @generated from message moonbase.commander.v1.CommanderMessage
@@ -617,94 +2033,238 @@ export type CommanderMessage = Message<"moonbase.commander.v1.CommanderMessage">
     case: "helloAck";
   } | {
     /**
-     * @generated from field: moonbase.commander.v1.KeyEvent key_event = 3;
+     * @generated from field: moonbase.commander.v1.Result result = 3;
+     */
+    value: Result;
+    case: "result";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.Request request = 4;
+     */
+    value: Request;
+    case: "request";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.Ping ping = 5;
+     */
+    value: Ping;
+    case: "ping";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.KeyEvent key_event = 10;
      */
     value: KeyEvent;
     case: "keyEvent";
   } | {
     /**
-     * @generated from field: moonbase.commander.v1.EncoderEvent encoder_event = 4;
+     * @generated from field: moonbase.commander.v1.EncoderEvent encoder_event = 11;
      */
     value: EncoderEvent;
     case: "encoderEvent";
   } | {
     /**
-     * @generated from field: moonbase.commander.v1.FaderEvent fader_event = 5;
+     * @generated from field: moonbase.commander.v1.FaderEvent fader_event = 12;
      */
     value: FaderEvent;
     case: "faderEvent";
   } | {
     /**
-     * @generated from field: moonbase.commander.v1.PowerVerdict power_verdict = 6;
+     * @generated from field: moonbase.commander.v1.KeyPage key_page = 13;
      */
-    value: PowerVerdict;
-    case: "powerVerdict";
+    value: KeyPage;
+    case: "keyPage";
   } | {
     /**
-     * @generated from field: moonbase.commander.v1.BatteryStatus battery_status = 7;
+     * @generated from field: moonbase.commander.v1.StateUpdate state_update = 20;
      */
-    value: BatteryStatus;
-    case: "batteryStatus";
+    value: StateUpdate;
+    case: "stateUpdate";
   } | {
     /**
-     * @generated from field: moonbase.commander.v1.Error error = 8;
+     * @generated from field: moonbase.commander.v1.Levels levels = 21;
      */
-    value: Error;
-    case: "error";
+    value: Levels;
+    case: "levels";
   } | {
     /**
-     * @generated from field: moonbase.commander.v1.KeyFace key_face = 9;
+     * @generated from field: moonbase.commander.v1.SessionState session_state = 22;
      */
-    value: KeyFace;
-    case: "keyFace";
+    value: SessionState;
+    case: "sessionState";
   } | {
     /**
-     * @generated from field: moonbase.commander.v1.ScreenWidgets screen_widgets = 10;
+     * @generated from field: moonbase.commander.v1.Inventory inventory = 30;
      */
-    value: ScreenWidgets;
-    case: "screenWidgets";
+    value: Inventory;
+    case: "inventory";
   } | {
     /**
-     * @generated from field: moonbase.commander.v1.ProfileList profile_list = 11;
+     * @generated from field: moonbase.commander.v1.ModuleEvent module_event = 31;
+     */
+    value: ModuleEvent;
+    case: "moduleEvent";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.Identify identify = 32;
+     */
+    value: Identify;
+    case: "identify";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.ProfileList profile_list = 40;
      */
     value: ProfileList;
     case: "profileList";
   } | {
     /**
-     * @generated from field: moonbase.commander.v1.ProfileActivate profile_activate = 12;
+     * @generated from field: moonbase.commander.v1.ProfileRead profile_read = 41;
+     */
+    value: ProfileRead;
+    case: "profileRead";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.ProfileDelete profile_delete = 42;
+     */
+    value: ProfileDelete;
+    case: "profileDelete";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.ProfileActivate profile_activate = 43;
      */
     value: ProfileActivate;
     case: "profileActivate";
   } | {
     /**
-     * @generated from field: moonbase.commander.v1.ProfileStore profile_store = 13;
+     * @generated from field: moonbase.commander.v1.TransferBegin transfer_begin = 50;
      */
-    value: ProfileStore;
-    case: "profileStore";
+    value: TransferBegin;
+    case: "transferBegin";
   } | {
     /**
-     * @generated from field: moonbase.commander.v1.AssetBegin asset_begin = 14;
+     * @generated from field: moonbase.commander.v1.TransferProgress transfer_progress = 51;
      */
-    value: AssetBegin;
-    case: "assetBegin";
+    value: TransferProgress;
+    case: "transferProgress";
   } | {
     /**
-     * @generated from field: moonbase.commander.v1.AssetAbort asset_abort = 15;
+     * @generated from field: moonbase.commander.v1.TransferEnd transfer_end = 52;
      */
-    value: AssetAbort;
-    case: "assetAbort";
+    value: TransferEnd;
+    case: "transferEnd";
   } | {
     /**
-     * @generated from field: moonbase.commander.v1.FirmwareUpdateBegin firmware_update_begin = 16;
+     * @generated from field: moonbase.commander.v1.KeyFileList key_file_list = 53;
      */
-    value: FirmwareUpdateBegin;
-    case: "firmwareUpdateBegin";
+    value: KeyFileList;
+    case: "keyFileList";
   } | {
     /**
-     * @generated from field: moonbase.commander.v1.FirmwareUpdateCommit firmware_update_commit = 17;
+     * @generated from field: moonbase.commander.v1.KeyFileDelete key_file_delete = 54;
      */
-    value: FirmwareUpdateCommit;
-    case: "firmwareUpdateCommit";
+    value: KeyFileDelete;
+    case: "keyFileDelete";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.FirmwareInstall firmware_install = 60;
+     */
+    value: FirmwareInstall;
+    case: "firmwareInstall";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.FirmwareStatus firmware_status = 61;
+     */
+    value: FirmwareStatus;
+    case: "firmwareStatus";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.PowerStatus power_status = 70;
+     */
+    value: PowerStatus;
+    case: "powerStatus";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.BatteryStatus battery_status = 71;
+     */
+    value: BatteryStatus;
+    case: "batteryStatus";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.Settings settings = 80;
+     */
+    value: Settings;
+    case: "settings";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.FaderCalibrate fader_calibrate = 81;
+     */
+    value: FaderCalibrate;
+    case: "faderCalibrate";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.FactoryReset factory_reset = 82;
+     */
+    value: FactoryReset;
+    case: "factoryReset";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.WifiScan wifi_scan = 90;
+     */
+    value: WifiScan;
+    case: "wifiScan";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.WifiJoin wifi_join = 91;
+     */
+    value: WifiJoin;
+    case: "wifiJoin";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.WifiForget wifi_forget = 92;
+     */
+    value: WifiForget;
+    case: "wifiForget";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.WifiStatus wifi_status = 93;
+     */
+    value: WifiStatus;
+    case: "wifiStatus";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.RouteSettings route_settings = 94;
+     */
+    value: RouteSettings;
+    case: "routeSettings";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.PairingOffer pairing_offer = 100;
+     */
+    value: PairingOffer;
+    case: "pairingOffer";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.PairingStatus pairing_status = 101;
+     */
+    value: PairingStatus;
+    case: "pairingStatus";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.PairingList pairing_list = 102;
+     */
+    value: PairingList;
+    case: "pairingList";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.PairingRemove pairing_remove = 103;
+     */
+    value: PairingRemove;
+    case: "pairingRemove";
+  } | {
+    /**
+     * @generated from field: moonbase.commander.v1.Diagnostics diagnostics = 110;
+     */
+    value: Diagnostics;
+    case: "diagnostics";
   } | { case: undefined; value?: undefined };
 };
 
@@ -713,7 +2273,7 @@ export type CommanderMessage = Message<"moonbase.commander.v1.CommanderMessage">
  * Use `create(CommanderMessageSchema)` to create a new message.
  */
 export const CommanderMessageSchema: GenMessage<CommanderMessage> = /*@__PURE__*/
-  messageDesc(file_protocol, 21);
+  messageDesc(file_protocol, 67);
 
 /**
  * @generated from enum moonbase.commander.v1.Role
@@ -740,6 +2300,211 @@ export enum Role {
  */
 export const RoleSchema: GenEnum<Role> = /*@__PURE__*/
   enumDesc(file_protocol, 0);
+
+/**
+ * @generated from enum moonbase.commander.v1.ModuleType
+ */
+export enum ModuleType {
+  /**
+   * @generated from enum value: MODULE_TYPE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: MODULE_TYPE_CORE = 1;
+   */
+  CORE = 1,
+
+  /**
+   * @generated from enum value: MODULE_TYPE_DECK = 2;
+   */
+  DECK = 2,
+
+  /**
+   * @generated from enum value: MODULE_TYPE_STRIP_MASTER = 3;
+   */
+  STRIP_MASTER = 3,
+
+  /**
+   * @generated from enum value: MODULE_TYPE_STRIP_CHANNEL = 4;
+   */
+  STRIP_CHANNEL = 4,
+
+  /**
+   * @generated from enum value: MODULE_TYPE_ENCODER_DECK = 5;
+   */
+  ENCODER_DECK = 5,
+
+  /**
+   * @generated from enum value: MODULE_TYPE_BAY = 6;
+   */
+  BAY = 6,
+}
+
+/**
+ * Describes the enum moonbase.commander.v1.ModuleType.
+ */
+export const ModuleTypeSchema: GenEnum<ModuleType> = /*@__PURE__*/
+  enumDesc(file_protocol, 1);
+
+/**
+ * @generated from enum moonbase.commander.v1.Edge
+ */
+export enum Edge {
+  /**
+   * @generated from enum value: EDGE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: EDGE_LEFT = 1;
+   */
+  LEFT = 1,
+
+  /**
+   * @generated from enum value: EDGE_RIGHT = 2;
+   */
+  RIGHT = 2,
+}
+
+/**
+ * Describes the enum moonbase.commander.v1.Edge.
+ */
+export const EdgeSchema: GenEnum<Edge> = /*@__PURE__*/
+  enumDesc(file_protocol, 2);
+
+/**
+ * @generated from enum moonbase.commander.v1.ModuleState
+ */
+export enum ModuleState {
+  /**
+   * @generated from enum value: MODULE_STATE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: MODULE_STATE_STARTING = 1;
+   */
+  STARTING = 1,
+
+  /**
+   * @generated from enum value: MODULE_STATE_READY = 2;
+   */
+  READY = 2,
+
+  /**
+   * @generated from enum value: MODULE_STATE_LIMITED = 3;
+   */
+  LIMITED = 3,
+
+  /**
+   * @generated from enum value: MODULE_STATE_UPDATING = 4;
+   */
+  UPDATING = 4,
+
+  /**
+   * @generated from enum value: MODULE_STATE_INCOMPATIBLE = 5;
+   */
+  INCOMPATIBLE = 5,
+
+  /**
+   * @generated from enum value: MODULE_STATE_OVER_LIMIT = 6;
+   */
+  OVER_LIMIT = 6,
+
+  /**
+   * @generated from enum value: MODULE_STATE_FAULT = 7;
+   */
+  FAULT = 7,
+
+  /**
+   * @generated from enum value: MODULE_STATE_DETACHED = 8;
+   */
+  DETACHED = 8,
+}
+
+/**
+ * Describes the enum moonbase.commander.v1.ModuleState.
+ */
+export const ModuleStateSchema: GenEnum<ModuleState> = /*@__PURE__*/
+  enumDesc(file_protocol, 3);
+
+/**
+ * @generated from enum moonbase.commander.v1.ControlKind
+ */
+export enum ControlKind {
+  /**
+   * @generated from enum value: CONTROL_KIND_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: CONTROL_KIND_KEY = 1;
+   */
+  KEY = 1,
+
+  /**
+   * @generated from enum value: CONTROL_KIND_ENCODER = 2;
+   */
+  ENCODER = 2,
+
+  /**
+   * @generated from enum value: CONTROL_KIND_FADER = 3;
+   */
+  FADER = 3,
+}
+
+/**
+ * Describes the enum moonbase.commander.v1.ControlKind.
+ */
+export const ControlKindSchema: GenEnum<ControlKind> = /*@__PURE__*/
+  enumDesc(file_protocol, 4);
+
+/**
+ * @generated from enum moonbase.commander.v1.ModuleFault
+ */
+export enum ModuleFault {
+  /**
+   * @generated from enum value: MODULE_FAULT_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: MODULE_FAULT_FADER_STALL = 1;
+   */
+  FADER_STALL = 1,
+
+  /**
+   * @generated from enum value: MODULE_FAULT_BUS_ERRORS = 2;
+   */
+  BUS_ERRORS = 2,
+
+  /**
+   * @generated from enum value: MODULE_FAULT_BAY_FUSE = 3;
+   */
+  BAY_FUSE = 3,
+
+  /**
+   * @generated from enum value: MODULE_FAULT_EDGE_OVERCURRENT = 4;
+   */
+  EDGE_OVERCURRENT = 4,
+
+  /**
+   * @generated from enum value: MODULE_FAULT_EDGE_BUS_STUCK = 5;
+   */
+  EDGE_BUS_STUCK = 5,
+
+  /**
+   * @generated from enum value: MODULE_FAULT_ADDRESS_CONFLICT = 6;
+   */
+  ADDRESS_CONFLICT = 6,
+}
+
+/**
+ * Describes the enum moonbase.commander.v1.ModuleFault.
+ */
+export const ModuleFaultSchema: GenEnum<ModuleFault> = /*@__PURE__*/
+  enumDesc(file_protocol, 5);
 
 /**
  * @generated from enum moonbase.commander.v1.LinkMode
@@ -775,7 +2540,154 @@ export enum LinkMode {
  * Describes the enum moonbase.commander.v1.LinkMode.
  */
 export const LinkModeSchema: GenEnum<LinkMode> = /*@__PURE__*/
-  enumDesc(file_protocol, 1);
+  enumDesc(file_protocol, 6);
+
+/**
+ * @generated from enum moonbase.commander.v1.ResultCode
+ */
+export enum ResultCode {
+  /**
+   * @generated from enum value: RESULT_CODE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: RESULT_CODE_OK = 1;
+   */
+  OK = 1,
+
+  /**
+   * @generated from enum value: RESULT_CODE_BAD_LENGTH = 2;
+   */
+  BAD_LENGTH = 2,
+
+  /**
+   * @generated from enum value: RESULT_CODE_BAD_CRC = 3;
+   */
+  BAD_CRC = 3,
+
+  /**
+   * @generated from enum value: RESULT_CODE_UNKNOWN_MESSAGE = 4;
+   */
+  UNKNOWN_MESSAGE = 4,
+
+  /**
+   * @generated from enum value: RESULT_CODE_BAD_VERSION = 5;
+   */
+  BAD_VERSION = 5,
+
+  /**
+   * @generated from enum value: RESULT_CODE_NOT_ALLOWED = 6;
+   */
+  NOT_ALLOWED = 6,
+
+  /**
+   * @generated from enum value: RESULT_CODE_NOT_FOUND = 7;
+   */
+  NOT_FOUND = 7,
+
+  /**
+   * @generated from enum value: RESULT_CODE_NO_SPACE = 8;
+   */
+  NO_SPACE = 8,
+
+  /**
+   * @generated from enum value: RESULT_CODE_BUSY = 9;
+   */
+  BUSY = 9,
+
+  /**
+   * @generated from enum value: RESULT_CODE_CONFLICT = 10;
+   */
+  CONFLICT = 10,
+
+  /**
+   * @generated from enum value: RESULT_CODE_BAD_VALUE = 11;
+   */
+  BAD_VALUE = 11,
+
+  /**
+   * @generated from enum value: RESULT_CODE_ON_AIR = 12;
+   */
+  ON_AIR = 12,
+
+  /**
+   * @generated from enum value: RESULT_CODE_FAILED = 13;
+   */
+  FAILED = 13,
+
+  /**
+   * @generated from enum value: RESULT_CODE_ABORTED = 14;
+   */
+  ABORTED = 14,
+}
+
+/**
+ * Describes the enum moonbase.commander.v1.ResultCode.
+ */
+export const ResultCodeSchema: GenEnum<ResultCode> = /*@__PURE__*/
+  enumDesc(file_protocol, 7);
+
+/**
+ * @generated from enum moonbase.commander.v1.RequestKind
+ */
+export enum RequestKind {
+  /**
+   * @generated from enum value: REQUEST_KIND_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: REQUEST_KIND_INVENTORY = 1;
+   */
+  INVENTORY = 1,
+
+  /**
+   * @generated from enum value: REQUEST_KIND_PROFILE_LIST = 2;
+   */
+  PROFILE_LIST = 2,
+
+  /**
+   * @generated from enum value: REQUEST_KIND_SETTINGS = 3;
+   */
+  SETTINGS = 3,
+
+  /**
+   * @generated from enum value: REQUEST_KIND_KEY_FILE_LIST = 4;
+   */
+  KEY_FILE_LIST = 4,
+
+  /**
+   * @generated from enum value: REQUEST_KIND_WIFI_SCAN = 5;
+   */
+  WIFI_SCAN = 5,
+
+  /**
+   * @generated from enum value: REQUEST_KIND_WIFI_STATUS = 6;
+   */
+  WIFI_STATUS = 6,
+
+  /**
+   * @generated from enum value: REQUEST_KIND_PAIRING_LIST = 7;
+   */
+  PAIRING_LIST = 7,
+
+  /**
+   * @generated from enum value: REQUEST_KIND_DIAGNOSTICS = 8;
+   */
+  DIAGNOSTICS = 8,
+
+  /**
+   * @generated from enum value: REQUEST_KIND_POWER = 9;
+   */
+  POWER = 9,
+}
+
+/**
+ * Describes the enum moonbase.commander.v1.RequestKind.
+ */
+export const RequestKindSchema: GenEnum<RequestKind> = /*@__PURE__*/
+  enumDesc(file_protocol, 8);
 
 /**
  * @generated from enum moonbase.commander.v1.KeyUiState
@@ -792,31 +2704,680 @@ export enum KeyUiState {
   IDLE = 1,
 
   /**
-   * @generated from enum value: KEY_UI_STATE_PRESSED = 2;
+   * @generated from enum value: KEY_UI_STATE_ACTIVE = 2;
    */
-  PRESSED = 2,
+  ACTIVE = 2,
 
   /**
-   * @generated from enum value: KEY_UI_STATE_ACTIVE = 3;
+   * @generated from enum value: KEY_UI_STATE_DISABLED = 3;
    */
-  ACTIVE = 3,
+  DISABLED = 3,
 
   /**
-   * @generated from enum value: KEY_UI_STATE_DISABLED = 4;
+   * @generated from enum value: KEY_UI_STATE_WARNING = 4;
    */
-  DISABLED = 4,
+  WARNING = 4,
 
   /**
-   * @generated from enum value: KEY_UI_STATE_WARNING = 5;
+   * @generated from enum value: KEY_UI_STATE_WAITING = 5;
    */
-  WARNING = 5,
+  WAITING = 5,
 }
 
 /**
  * Describes the enum moonbase.commander.v1.KeyUiState.
  */
 export const KeyUiStateSchema: GenEnum<KeyUiState> = /*@__PURE__*/
-  enumDesc(file_protocol, 2);
+  enumDesc(file_protocol, 9);
+
+/**
+ * @generated from enum moonbase.commander.v1.RingStyle
+ */
+export enum RingStyle {
+  /**
+   * @generated from enum value: RING_STYLE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: RING_STYLE_LEVEL = 1;
+   */
+  LEVEL = 1,
+
+  /**
+   * @generated from enum value: RING_STYLE_CENTER = 2;
+   */
+  CENTER = 2,
+
+  /**
+   * @generated from enum value: RING_STYLE_DOT = 3;
+   */
+  DOT = 3,
+
+  /**
+   * @generated from enum value: RING_STYLE_OFF = 4;
+   */
+  OFF = 4,
+}
+
+/**
+ * Describes the enum moonbase.commander.v1.RingStyle.
+ */
+export const RingStyleSchema: GenEnum<RingStyle> = /*@__PURE__*/
+  enumDesc(file_protocol, 10);
+
+/**
+ * @generated from enum moonbase.commander.v1.OutputState
+ */
+export enum OutputState {
+  /**
+   * @generated from enum value: OUTPUT_STATE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: OUTPUT_STATE_IDLE = 1;
+   */
+  IDLE = 1,
+
+  /**
+   * @generated from enum value: OUTPUT_STATE_STARTING = 2;
+   */
+  STARTING = 2,
+
+  /**
+   * @generated from enum value: OUTPUT_STATE_LIVE = 3;
+   */
+  LIVE = 3,
+
+  /**
+   * @generated from enum value: OUTPUT_STATE_STOPPING = 4;
+   */
+  STOPPING = 4,
+
+  /**
+   * @generated from enum value: OUTPUT_STATE_ERROR = 5;
+   */
+  ERROR = 5,
+}
+
+/**
+ * Describes the enum moonbase.commander.v1.OutputState.
+ */
+export const OutputStateSchema: GenEnum<OutputState> = /*@__PURE__*/
+  enumDesc(file_protocol, 11);
+
+/**
+ * @generated from enum moonbase.commander.v1.DirectorMode
+ */
+export enum DirectorMode {
+  /**
+   * @generated from enum value: DIRECTOR_MODE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: DIRECTOR_MODE_AUTO = 1;
+   */
+  AUTO = 1,
+
+  /**
+   * @generated from enum value: DIRECTOR_MODE_MANUAL = 2;
+   */
+  MANUAL = 2,
+
+  /**
+   * @generated from enum value: DIRECTOR_MODE_UNAVAILABLE = 3;
+   */
+  UNAVAILABLE = 3,
+}
+
+/**
+ * Describes the enum moonbase.commander.v1.DirectorMode.
+ */
+export const DirectorModeSchema: GenEnum<DirectorMode> = /*@__PURE__*/
+  enumDesc(file_protocol, 12);
+
+/**
+ * @generated from enum moonbase.commander.v1.ActionKind
+ */
+export enum ActionKind {
+  /**
+   * @generated from enum value: ACTION_KIND_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: ACTION_KIND_SCENE_TO_PROGRAM = 10;
+   */
+  SCENE_TO_PROGRAM = 10,
+
+  /**
+   * @generated from enum value: ACTION_KIND_SCENE_TO_PREVIEW = 11;
+   */
+  SCENE_TO_PREVIEW = 11,
+
+  /**
+   * @generated from enum value: ACTION_KIND_PREVIEW_TO_PROGRAM = 12;
+   */
+  PREVIEW_TO_PROGRAM = 12,
+
+  /**
+   * @generated from enum value: ACTION_KIND_SCENE_NEXT = 13;
+   */
+  SCENE_NEXT = 13,
+
+  /**
+   * @generated from enum value: ACTION_KIND_SCENE_PREVIOUS = 14;
+   */
+  SCENE_PREVIOUS = 14,
+
+  /**
+   * @generated from enum value: ACTION_KIND_DIRECTOR_SCENE = 15;
+   */
+  DIRECTOR_SCENE = 15,
+
+  /**
+   * @generated from enum value: ACTION_KIND_ORBIT_SCENE = 16;
+   */
+  ORBIT_SCENE = 16,
+
+  /**
+   * @generated from enum value: ACTION_KIND_CAMERA_TO_PROGRAM = 17;
+   */
+  CAMERA_TO_PROGRAM = 17,
+
+  /**
+   * @generated from enum value: ACTION_KIND_DIRECTOR_MODE_TOGGLE = 30;
+   */
+  DIRECTOR_MODE_TOGGLE = 30,
+
+  /**
+   * @generated from enum value: ACTION_KIND_DIRECTOR_PAUSE_TOGGLE = 31;
+   */
+  DIRECTOR_PAUSE_TOGGLE = 31,
+
+  /**
+   * @generated from enum value: ACTION_KIND_DIRECTOR_SWITCH_NOW = 32;
+   */
+  DIRECTOR_SWITCH_NOW = 32,
+
+  /**
+   * @generated from enum value: ACTION_KIND_STREAM_START = 40;
+   */
+  STREAM_START = 40,
+
+  /**
+   * @generated from enum value: ACTION_KIND_STREAM_STOP = 41;
+   */
+  STREAM_STOP = 41,
+
+  /**
+   * @generated from enum value: ACTION_KIND_STREAM_TOGGLE = 42;
+   */
+  STREAM_TOGGLE = 42,
+
+  /**
+   * @generated from enum value: ACTION_KIND_STREAM_RESUME = 43;
+   */
+  STREAM_RESUME = 43,
+
+  /**
+   * @generated from enum value: ACTION_KIND_RECORDING_START = 44;
+   */
+  RECORDING_START = 44,
+
+  /**
+   * @generated from enum value: ACTION_KIND_RECORDING_STOP = 45;
+   */
+  RECORDING_STOP = 45,
+
+  /**
+   * @generated from enum value: ACTION_KIND_RECORDING_TOGGLE = 46;
+   */
+  RECORDING_TOGGLE = 46,
+
+  /**
+   * @generated from enum value: ACTION_KIND_CHANNEL_VOLUME = 60;
+   */
+  CHANNEL_VOLUME = 60,
+
+  /**
+   * @generated from enum value: ACTION_KIND_MASTER_VOLUME = 61;
+   */
+  MASTER_VOLUME = 61,
+
+  /**
+   * @generated from enum value: ACTION_KIND_OVERLAY_VOLUME = 62;
+   */
+  OVERLAY_VOLUME = 62,
+
+  /**
+   * @generated from enum value: ACTION_KIND_CHANNEL_MUTE = 63;
+   */
+  CHANNEL_MUTE = 63,
+
+  /**
+   * @generated from enum value: ACTION_KIND_MASTER_MUTE = 64;
+   */
+  MASTER_MUTE = 64,
+
+  /**
+   * @generated from enum value: ACTION_KIND_OVERLAY_MUTE = 65;
+   */
+  OVERLAY_MUTE = 65,
+
+  /**
+   * @generated from enum value: ACTION_KIND_CHANNEL_SOLO = 66;
+   */
+  CHANNEL_SOLO = 66,
+
+  /**
+   * @generated from enum value: ACTION_KIND_CHANNEL_PAN = 67;
+   */
+  CHANNEL_PAN = 67,
+
+  /**
+   * @generated from enum value: ACTION_KIND_CHANNEL_TRIM = 68;
+   */
+  CHANNEL_TRIM = 68,
+
+  /**
+   * @generated from enum value: ACTION_KIND_CHANNEL_MONITOR = 69;
+   */
+  CHANNEL_MONITOR = 69,
+
+  /**
+   * @generated from enum value: ACTION_KIND_PUSH_TO_TALK = 70;
+   */
+  PUSH_TO_TALK = 70,
+
+  /**
+   * @generated from enum value: ACTION_KIND_PUSH_TO_MUTE = 71;
+   */
+  PUSH_TO_MUTE = 71,
+
+  /**
+   * @generated from enum value: ACTION_KIND_EFFECT_TOGGLE = 72;
+   */
+  EFFECT_TOGGLE = 72,
+
+  /**
+   * @generated from enum value: ACTION_KIND_EFFECT_PARAMETER = 73;
+   */
+  EFFECT_PARAMETER = 73,
+
+  /**
+   * @generated from enum value: ACTION_KIND_SOUND_TOGGLE = 90;
+   */
+  SOUND_TOGGLE = 90,
+
+  /**
+   * @generated from enum value: ACTION_KIND_VIDEO_TOGGLE = 91;
+   */
+  VIDEO_TOGGLE = 91,
+
+  /**
+   * @generated from enum value: ACTION_KIND_VIDEO_RESTART = 92;
+   */
+  VIDEO_RESTART = 92,
+
+  /**
+   * @generated from enum value: ACTION_KIND_LAYER_TOGGLE = 93;
+   */
+  LAYER_TOGGLE = 93,
+
+  /**
+   * Done by the device itself, also without a host.
+   *
+   * @generated from enum value: ACTION_KIND_PROFILE = 110;
+   */
+  PROFILE = 110,
+
+  /**
+   * @generated from enum value: ACTION_KIND_PROFILE_NEXT = 111;
+   */
+  PROFILE_NEXT = 111,
+
+  /**
+   * @generated from enum value: ACTION_KIND_KEY_PAGE = 112;
+   */
+  KEY_PAGE = 112,
+
+  /**
+   * @generated from enum value: ACTION_KIND_KEY_PAGE_NEXT = 113;
+   */
+  KEY_PAGE_NEXT = 113,
+
+  /**
+   * @generated from enum value: ACTION_KIND_ENCODER_BANK_NEXT = 114;
+   */
+  ENCODER_BANK_NEXT = 114,
+
+  /**
+   * @generated from enum value: ACTION_KIND_SESSION_LAYOUT = 115;
+   */
+  SESSION_LAYOUT = 115,
+
+  /**
+   * @generated from enum value: ACTION_KIND_SCREEN_VIEW = 116;
+   */
+  SCREEN_VIEW = 116,
+
+  /**
+   * @generated from enum value: ACTION_KIND_BRIGHTNESS = 117;
+   */
+  BRIGHTNESS = 117,
+}
+
+/**
+ * Describes the enum moonbase.commander.v1.ActionKind.
+ */
+export const ActionKindSchema: GenEnum<ActionKind> = /*@__PURE__*/
+  enumDesc(file_protocol, 13);
+
+/**
+ * @generated from enum moonbase.commander.v1.Gesture
+ */
+export enum Gesture {
+  /**
+   * @generated from enum value: GESTURE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: GESTURE_PRESS = 1;
+   */
+  PRESS = 1,
+
+  /**
+   * @generated from enum value: GESTURE_HOLD = 2;
+   */
+  HOLD = 2,
+
+  /**
+   * @generated from enum value: GESTURE_TURN = 3;
+   */
+  TURN = 3,
+
+  /**
+   * @generated from enum value: GESTURE_MOVE = 4;
+   */
+  MOVE = 4,
+}
+
+/**
+ * Describes the enum moonbase.commander.v1.Gesture.
+ */
+export const GestureSchema: GenEnum<Gesture> = /*@__PURE__*/
+  enumDesc(file_protocol, 14);
+
+/**
+ * @generated from enum moonbase.commander.v1.Curve
+ */
+export enum Curve {
+  /**
+   * @generated from enum value: CURVE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: CURVE_LINEAR = 1;
+   */
+  LINEAR = 1,
+
+  /**
+   * @generated from enum value: CURVE_AUDIO = 2;
+   */
+  AUDIO = 2,
+}
+
+/**
+ * Describes the enum moonbase.commander.v1.Curve.
+ */
+export const CurveSchema: GenEnum<Curve> = /*@__PURE__*/
+  enumDesc(file_protocol, 15);
+
+/**
+ * @generated from enum moonbase.commander.v1.FaceKind
+ */
+export enum FaceKind {
+  /**
+   * @generated from enum value: FACE_KIND_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: FACE_KIND_ICON = 1;
+   */
+  ICON = 1,
+
+  /**
+   * @generated from enum value: FACE_KIND_ANIMATED_ICON = 2;
+   */
+  ANIMATED_ICON = 2,
+
+  /**
+   * @generated from enum value: FACE_KIND_GIF = 3;
+   */
+  GIF = 3,
+
+  /**
+   * @generated from enum value: FACE_KIND_CAMERA = 4;
+   */
+  CAMERA = 4,
+
+  /**
+   * @generated from enum value: FACE_KIND_TEXT = 5;
+   */
+  TEXT = 5,
+}
+
+/**
+ * Describes the enum moonbase.commander.v1.FaceKind.
+ */
+export const FaceKindSchema: GenEnum<FaceKind> = /*@__PURE__*/
+  enumDesc(file_protocol, 16);
+
+/**
+ * @generated from enum moonbase.commander.v1.Playback
+ */
+export enum Playback {
+  /**
+   * @generated from enum value: PLAYBACK_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: PLAYBACK_LOOP = 1;
+   */
+  LOOP = 1,
+
+  /**
+   * @generated from enum value: PLAYBACK_ON_PRESS = 2;
+   */
+  ON_PRESS = 2,
+}
+
+/**
+ * Describes the enum moonbase.commander.v1.Playback.
+ */
+export const PlaybackSchema: GenEnum<Playback> = /*@__PURE__*/
+  enumDesc(file_protocol, 17);
+
+/**
+ * @generated from enum moonbase.commander.v1.WidgetKind
+ */
+export enum WidgetKind {
+  /**
+   * @generated from enum value: WIDGET_KIND_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: WIDGET_KIND_SCENES = 1;
+   */
+  SCENES = 1,
+
+  /**
+   * @generated from enum value: WIDGET_KIND_STREAM = 2;
+   */
+  STREAM = 2,
+
+  /**
+   * @generated from enum value: WIDGET_KIND_RECORDING = 3;
+   */
+  RECORDING = 3,
+
+  /**
+   * @generated from enum value: WIDGET_KIND_DIRECTOR = 4;
+   */
+  DIRECTOR = 4,
+
+  /**
+   * @generated from enum value: WIDGET_KIND_LEVELS = 5;
+   */
+  LEVELS = 5,
+
+  /**
+   * @generated from enum value: WIDGET_KIND_POWER = 6;
+   */
+  POWER = 6,
+
+  /**
+   * @generated from enum value: WIDGET_KIND_BATTERY = 7;
+   */
+  BATTERY = 7,
+
+  /**
+   * @generated from enum value: WIDGET_KIND_LINK = 8;
+   */
+  LINK = 8,
+
+  /**
+   * @generated from enum value: WIDGET_KIND_PROFILE = 9;
+   */
+  PROFILE = 9,
+}
+
+/**
+ * Describes the enum moonbase.commander.v1.WidgetKind.
+ */
+export const WidgetKindSchema: GenEnum<WidgetKind> = /*@__PURE__*/
+  enumDesc(file_protocol, 18);
+
+/**
+ * @generated from enum moonbase.commander.v1.SessionLayout
+ */
+export enum SessionLayout {
+  /**
+   * @generated from enum value: SESSION_LAYOUT_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: SESSION_LAYOUT_FACTORY = 1;
+   */
+  FACTORY = 1,
+
+  /**
+   * @generated from enum value: SESSION_LAYOUT_SCENES = 2;
+   */
+  SCENES = 2,
+
+  /**
+   * @generated from enum value: SESSION_LAYOUT_AUDIO = 3;
+   */
+  AUDIO = 3,
+
+  /**
+   * @generated from enum value: SESSION_LAYOUT_DIRECTOR = 4;
+   */
+  DIRECTOR = 4,
+
+  /**
+   * @generated from enum value: SESSION_LAYOUT_CUSTOM = 5;
+   */
+  CUSTOM = 5,
+}
+
+/**
+ * Describes the enum moonbase.commander.v1.SessionLayout.
+ */
+export const SessionLayoutSchema: GenEnum<SessionLayout> = /*@__PURE__*/
+  enumDesc(file_protocol, 19);
+
+/**
+ * @generated from enum moonbase.commander.v1.FileFormat
+ */
+export enum FileFormat {
+  /**
+   * @generated from enum value: FILE_FORMAT_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: FILE_FORMAT_JPEG = 1;
+   */
+  JPEG = 1,
+
+  /**
+   * @generated from enum value: FILE_FORMAT_GIF = 2;
+   */
+  GIF = 2,
+}
+
+/**
+ * Describes the enum moonbase.commander.v1.FileFormat.
+ */
+export const FileFormatSchema: GenEnum<FileFormat> = /*@__PURE__*/
+  enumDesc(file_protocol, 20);
+
+/**
+ * @generated from enum moonbase.commander.v1.UpdateState
+ */
+export enum UpdateState {
+  /**
+   * @generated from enum value: UPDATE_STATE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: UPDATE_STATE_WAITING = 1;
+   */
+  WAITING = 1,
+
+  /**
+   * @generated from enum value: UPDATE_STATE_WRITING = 2;
+   */
+  WRITING = 2,
+
+  /**
+   * @generated from enum value: UPDATE_STATE_RESTARTING = 3;
+   */
+  RESTARTING = 3,
+
+  /**
+   * @generated from enum value: UPDATE_STATE_DONE = 4;
+   */
+  DONE = 4,
+
+  /**
+   * @generated from enum value: UPDATE_STATE_ROLLED_BACK = 5;
+   */
+  ROLLED_BACK = 5,
+
+  /**
+   * @generated from enum value: UPDATE_STATE_FAILED = 6;
+   */
+  FAILED = 6,
+}
+
+/**
+ * Describes the enum moonbase.commander.v1.UpdateState.
+ */
+export const UpdateStateSchema: GenEnum<UpdateState> = /*@__PURE__*/
+  enumDesc(file_protocol, 21);
 
 /**
  * @generated from enum moonbase.commander.v1.PowerState
@@ -852,7 +3413,7 @@ export enum PowerState {
  * Describes the enum moonbase.commander.v1.PowerState.
  */
 export const PowerStateSchema: GenEnum<PowerState> = /*@__PURE__*/
-  enumDesc(file_protocol, 3);
+  enumDesc(file_protocol, 22);
 
 /**
  * @generated from enum moonbase.commander.v1.PortKind
@@ -878,7 +3439,7 @@ export enum PortKind {
  * Describes the enum moonbase.commander.v1.PortKind.
  */
 export const PortKindSchema: GenEnum<PortKind> = /*@__PURE__*/
-  enumDesc(file_protocol, 4);
+  enumDesc(file_protocol, 23);
 
 /**
  * @generated from enum moonbase.commander.v1.BatteryState
@@ -909,7 +3470,7 @@ export enum BatteryState {
  * Describes the enum moonbase.commander.v1.BatteryState.
  */
 export const BatteryStateSchema: GenEnum<BatteryState> = /*@__PURE__*/
-  enumDesc(file_protocol, 5);
+  enumDesc(file_protocol, 24);
 
 /**
  * @generated from enum moonbase.commander.v1.ChargeSpeed
@@ -940,154 +3501,123 @@ export enum ChargeSpeed {
  * Describes the enum moonbase.commander.v1.ChargeSpeed.
  */
 export const ChargeSpeedSchema: GenEnum<ChargeSpeed> = /*@__PURE__*/
-  enumDesc(file_protocol, 6);
+  enumDesc(file_protocol, 25);
 
 /**
- * @generated from enum moonbase.commander.v1.TransportState
+ * @generated from enum moonbase.commander.v1.Language
  */
-export enum TransportState {
+export enum Language {
   /**
-   * @generated from enum value: TRANSPORT_STATE_UNSPECIFIED = 0;
+   * @generated from enum value: LANGUAGE_UNSPECIFIED = 0;
    */
   UNSPECIFIED = 0,
 
   /**
-   * @generated from enum value: TRANSPORT_STATE_IDLE = 1;
+   * @generated from enum value: LANGUAGE_POLISH = 1;
    */
-  IDLE = 1,
+  POLISH = 1,
 
   /**
-   * @generated from enum value: TRANSPORT_STATE_LIVE = 2;
+   * @generated from enum value: LANGUAGE_ENGLISH = 2;
    */
-  LIVE = 2,
-
-  /**
-   * @generated from enum value: TRANSPORT_STATE_PAUSED = 3;
-   */
-  PAUSED = 3,
+  ENGLISH = 2,
 }
 
 /**
- * Describes the enum moonbase.commander.v1.TransportState.
+ * Describes the enum moonbase.commander.v1.Language.
  */
-export const TransportStateSchema: GenEnum<TransportState> = /*@__PURE__*/
-  enumDesc(file_protocol, 7);
+export const LanguageSchema: GenEnum<Language> = /*@__PURE__*/
+  enumDesc(file_protocol, 26);
 
 /**
- * @generated from enum moonbase.commander.v1.DirectorMode
+ * @generated from enum moonbase.commander.v1.LinkRoute
  */
-export enum DirectorMode {
+export enum LinkRoute {
   /**
-   * @generated from enum value: DIRECTOR_MODE_UNSPECIFIED = 0;
+   * @generated from enum value: LINK_ROUTE_UNSPECIFIED = 0;
    */
   UNSPECIFIED = 0,
 
   /**
-   * @generated from enum value: DIRECTOR_MODE_AUTO = 1;
+   * @generated from enum value: LINK_ROUTE_CABLE = 1;
    */
-  AUTO = 1,
+  CABLE = 1,
 
   /**
-   * @generated from enum value: DIRECTOR_MODE_MANUAL = 2;
+   * @generated from enum value: LINK_ROUTE_LAN = 2;
    */
-  MANUAL = 2,
+  LAN = 2,
+
+  /**
+   * @generated from enum value: LINK_ROUTE_WEBRTC = 3;
+   */
+  WEBRTC = 3,
+
+  /**
+   * @generated from enum value: LINK_ROUTE_RELAY = 4;
+   */
+  RELAY = 4,
+
+  /**
+   * @generated from enum value: LINK_ROUTE_BRIDGE = 5;
+   */
+  BRIDGE = 5,
+
+  /**
+   * @generated from enum value: LINK_ROUTE_BLUETOOTH = 6;
+   */
+  BLUETOOTH = 6,
 }
 
 /**
- * Describes the enum moonbase.commander.v1.DirectorMode.
+ * Describes the enum moonbase.commander.v1.LinkRoute.
  */
-export const DirectorModeSchema: GenEnum<DirectorMode> = /*@__PURE__*/
-  enumDesc(file_protocol, 8);
+export const LinkRouteSchema: GenEnum<LinkRoute> = /*@__PURE__*/
+  enumDesc(file_protocol, 27);
 
 /**
- * @generated from enum moonbase.commander.v1.ErrorCode
+ * @generated from enum moonbase.commander.v1.PairingState
  */
-export enum ErrorCode {
+export enum PairingState {
   /**
-   * @generated from enum value: ERROR_CODE_UNSPECIFIED = 0;
+   * @generated from enum value: PAIRING_STATE_UNSPECIFIED = 0;
    */
   UNSPECIFIED = 0,
 
   /**
-   * @generated from enum value: ERROR_CODE_BAD_LENGTH = 1;
+   * @generated from enum value: PAIRING_STATE_OFFERED = 1;
    */
-  BAD_LENGTH = 1,
+  OFFERED = 1,
 
   /**
-   * @generated from enum value: ERROR_CODE_BAD_CRC = 2;
+   * @generated from enum value: PAIRING_STATE_CONFIRMING = 2;
    */
-  BAD_CRC = 2,
+  CONFIRMING = 2,
 
   /**
-   * @generated from enum value: ERROR_CODE_UNKNOWN_MESSAGE = 3;
+   * @generated from enum value: PAIRING_STATE_PAIRED = 3;
    */
-  UNKNOWN_MESSAGE = 3,
+  PAIRED = 3,
 
   /**
-   * @generated from enum value: ERROR_CODE_BAD_VERSION = 4;
+   * @generated from enum value: PAIRING_STATE_REJECTED = 4;
    */
-  BAD_VERSION = 4,
+  REJECTED = 4,
 
   /**
-   * @generated from enum value: ERROR_CODE_NOT_ALLOWED = 5;
+   * @generated from enum value: PAIRING_STATE_EXPIRED = 5;
    */
-  NOT_ALLOWED = 5,
+  EXPIRED = 5,
+
+  /**
+   * @generated from enum value: PAIRING_STATE_LOCKED = 6;
+   */
+  LOCKED = 6,
 }
 
 /**
- * Describes the enum moonbase.commander.v1.ErrorCode.
+ * Describes the enum moonbase.commander.v1.PairingState.
  */
-export const ErrorCodeSchema: GenEnum<ErrorCode> = /*@__PURE__*/
-  enumDesc(file_protocol, 9);
-
-/**
- * @generated from enum moonbase.commander.v1.Action
- */
-export enum Action {
-  /**
-   * @generated from enum value: ACTION_UNSPECIFIED = 0;
-   */
-  UNSPECIFIED = 0,
-
-  /**
-   * @generated from enum value: ACTION_RECALL_SCENE = 1;
-   */
-  RECALL_SCENE = 1,
-
-  /**
-   * @generated from enum value: ACTION_VOLUME = 2;
-   */
-  VOLUME = 2,
-
-  /**
-   * @generated from enum value: ACTION_MUTE = 3;
-   */
-  MUTE = 3,
-
-  /**
-   * @generated from enum value: ACTION_STREAM_START = 4;
-   */
-  STREAM_START = 4,
-
-  /**
-   * @generated from enum value: ACTION_STREAM_STOP = 5;
-   */
-  STREAM_STOP = 5,
-
-  /**
-   * @generated from enum value: ACTION_SCREEN_LAYOUT = 6;
-   */
-  SCREEN_LAYOUT = 6,
-
-  /**
-   * @generated from enum value: ACTION_MANUAL_OVERRIDE = 7;
-   */
-  MANUAL_OVERRIDE = 7,
-}
-
-/**
- * Describes the enum moonbase.commander.v1.Action.
- */
-export const ActionSchema: GenEnum<Action> = /*@__PURE__*/
-  enumDesc(file_protocol, 10);
+export const PairingStateSchema: GenEnum<PairingState> = /*@__PURE__*/
+  enumDesc(file_protocol, 28);
 

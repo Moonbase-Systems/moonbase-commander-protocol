@@ -3,6 +3,8 @@ cmake_minimum_required(VERSION 3.16)
 set(MB_SRCS
     src/envelope.c
     src/midi.c
+    src/stream.c
+    src/transfer.c
     generated/moonbase/commander/v1/protocol.pb.c
     third_party/nanopb/pb_common.c
     third_party/nanopb/pb_encode.c

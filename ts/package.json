@@ -1,12 +1,13 @@
 {
   "name": "@moonbase/commander-protocol",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
   },
   "scripts": {
     "test": "vitest run",
+    "typecheck": "tsc --noEmit -p .",
     "vectors": "tsx src/write-vectors.ts"
   },
   "dependencies": {
@@ -14,6 +15,7 @@
   },
   "devDependencies": {
     "@bufbuild/protoc-gen-es": "^2.11.0",
+    "@types/node": "^22.20.8",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"

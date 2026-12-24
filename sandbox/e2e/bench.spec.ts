@@ -5,14 +5,14 @@ test("key press returns a face", async ({ page }) => {
   await page.getByTestId("key-1").click();
   await expect(page.getByTestId("key-face-1")).toHaveText("Scena");
   await expect(page.getByTestId("log")).toContainText("keyEvent");
-  await expect(page.getByTestId("log")).toContainText("keyFace");
+  await expect(page.getByTestId("log")).toContainText("stateUpdate");
 });
 
-test("profile store shows the saved name", async ({ page }) => {
+test("profile list shows the active name", async ({ page }) => {
   await page.goto("/");
   await page.getByTestId("scenario-profile").click();
   await expect(page.getByTestId("profile-name")).toHaveText("Nagranie");
-  await expect(page.getByTestId("log")).toContainText("profileStore");
+  await expect(page.getByTestId("log")).toContainText("profileList");
 });
 
 test("four power verdicts reach the screen", async ({ page }) => {
@@ -27,7 +27,7 @@ test("four power verdicts reach the screen", async ({ page }) => {
     await page.getByTestId(id).click();
     await expect(page.getByTestId("power-label")).toHaveText(label);
   }
-  await expect(page.getByTestId("log")).toContainText("powerVerdict");
+  await expect(page.getByTestId("log")).toContainText("powerStatus");
 });
 
 test("a bad frame is rejected", async ({ page }) => {
@@ -44,9 +44,9 @@ test("MIDI projection names the note and refuses the icon", async ({ page }) => 
   await expect(page.getByTestId("midi-line")).toContainText("Ikona nie idzie przez MIDI.");
 });
 
-test("desktop widgets update the scene", async ({ page }) => {
+test("session state updates the scene", async ({ page }) => {
   await page.goto("/");
   await page.getByTestId("scenario-widgets").click();
   await expect(page.getByTestId("scene-name")).toHaveText("Wywiad");
-  await expect(page.getByTestId("log")).toContainText("screenWidgets");
+  await expect(page.getByTestId("log")).toContainText("sessionState");
 });

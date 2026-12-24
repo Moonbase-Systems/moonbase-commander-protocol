@@ -1,25 +1,27 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fromBinary, toBinary } from "@bufbuild/protobuf";
 import { describe, expect, it } from "vitest";
-import {
-  badCrcFrame,
-  encodeCase,
-  protoCases,
-  rawChunkFrame,
-  truncatedFrame,
-  unknownFieldFrame,
-  unknownOneofFrame,
-} from "./cases.js";
-import { crc16Ccitt, decodeEnvelope, decodeRawBody, FLAG_RAW } from "./envelope.js";
-import { CommanderMessageSchema, Role } from "./gen/protocol_pb.js";
+import { encodeCase, profileContent, protoCases, streamBytes, vectorFiles } from "./cases.js";
+import { crc16Ccitt, decodeEnvelope, decodeRawBody, encodeRawBody, FLAG_RAW, type Envelope } from "./envelope.js";
+import { CommanderMessageSchema, FaceKind, ProfileSchema } from "./gen/protocol_pb.js";
 import { mapEncoder, mapFader, mapKey, projectsToMidi } from "./midi.js";
+import { FrameStream } from "./stream.js";
+import { crc32, TransferReceiver } from "./transfer.js";
 
 const vectors = resolve(dirname(fileURLToPath(import.meta.url)), "../../vectors");
 
 function load(name: string): Uint8Array {
-  return new Uint8Array(readFileSync(resolve(vectors, name)));
+  return new Uint8Array(readFileSync(resolve(vectors, `${name}.bin`)));
+}
+
+function open(frame: Uint8Array): Envelope {
+  const decoded = decodeEnvelope(frame);
+  if (!decoded.ok) {
+    throw new Error(decoded.error);
+  }
+  return decoded.envelope;
 }
 
 describe("envelope", () => {
@@ -27,87 +29,130 @@ describe("envelope", () => {
     expect(crc16Ccitt(new TextEncoder().encode("123456789"))).toBe(0x29b1);
   });
 
-  it("rejects a short buffer and a reserved flag", () => {
-    expect(decodeEnvelope(new Uint8Array([1, 0, 0])).ok).toBe(false);
+  it("rejects a short buffer, a reserved flag, a bad crc and extra bytes", () => {
     const frame = encodeCase(protoCases[0]);
     const reserved = new Uint8Array(frame);
     reserved[1] = 0x02;
-    const decoded = decodeEnvelope(reserved);
-    expect(decoded.ok).toBe(false);
-    if (!decoded.ok) {
-      expect(decoded.error).toBe("bad_version");
-    }
+    const longer = new Uint8Array(frame.length + 1);
+    longer.set(frame);
+    expect(decodeEnvelope(load("truncated"))).toEqual({ ok: false, error: "truncated" });
+    expect(decodeEnvelope(reserved)).toEqual({ ok: false, error: "bad_version" });
+    expect(decodeEnvelope(load("bad_crc"))).toEqual({ ok: false, error: "bad_crc" });
+    expect(decodeEnvelope(longer)).toEqual({ ok: false, error: "bad_length" });
   });
 });
 
 describe("concordance vectors", () => {
-  it("encodes each protobuf case to the committed frame", () => {
+  it("are the committed files, no more and no less", () => {
+    const files = vectorFiles();
+    for (const [name, bytes] of Object.entries(files)) {
+      expect(Buffer.from(load(name)).toString("hex"), name).toBe(Buffer.from(bytes).toString("hex"));
+    }
+    const committed = readdirSync(vectors).filter((file) => file.endsWith(".bin"));
+    expect(committed.sort()).toEqual(Object.keys(files).map((name) => `${name}.bin`).sort());
+  });
+
+  it("cover every message of the catalogue", () => {
+    const covered = new Set(protoCases.map((entry) => entry.body.case));
+    for (const field of CommanderMessageSchema.fields) {
+      expect(covered, field.localName).toContain(field.localName);
+    }
+  });
+
+  it("decode and encode to the same bytes", () => {
     for (const entry of protoCases) {
-      expect(Array.from(encodeCase(entry))).toEqual(Array.from(load(`${entry.name}.bin`)));
-      const decoded = decodeEnvelope(load(`${entry.name}.bin`));
-      expect(decoded.ok).toBe(true);
-      if (!decoded.ok) {
-        continue;
+      const body = open(load(entry.name)).body;
+      const message = fromBinary(CommanderMessageSchema, body);
+      expect(message.body.case).toBe(entry.body.case);
+      expect(toBinary(CommanderMessageSchema, message)).toEqual(body);
+    }
+  });
+
+  it("keep a present field that has the default value", () => {
+    const message = fromBinary(CommanderMessageSchema, open(load("settings")).body);
+    expect(message.body.case === "settings" && message.body.value.sounds).toBe(false);
+    expect(message.body.case === "settings" && message.body.value.deckFullCharge).toBeUndefined();
+  });
+
+  it("carry the raw chunk", () => {
+    const envelope = open(load("raw_chunk"));
+    expect(envelope.flags).toBe(FLAG_RAW);
+    expect(decodeRawBody(envelope.body)).toEqual({ transferId: 5, offset: 0x100, data: new Uint8Array([0xaa, 0xbb]) });
+    expect(decodeRawBody(new Uint8Array(7))).toEqual({ error: "bad_length" });
+    expect(decodeRawBody(new Uint8Array([5, 0, 1, 0, 0, 0, 0, 0]))).toEqual({ error: "bad_length" });
+    const far = decodeRawBody(encodeRawBody(0xffff, 0xfffffff0, new Uint8Array(0)));
+    expect(far).toEqual({ transferId: 0xffff, offset: 0xfffffff0, data: new Uint8Array(0) });
+  });
+
+  it("keep known fields next to an unknown one and accept an unknown message", () => {
+    const hello = fromBinary(CommanderMessageSchema, open(load("hello_unknown_field")).body);
+    expect(hello.body.case === "hello" && hello.body.value.name).toBe("Commander");
+    expect(fromBinary(CommanderMessageSchema, open(load("unknown_oneof")).body).body.case).toBeUndefined();
+  });
+});
+
+describe("stream", () => {
+  it("finds the good frames whatever the size of the chunks", () => {
+    const bytes = streamBytes();
+    for (const size of [1, 2, 7, 64, bytes.length]) {
+      const stream = new FrameStream();
+      const seqs: number[] = [];
+      for (let at = 0; at < bytes.length; at += size) {
+        seqs.push(...stream.push(bytes.subarray(at, at + size)).map((frame) => frame.seq));
       }
-      const message = fromBinary(CommanderMessageSchema, decoded.envelope.body);
-      expect(toBinary(CommanderMessageSchema, message)).toEqual(decoded.envelope.body);
+      seqs.push(...stream.idle().map((frame) => frame.seq));
+      expect(seqs, `chunks of ${size}`).toEqual([4, 6]);
+      expect(stream.badCrc).toBeGreaterThan(0);
+      expect(stream.push(encodeCase(protoCases[0])).map((frame) => frame.seq)).toEqual([1]);
+    }
+  });
+});
+
+describe("stream without noise", () => {
+  it("needs no pause", () => {
+    const stream = new FrameStream();
+    const seqs = protoCases.flatMap((entry) => stream.push(encodeCase(entry)).map((frame) => frame.seq));
+    expect(seqs).toEqual(protoCases.map((entry) => entry.seq));
+    expect(stream.skipped).toBe(0);
+  });
+});
+
+describe("transfer", () => {
+  it("matches the CRC-32 check value, also in parts", () => {
+    const text = new TextEncoder().encode("123456789");
+    expect(crc32(text)).toBe(0xcbf43926);
+    expect(crc32(text.subarray(4), crc32(text.subarray(0, 4)))).toBe(0xcbf43926);
+  });
+
+  it("carries a profile, reports a gap and ignores a repeated part", () => {
+    const content = profileContent();
+    const receiver = new TransferReceiver(6, content.length, crc32(content));
+    expect(receiver.part(5, 0, content.subarray(0, 10))).toBe("unknown");
+    expect(receiver.part(6, 0, content.subarray(0, 100))).toBe("accepted");
+    expect(receiver.part(6, 0, content.subarray(0, 100))).toBe("duplicate");
+    expect(receiver.part(6, 150, content.subarray(150))).toBe("gap");
+    expect(receiver.received).toBe(100);
+    expect(receiver.part(6, 100, content.subarray(100))).toBe("accepted");
+    const result = receiver.finish();
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      const profile = fromBinary(ProfileSchema, result.content);
+      expect(profile.mappings).toHaveLength(4);
+      expect(profile.faces[0].kind).toBe(FaceKind.CAMERA);
     }
   });
 
-  it("round-trips the raw chunk", () => {
-    const frame = rawChunkFrame();
-    expect(Array.from(frame)).toEqual(Array.from(load("raw_chunk.bin")));
-    const decoded = decodeEnvelope(frame);
-    expect(decoded.ok).toBe(true);
-    if (!decoded.ok) {
-      return;
-    }
-    expect(decoded.envelope.flags).toBe(FLAG_RAW);
-    const raw = decodeRawBody(decoded.envelope.body);
-    expect(raw).toEqual({ offset: 0x100, data: new Uint8Array([0xaa, 0xbb]) });
-  });
-
-  it("keeps known fields when an unknown field is appended", () => {
-    const frame = unknownFieldFrame();
-    expect(Array.from(frame)).toEqual(Array.from(load("hello_unknown_field.bin")));
-    const decoded = decodeEnvelope(frame);
-    expect(decoded.ok).toBe(true);
-    if (!decoded.ok) {
-      return;
-    }
-    const message = fromBinary(CommanderMessageSchema, decoded.envelope.body);
-    expect(message.body.case).toBe("hello");
-    if (message.body.case === "hello") {
-      expect(message.body.value.role).toBe(Role.CORE);
-      expect(message.body.value.keyCount).toBe(3);
-    }
-  });
-
-  it("accepts an unknown oneof arm without throwing", () => {
-    const frame = unknownOneofFrame();
-    expect(Array.from(frame)).toEqual(Array.from(load("unknown_oneof.bin")));
-    const decoded = decodeEnvelope(frame);
-    expect(decoded.ok).toBe(true);
-    if (!decoded.ok) {
-      return;
-    }
-    const message = fromBinary(CommanderMessageSchema, decoded.envelope.body);
-    expect(message.body.case).toBeUndefined();
-  });
-
-  it("rejects a bad crc and a truncated frame", () => {
-    expect(Array.from(badCrcFrame())).toEqual(Array.from(load("bad_crc.bin")));
-    expect(Array.from(truncatedFrame())).toEqual(Array.from(load("truncated.bin")));
-    const bad = decodeEnvelope(badCrcFrame());
-    const short = decodeEnvelope(truncatedFrame());
-    expect(bad.ok).toBe(false);
-    expect(short.ok).toBe(false);
-    if (!bad.ok) {
-      expect(bad.error).toBe("bad_crc");
-    }
-    if (!short.ok) {
-      expect(short.error).toBe("truncated");
-    }
+  it("refuses a short, a damaged and a too long content", () => {
+    const content = new Uint8Array([1, 2, 3, 4]);
+    const short = new TransferReceiver(1, 4, crc32(content));
+    short.part(1, 0, content.subarray(0, 3));
+    expect(short.finish()).toEqual({ ok: false, error: "truncated" });
+    const damaged = new TransferReceiver(1, 4, crc32(content));
+    damaged.part(1, 0, new Uint8Array([1, 2, 3, 5]));
+    expect(damaged.finish()).toEqual({ ok: false, error: "bad_crc" });
+    const long = new TransferReceiver(1, 4, crc32(content));
+    expect(long.part(1, 0, new Uint8Array(5))).toBe("too_long");
+    expect(long.part(1, 0, content)).toBe("unknown");
   });
 });
 
@@ -128,11 +173,7 @@ describe("midi projection", () => {
     }
     expect(mapFader(0, 127)?.value).toBe(0);
     expect(mapFader(8, 0)).toBeNull();
-    expect(projectsToMidi("keyEvent")).toBe(true);
-    expect(projectsToMidi("encoderEvent")).toBe(true);
-    expect(projectsToMidi("faderEvent")).toBe(true);
-    for (const kind of ["keyFace", "screenWidgets", "profileStore", "powerVerdict", "hello", "assetBegin"]) {
-      expect(projectsToMidi(kind)).toBe(false);
-    }
+    const projected = CommanderMessageSchema.fields.map((field) => field.localName).filter(projectsToMidi);
+    expect(projected).toEqual(["keyEvent", "encoderEvent", "faderEvent"]);
   });
 });

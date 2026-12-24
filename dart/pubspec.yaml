@@ -1,0 +1,15 @@
+name: moonbase_commander_protocol
+description: Moonbase Commander host protocol (envelope, stream, transfers and Protobuf messages).
+version: 0.2.0
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  fixnum: ^1.1.1
+  protobuf: ^6.0.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.26.0
