@@ -1,4 +1,6 @@
 export * from "./envelope.js";
+export * from "./limits.js";
+export * from "./link.js";
 export * from "./midi.js";
 export * from "./stream.js";
 export * from "./transfer.js";

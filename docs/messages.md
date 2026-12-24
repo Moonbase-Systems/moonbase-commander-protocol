@@ -51,7 +51,8 @@ Pełny profil ma do 128 mapowań i 72 twarze klawiszy (dwa decki po 4 strony i 9
 - `ProfileList`: identyfikatory, nazwy i numery wersji oraz profil aktywny. Do ośmiu profili.
 - `ProfileRead`: urządzenie odpowiada transferem z treścią `Profile`.
 - Zapis: transfer z `ProfileWrite`. `base_revision` to wersja, którą host odczytał. Inna wersja na urządzeniu kończy się wynikiem `CONFLICT`, bez zapisu.
-- `ProfileDelete`, `ProfileActivate`.
+- Numer wersji nadaje urządzenie: po zapisie to `base_revision` + 1. Nowy profil ma `base_revision` 0 i identyfikator, którego jeszcze nie ma w `ProfileList`. Po zapisie urządzenie wysyła `ProfileList`.
+- `ProfileDelete`, `ProfileActivate`. Aktywnego profilu nie można usunąć (`NOT_ALLOWED`).
 
 `Mapping` łączy element, stronę i gest z akcją. `target_id` jest identyfikatorem z projektu Studio: urządzenie go przechowuje i nie interpretuje. Akcje od 110 wykonuje samo urządzenie, także bez hosta. Resztę wykonuje host.
 

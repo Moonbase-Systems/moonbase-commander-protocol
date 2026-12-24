@@ -9,53 +9,48 @@
   <body>
     <header>
       <h1>Sandbox protokołu</h1>
-      <p>Web Serial i urządzenie wirtualne. Te same ramki, bez płytki.</p>
+      <p>Host w przeglądarce, a po drugiej stronie wirtualny Commander albo płytka na Web Serial.</p>
     </header>
     <main>
       <section>
-        <h2>Klawisze</h2>
-        <div class="keys">
-          <button type="button" data-testid="key-0" data-key="0">Klawisz 0</button>
-          <button type="button" data-testid="key-1" data-key="1">Klawisz 1</button>
-          <button type="button" data-testid="key-2" data-key="2">Klawisz 2</button>
+        <h2>Host</h2>
+        <div class="row">
+          <button type="button" data-testid="connect-virtual">Połącz z wirtualnym</button>
+          <button type="button" data-testid="serial-connect">Web Serial</button>
+          <button type="button" data-testid="disconnect">Rozłącz</button>
         </div>
-        <div class="faces">
-          <div data-testid="key-face-0">—</div>
-          <div data-testid="key-face-1">—</div>
-          <div data-testid="key-face-2">—</div>
+        <p data-testid="link-status" role="status"></p>
+        <p data-testid="serial-status"></p>
+        <dl class="screen">
+          <dt>Profil</dt>
+          <dd data-testid="profile-name"></dd>
+          <dt>Mapowania</dt>
+          <dd data-testid="mappings"></dd>
+          <dt>Zasilanie</dt>
+          <dd data-testid="power-label"></dd>
+          <dt>Pliki</dt>
+          <dd data-testid="files"></dd>
+        </dl>
+        <div class="row">
+          <button type="button" data-testid="read-profile">Odczytaj profil</button>
+          <button type="button" data-testid="map-key">Klawisz 1 decka: Na Program</button>
+          <label>Plik klawisza <input type="file" accept="image/gif,image/jpeg" data-testid="key-file" /></label>
+          <span data-testid="file-progress"></span>
         </div>
+        <h3>Spis zestawu</h3>
+        <ul data-testid="inventory"></ul>
       </section>
       <section>
-        <h2>Ekran 7 cali</h2>
-        <dl class="screen">
-          <dt>Werdykt</dt>
-          <dd data-testid="power-label">brak</dd>
-          <dt>Profil</dt>
-          <dd data-testid="profile-name">brak</dd>
-          <dt>Scena</dt>
-          <dd data-testid="scene-name">brak</dd>
-        </dl>
+        <h2>Wirtualny Commander</h2>
+        <div data-testid="device"></div>
         <div class="row">
           <button type="button" data-testid="power-full">Pełna moc</button>
           <button type="button" data-testid="power-limited">Ograniczona</button>
           <button type="button" data-testid="power-pd">Wymagany PD</button>
           <button type="button" data-testid="power-weak">Za słaby PD</button>
+          <button type="button" data-testid="bad-frame">Uszkodź ramkę</button>
         </div>
-        <div class="row">
-          <button type="button" data-testid="scenario-profile">Lista profili</button>
-          <button type="button" data-testid="scenario-widgets">Wyślij sesję</button>
-          <button type="button" data-testid="bad-frame">Zła ramka</button>
-        </div>
-        <p data-testid="error-label"></p>
-      </section>
-      <section>
-        <h2>Łącze</h2>
-        <div class="row">
-          <button type="button" data-testid="serial-connect">Web Serial</button>
-          <button type="button" data-testid="midi-toggle" aria-pressed="false">Projekcja MIDI</button>
-        </div>
-        <p data-testid="serial-status">Serial zamknięty. Wirtualne urządzenie działa lokalnie.</p>
-        <p data-testid="midi-line"></p>
+        <p>MIDI: <span data-testid="midi-line"></span></p>
       </section>
     </main>
     <pre data-testid="log"></pre>

@@ -52,7 +52,7 @@ jobs:
           tools/gen.sh
           pnpm vectors
           git add -AN . && git diff --exit-code
-      - run: pnpm --filter @moonbase/commander-protocol typecheck
+      - run: pnpm typecheck
       - run: pnpm test
       - name: Dart
         working-directory: dart

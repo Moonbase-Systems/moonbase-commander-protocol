@@ -22,7 +22,7 @@ p {
 
 main {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
   gap: 16px;
 }
 
@@ -33,8 +33,6 @@ pre {
   padding: 16px;
 }
 
-.keys,
-.faces,
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -42,6 +40,7 @@ pre {
 }
 
 button {
+  font: inherit;
   background: #3a332a;
   color: inherit;
   border: 1px solid #5c5144;
@@ -49,12 +48,18 @@ button {
   cursor: pointer;
 }
 
-button[aria-pressed="true"] {
-  background: #5c4a32;
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
-.faces div,
+.row {
+  align-items: center;
+  margin: 0 0 12px;
+}
+
 dd {
+  margin: 0;
   min-width: 88px;
   padding: 8px;
   background: #14120f;

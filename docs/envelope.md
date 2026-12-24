@@ -50,3 +50,5 @@ Numer transferu pozwala przeplatać kilka treści: obraz z kamery nie czeka na k
 4. Po ostatnim bajcie odbiorca sprawdza CRC-32, zapisuje treść i wysyła `TransferEnd` z wynikiem. Każda strona może przerwać transfer przez `TransferEnd` z `ABORTED`.
 
 Długość, kolejność i CRC-32 sprawdza `mb_transfer_t` w C i `TransferReceiver` w TypeScript i w Darcie.
+
+W TypeScript cały przebieg, z oknem, powtórzeniem i limitem czasu, prowadzi `Link`. Numery transferów hosta są nieparzyste, a urządzenia parzyste, więc obie strony nadają naraz bez kolizji. Gdy zginie `TransferEnd`, nadawca powtarza `TransferBegin` albo ostatni kawałek, a odbiorca odsyła zapamiętany wynik.
