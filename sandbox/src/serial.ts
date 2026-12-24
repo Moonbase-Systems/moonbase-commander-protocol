@@ -1,9 +1,7 @@
-import { FrameStream, STREAM_IDLE_MS, type Envelope } from "@moonbase/commander-protocol";
+export type SerialSession = { write: (frame: Uint8Array) => void; close: () => Promise<void> };
 
-export async function openSerial(onFrame: (frame: Envelope) => void): Promise<{
-  write: (frame: Uint8Array) => void;
-  close: () => Promise<void>;
-}> {
+/** Opens a port of the user's choice. The bytes come in the pieces in which the port gives them. */
+export async function openSerial(onBytes: (chunk: Uint8Array) => void, onLost: () => void): Promise<SerialSession> {
   const serial = navigator.serial;
   if (serial === undefined) {
     throw new Error("Ta przeglądarka nie ma Web Serial.");
@@ -16,32 +14,28 @@ export async function openSerial(onFrame: (frame: Envelope) => void): Promise<{
     throw new Error("Port nie ma strumienia.");
   }
 
-  const stream = new FrameStream();
-  let silence: ReturnType<typeof setTimeout> | undefined;
-  let stopped = false;
   const pump = async () => {
-    while (!stopped) {
-      const { value, done } = await reader.read();
-      if (done || value === undefined) {
-        return;
+    try {
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done || value === undefined) {
+          break;
+        }
+        onBytes(value);
       }
-      stream.push(value).forEach(onFrame);
-      clearTimeout(silence);
-      silence = setTimeout(() => stream.idle().forEach(onFrame), STREAM_IDLE_MS);
+    } catch {
+      // The cable is out. The host learns it from onLost, as with a normal end.
     }
+    onLost();
   };
   void pump();
 
   return {
-    write(frame: Uint8Array) {
-      void writer.write(frame);
-    },
+    write: (frame) => void writer.write(frame).catch(onLost),
     async close() {
-      stopped = true;
-      clearTimeout(silence);
-      await reader.cancel();
-      await writer.close();
-      await port.close();
+      await reader.cancel().catch(() => {});
+      await writer.close().catch(() => {});
+      await port.close().catch(() => {});
     },
   };
 }

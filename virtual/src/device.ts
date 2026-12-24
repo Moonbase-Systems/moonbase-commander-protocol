@@ -1,0 +1,823 @@
+import { create, fromBinary, toBinary, type MessageInitShape } from "@bufbuild/protobuf";
+import {
+  ActionKind,
+  BatteryState,
+  ChargeSpeed,
+  ControlKind,
+  Edge,
+  FADER_POSITION_MAX,
+  FileFormat,
+  Gesture,
+  Language,
+  LIMITS,
+  Link,
+  LinkMode,
+  LinkRoute,
+  ModuleFault,
+  ModuleSchema,
+  ModuleState,
+  ModuleType,
+  OutputState,
+  PairingState,
+  PortKind,
+  PowerState,
+  PowerStatusSchema,
+  PROTOCOL_VERSION,
+  ProfileSchema,
+  RequestKind,
+  ResultCode,
+  Role,
+  SettingsSchema,
+  UpdateState,
+  textBytes,
+  type CommanderMessage,
+  type ControlRef,
+  type ControlState,
+  type Level,
+  type MessageBody,
+  type Module,
+  type PowerStatus,
+  type Profile,
+  type SessionState,
+  type Settings,
+  type TransferBegin,
+} from "@moonbase/commander-protocol";
+import { fullKit, uidText } from "./kit.js";
+import { factoryProfile, profileFits } from "./profile.js";
+
+/** Size of the `storage` partition of the deck. */
+export const DECK_STORAGE_BYTES = 0x9e0000;
+
+export type Control = { moduleUid: Uint8Array; kind: ControlKind; index: number };
+export type StoredFile = { id: string; format: FileFormat; name: string; content: Uint8Array };
+export type Still = { number: number; content: Uint8Array };
+
+export type VirtualOptions = {
+  modules?: Module[];
+  storageBytes?: number;
+  /** Time of one step of a firmware update. There are ten steps. */
+  updateStepMs?: number;
+};
+
+type HostEnd = { receive: (chunk: Uint8Array) => void; close: () => void };
+
+type Supply = { port: PortKind; contract: { millivolts: number; milliamps: number }; minSupplyWatts?: number };
+
+const POWER: Record<number, Supply> = {
+  [PowerState.FULL]: { port: PortKind.PD, contract: { millivolts: 12000, milliamps: 3000 } },
+  [PowerState.LIMITED]: { port: PortKind.DATA, contract: { millivolts: 5000, milliamps: 3000 } },
+  [PowerState.PD_REQUIRED]: { port: PortKind.DATA, contract: { millivolts: 5000, milliamps: 500 }, minSupplyWatts: 45 },
+  [PowerState.PD_TOO_WEAK]: { port: PortKind.PD, contract: { millivolts: 9000, milliamps: 2000 }, minSupplyWatts: 45 },
+};
+
+export function controlKey(control: Control | ControlRef, page = 0): string {
+  return `${uidText(control.moduleUid)}/${control.kind}/${control.index}/${page}`;
+}
+
+function sameUid(left: Uint8Array | undefined, right: Uint8Array | undefined): boolean {
+  return left !== undefined && right !== undefined && uidText(left) === uidText(right);
+}
+
+function defaultSettings(): Settings {
+  return create(SettingsSchema, {
+    brightnessPercent: 70,
+    brightnessAuto: true,
+    sounds: false,
+    language: Language.POLISH,
+    deckFullCharge: false,
+    deckSleepMinutes: 10,
+    rawMeasurements: false,
+    deviceName: "Commander",
+  });
+}
+
+/**
+ * The whole set without hardware. It speaks the protocol as `core` on the cable and keeps profiles, settings
+ * and key files as the device does. The public methods are the hands of the user and the faults of the hardware.
+ */
+export class VirtualCommander {
+  readonly profiles = new Map<number, Profile>();
+  readonly files = new Map<string, StoredFile>();
+  readonly stills = new Map<string, Still>();
+  /** What the host has reported, by controlKey(control, page). */
+  readonly states = new Map<string, ControlState>();
+  activeProfile = 1;
+  page = 0;
+  session?: SessionState;
+  levels: Level[] = [];
+  settings = defaultSettings();
+  power: PowerStatus;
+  wifi = { connected: false, ssid: "" };
+  readonly pairings = new Map<string, { id: Uint8Array; name: string; lastSeenMs: bigint }>();
+  /** Set after HelloAck: is there a host that accepted the version. */
+  hostAccepted = false;
+  identified?: Uint8Array;
+
+  private modules: Module[];
+  private link?: Link;
+  private readonly listeners = new Set<() => void>();
+  private readonly holds = new Map<string, ReturnType<typeof setTimeout>>();
+  private readonly faders = new Map<string, { position: number; touch: boolean }>();
+  private readonly images = new Map<string, Uint8Array>();
+  private readonly storageBytes: number;
+  private readonly updateStepMs: number;
+  private readonly startedAt = Date.now();
+
+  constructor(options: VirtualOptions = {}) {
+    this.modules = options.modules ?? fullKit();
+    this.storageBytes = options.storageBytes ?? DECK_STORAGE_BYTES;
+    this.updateStepMs = options.updateStepMs ?? 100;
+    this.power = this.powerStatus(PowerState.FULL);
+    this.profiles.set(1, factoryProfile(this.modules));
+  }
+
+  get inventory(): readonly Module[] {
+    return this.modules;
+  }
+
+  get freeBytes(): number {
+    return this.storageBytes - [...this.files.values()].reduce((sum, file) => sum + file.content.length, 0);
+  }
+
+  get onAir(): boolean {
+    const running = (state?: OutputState) =>
+      state === OutputState.STARTING || state === OutputState.LIVE || state === OutputState.STOPPING;
+    return running(this.session?.stream?.state) || running(this.session?.recording?.state);
+  }
+
+  /** Called after every change. Returns the function that ends it. */
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  /** Plugs a host in. A second host takes the place of the first one. */
+  connect(write: (frame: Uint8Array) => void): HostEnd {
+    this.link?.close();
+    this.hostAccepted = false;
+    const link: Link = new Link({
+      side: "device",
+      write,
+      onMessage: (message, seq) => this.handle(link, message, seq),
+      onTransferBegin: (begin) => this.acceptTransfer(begin),
+      onTransfer: (begin, content) => this.store(begin, content),
+    });
+    this.link = link;
+    // After this call returns, so that the host has its end of the wire.
+    queueMicrotask(() =>
+      link.send({
+        case: "hello",
+        value: {
+          role: Role.CORE,
+          deviceUid: this.modules[0].uid,
+          name: this.settings.deviceName,
+          fwVersion: this.modules[0].fwVersion,
+          linkMode: LinkMode.USB_SERIAL,
+          protocolVersion: PROTOCOL_VERSION,
+        },
+      }),
+    );
+    return {
+      receive: (chunk) => link.receive(chunk),
+      close: () => {
+        link.close();
+        if (this.link === link) {
+          this.link = undefined;
+          this.hostAccepted = false;
+          this.session = undefined;
+          this.levels = [];
+          this.changed();
+        }
+      },
+    };
+  }
+
+  // ---- the hands of the user ----
+
+  pressKey(control: Control): void {
+    this.present(control, ControlKind.KEY);
+    const page = this.pageOf(control);
+    this.emit({ case: "keyEvent", value: { control, down: true, page } });
+    this.localAction(control, page, Gesture.PRESS);
+    const hold = this.mapping(control, page, Gesture.HOLD);
+    if (hold !== undefined) {
+      const key = controlKey(control);
+      clearTimeout(this.holds.get(key));
+      this.holds.set(
+        key,
+        setTimeout(() => {
+          this.emit({ case: "keyEvent", value: { control, down: true, held: true, page } });
+          this.localAction(control, page, Gesture.HOLD);
+        }, hold.holdMs),
+      );
+    }
+    this.changed();
+  }
+
+  releaseKey(control: Control): void {
+    this.present(control, ControlKind.KEY);
+    clearTimeout(this.holds.get(controlKey(control)));
+    this.emit({ case: "keyEvent", value: { control, down: false, page: this.pageOf(control) } });
+  }
+
+  turn(control: Control, delta: number, down = false): void {
+    this.present(control, ControlKind.ENCODER);
+    this.emit({ case: "encoderEvent", value: { control, delta, down } });
+  }
+
+  /** Moves the fader by hand. It stays under the hand until releaseFader(). */
+  moveFader(control: Control, position: number): void {
+    this.present(control, ControlKind.FADER);
+    const kept = Math.min(FADER_POSITION_MAX, Math.max(0, Math.round(position)));
+    this.faders.set(controlKey(control), { position: kept, touch: true });
+    this.emit({ case: "faderEvent", value: { control, position: kept, touch: true } });
+    this.changed();
+  }
+
+  releaseFader(control: Control): void {
+    const { position } = this.fader(control);
+    this.faders.set(controlKey(control), { position, touch: false });
+    this.emit({ case: "faderEvent", value: { control, position, touch: false } });
+    this.changed();
+  }
+
+  fader(control: Control): { position: number; touch: boolean } {
+    this.present(control, ControlKind.FADER);
+    return this.faders.get(controlKey(control)) ?? { position: 0, touch: false };
+  }
+
+  setPage(page: number): void {
+    const pages = Math.max(1, this.profiles.get(this.activeProfile)?.keyPages ?? 1);
+    this.page = ((page % pages) + pages) % pages;
+    this.sendKeyPage();
+    this.changed();
+  }
+
+  // ---- modules, power and faults ----
+
+  attach(module: Module): void {
+    if (this.modules.some((other) => sameUid(other.uid, module.uid))) {
+      throw new Error("The module is already in the set.");
+    }
+    this.modules = [...this.modules, module];
+    this.emit({ case: "moduleEvent", value: { module } });
+    this.moduleListChanged(module);
+  }
+
+  /** Takes a module out, a bay together with what sits in it. */
+  detach(uid: Uint8Array): Module {
+    const module = this.module(uid);
+    if (module === undefined || module.type === ModuleType.CORE) {
+      throw new Error("There is no such module to take out.");
+    }
+    const gone = this.modules.filter((other) => other === module || sameUid(other.bayUid, uid));
+    this.modules = this.modules.filter((other) => !gone.includes(other));
+    for (const other of gone) {
+      this.emit({ case: "moduleEvent", value: { module: { ...other, state: ModuleState.DETACHED } } });
+      this.moduleListChanged(other);
+    }
+    return module;
+  }
+
+  fault(uid: Uint8Array, fault: ModuleFault): void {
+    const state = fault === ModuleFault.UNSPECIFIED ? ModuleState.READY : ModuleState.FAULT;
+    const module = this.changeModule(uid, { state });
+    this.emit({ case: "moduleEvent", value: { module, fault } });
+    this.changed();
+  }
+
+  setPower(state: PowerState): void {
+    this.power = this.powerStatus(state);
+    this.emit({ case: "powerStatus", value: this.power });
+    this.changed();
+  }
+
+  // ---- messages of the host ----
+
+  private handle(link: Link, message: CommanderMessage, seq: number): void {
+    const { body } = message;
+    if (body.case === "helloAck") {
+      this.hostAccepted = body.value.accepted;
+      if (this.hostAccepted) {
+        this.sendInventory();
+        this.sendProfiles();
+        this.emit({ case: "powerStatus", value: this.power });
+        this.sendKeyPage();
+      }
+      this.changed();
+      return;
+    }
+    const answer = (code: ResultCode) => link.result(seq, code);
+    if (!this.hostAccepted) {
+      answer(ResultCode.BAD_VERSION);
+      return;
+    }
+    switch (body.case) {
+      case "ping":
+        return;
+      case "stateUpdate":
+        body.value.controls.forEach((state) => this.show(state));
+        break;
+      case "sessionState":
+        this.session = body.value;
+        break;
+      case "levels":
+        this.levels = body.value.levels;
+        break;
+      case "request":
+        this.answer(body.value.kind, answer);
+        break;
+      case "identify":
+        if (this.module(body.value.moduleUid) === undefined) {
+          answer(ResultCode.NOT_FOUND);
+          break;
+        }
+        this.identified = body.value.moduleUid;
+        setTimeout(() => {
+          this.identified = undefined;
+          this.changed();
+        }, body.value.durationMs);
+        answer(ResultCode.OK);
+        break;
+      case "profileRead":
+        this.sendProfile(body.value.id, answer);
+        break;
+      case "profileActivate":
+        if (!this.profiles.has(body.value.id)) {
+          answer(ResultCode.NOT_FOUND);
+          break;
+        }
+        answer(ResultCode.OK);
+        this.activate(body.value.id);
+        break;
+      case "profileDelete":
+        if (body.value.id === this.activeProfile) {
+          answer(ResultCode.NOT_ALLOWED);
+          break;
+        }
+        answer(this.profiles.delete(body.value.id) ? ResultCode.OK : ResultCode.NOT_FOUND);
+        this.sendProfiles();
+        break;
+      case "keyFileDelete":
+        answer(this.files.delete(uidText(body.value.id)) ? ResultCode.OK : ResultCode.NOT_FOUND);
+        break;
+      case "settings":
+        this.writeSettings(body.value, answer);
+        break;
+      case "faderCalibrate": {
+        const module = this.module(body.value.control?.moduleUid);
+        answer((module?.faderCount ?? 0) > (body.value.control?.index ?? 0) ? ResultCode.OK : ResultCode.NOT_FOUND);
+        break;
+      }
+      case "factoryReset":
+        answer(ResultCode.OK);
+        this.reset(body.value.keepPairings);
+        break;
+      case "firmwareInstall":
+        this.install(body.value.moduleUid, body.value.fwVersion, answer);
+        break;
+      case "wifiJoin":
+        answer(ResultCode.OK);
+        this.wifi = { connected: true, ssid: body.value.ssid };
+        this.sendWifi();
+        break;
+      case "wifiForget":
+        answer(this.wifi.ssid === body.value.ssid ? ResultCode.OK : ResultCode.NOT_FOUND);
+        if (this.wifi.ssid === body.value.ssid) {
+          this.wifi = { connected: false, ssid: "" };
+          this.sendWifi();
+        }
+        break;
+      case "routeSettings":
+        answer(ResultCode.OK);
+        break;
+      case "pairingOffer":
+        this.pair(body.value.publicKey, body.value.name, answer);
+        break;
+      case "pairingRemove":
+        answer(this.pairings.delete(uidText(body.value.id)) ? ResultCode.OK : ResultCode.NOT_FOUND);
+        this.sendPairings();
+        break;
+      default:
+        answer(ResultCode.NOT_ALLOWED);
+        return;
+    }
+    this.changed();
+  }
+
+  private show(state: ControlState): void {
+    if (state.control === undefined || this.module(state.control.moduleUid) === undefined) {
+      return;
+    }
+    this.states.set(controlKey(state.control, state.page), state);
+    if (state.value.case === "fader") {
+      const key = controlKey(state.control);
+      if (!this.faders.get(key)?.touch) {
+        this.faders.set(key, { position: state.value.value.position, touch: false });
+      }
+    }
+  }
+
+  private answer(kind: RequestKind, answer: (code: ResultCode) => void): void {
+    switch (kind) {
+      case RequestKind.INVENTORY:
+        return this.sendInventory();
+      case RequestKind.PROFILE_LIST:
+        return this.sendProfiles();
+      case RequestKind.SETTINGS:
+        return this.emit({ case: "settings", value: this.settings });
+      case RequestKind.KEY_FILE_LIST:
+        return this.sendFiles();
+      case RequestKind.WIFI_SCAN:
+        return this.emit({
+          case: "wifiScan",
+          value: {
+            networks: [
+              { ssid: "Studio", rssiDbm: -48, secured: true, saved: this.wifi.ssid === "Studio" },
+              { ssid: "Goście", rssiDbm: -71, secured: false },
+            ],
+          },
+        });
+      case RequestKind.WIFI_STATUS:
+        return this.sendWifi();
+      case RequestKind.PAIRING_LIST:
+        return this.sendPairings();
+      case RequestKind.POWER:
+        this.emit({ case: "powerStatus", value: this.power });
+        return this.sendBattery();
+      case RequestKind.DIAGNOSTICS:
+        return this.emit({
+          case: "diagnostics",
+          value: {
+            uptimeS: Math.floor((Date.now() - this.startedAt) / 1000),
+            freeHeap: 20 * 1024 * 1024,
+            framesIn: this.link?.framesIn,
+            framesOut: this.link?.framesOut,
+            crcErrors: this.link?.stream.badCrc,
+            modules: this.modules.slice(1).map((module) => ({ moduleUid: module.uid, frames: 1000 })),
+          },
+        });
+      default:
+        answer(ResultCode.BAD_VALUE);
+    }
+  }
+
+  private writeSettings(change: Settings, answer: (code: ResultCode) => void): void {
+    if ((change.brightnessPercent ?? 0) > 100 || textBytes(change.deviceName ?? "") > LIMITS.deviceName) {
+      answer(ResultCode.BAD_VALUE);
+      return;
+    }
+    const written = Object.entries(change).filter(([name, value]) => !name.startsWith("$") && value !== undefined);
+    this.settings = create(SettingsSchema, { ...this.settings, ...Object.fromEntries(written) });
+    answer(ResultCode.OK);
+    this.emit({ case: "settings", value: this.settings });
+  }
+
+  private reset(keepPairings: boolean): void {
+    this.profiles.clear();
+    this.profiles.set(1, factoryProfile(this.modules));
+    this.files.clear();
+    this.stills.clear();
+    this.states.clear();
+    this.settings = defaultSettings();
+    this.wifi = { connected: false, ssid: "" };
+    if (!keepPairings) {
+      this.pairings.clear();
+    }
+    this.activate(1);
+  }
+
+  private pair(publicKey: Uint8Array, name: string, answer: (code: ResultCode) => void): void {
+    if (publicKey.length !== 65 || publicKey[0] !== 4) {
+      answer(ResultCode.BAD_VALUE);
+      return;
+    }
+    const id = publicKey.slice(1, 9);
+    if (!this.pairings.has(uidText(id)) && this.pairings.size >= 8) {
+      answer(ResultCode.NO_SPACE);
+      return;
+    }
+    answer(ResultCode.OK);
+    // A key in shape only: the virtual device has no encrypted session.
+    const own = new Uint8Array(65).fill(0x56);
+    own[0] = 4;
+    this.pairings.set(uidText(id), { id, name, lastSeenMs: BigInt(Date.now()) });
+    this.emit({ case: "pairingOffer", value: { publicKey: own, name: this.settings.deviceName } });
+    this.emit({ case: "pairingStatus", value: { state: PairingState.PAIRED } });
+    this.sendPairings();
+  }
+
+  // ---- content ----
+
+  private acceptTransfer(begin: TransferBegin): ResultCode {
+    if (!this.hostAccepted) {
+      return ResultCode.BAD_VERSION;
+    }
+    const { content, totalLength } = begin;
+    switch (content.case) {
+      case "keyFile":
+        if (this.deck === undefined) {
+          return ResultCode.NOT_FOUND;
+        }
+        if (content.value.format === FileFormat.UNSPECIFIED || content.value.id.length !== 8) {
+          return ResultCode.BAD_VALUE;
+        }
+        if (totalLength > LIMITS.keyFileBytes || content.value.length !== totalLength) {
+          return ResultCode.BAD_LENGTH;
+        }
+        return this.files.has(uidText(content.value.id)) || totalLength <= this.freeBytes ? ResultCode.OK : ResultCode.NO_SPACE;
+      case "profile": {
+        const { id, baseRevision } = content.value;
+        if (id === 0) {
+          return ResultCode.BAD_VALUE;
+        }
+        if ((this.profiles.get(id)?.revision ?? 0) !== baseRevision) {
+          return ResultCode.CONFLICT;
+        }
+        return this.profiles.has(id) || this.profiles.size < LIMITS.profiles ? ResultCode.OK : ResultCode.NO_SPACE;
+      }
+      case "still":
+        return this.deck === undefined ? ResultCode.NOT_FOUND : ResultCode.OK;
+      case "firmware":
+        return this.onAir ? ResultCode.ON_AIR : ResultCode.OK;
+      default:
+        return ResultCode.BAD_VALUE;
+    }
+  }
+
+  private async store(begin: TransferBegin, content: Uint8Array): Promise<ResultCode> {
+    const code = await this.write(begin, content);
+    if (code === ResultCode.OK) {
+      this.changed();
+    }
+    return code;
+  }
+
+  private async write({ content: about }: TransferBegin, content: Uint8Array): Promise<ResultCode> {
+    switch (about.case) {
+      case "keyFile": {
+        const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", content.slice().buffer));
+        const id = uidText(about.value.id);
+        if (uidText(digest.subarray(0, 8)) !== id) {
+          return ResultCode.BAD_VALUE;
+        }
+        this.files.set(id, { id, format: about.value.format, name: about.value.name, content });
+        return ResultCode.OK;
+      }
+      case "profile": {
+        const { id, baseRevision } = about.value;
+        let profile: Profile;
+        try {
+          profile = fromBinary(ProfileSchema, content);
+        } catch {
+          return ResultCode.UNKNOWN_MESSAGE;
+        }
+        if (!profileFits(profile)) {
+          return ResultCode.BAD_LENGTH;
+        }
+        // Written since the transfer began, for example on the screen of the device.
+        if ((this.profiles.get(id)?.revision ?? 0) !== baseRevision) {
+          return ResultCode.CONFLICT;
+        }
+        this.profiles.set(id, { ...profile, id, revision: baseRevision + 1 });
+        this.sendProfiles();
+        if (id === this.activeProfile) {
+          this.setPage(this.page);
+        }
+        return ResultCode.OK;
+      }
+      case "still": {
+        const { sourceId, number } = about.value;
+        if (number > (this.stills.get(sourceId)?.number ?? -1)) {
+          this.stills.set(sourceId, { number, content });
+        }
+        return ResultCode.OK;
+      }
+      case "firmware":
+        this.images.set(`${about.value.moduleType}/${about.value.fwVersion}`, content);
+        return ResultCode.OK;
+      default:
+        return ResultCode.BAD_VALUE;
+    }
+  }
+
+  private install(uid: Uint8Array, fwVersion: number, answer: (code: ResultCode) => void): void {
+    const module = this.module(uid);
+    if (this.onAir) {
+      return answer(ResultCode.ON_AIR);
+    }
+    if (module === undefined || !this.images.has(`${module.type}/${fwVersion}`)) {
+      return answer(ResultCode.NOT_FOUND);
+    }
+    if (this.modules.some((other) => other.state === ModuleState.UPDATING)) {
+      return answer(ResultCode.BUSY);
+    }
+    answer(ResultCode.OK);
+    this.changeModule(uid, { state: ModuleState.UPDATING });
+    const report = (state: UpdateState, percent: number) =>
+      this.emit({ case: "firmwareStatus", value: { moduleUid: uid, state, percent, fwVersion } });
+    const step = (percent: number) => {
+      if (this.module(uid) === undefined) {
+        report(UpdateState.FAILED, percent);
+        return;
+      }
+      if (percent < 100) {
+        report(UpdateState.WRITING, percent);
+        setTimeout(() => step(percent + 10), this.updateStepMs);
+        return;
+      }
+      report(UpdateState.RESTARTING, 100);
+      const updated = this.changeModule(uid, { state: ModuleState.READY, fwVersion });
+      this.emit({ case: "moduleEvent", value: { module: updated } });
+      report(UpdateState.DONE, 100);
+      this.changed();
+    };
+    step(0);
+  }
+
+  // ---- actions that the device does itself ----
+
+  private localAction(control: Control, page: number, gesture: Gesture): void {
+    const action = this.mapping(control, page, gesture)?.action;
+    switch (action?.kind) {
+      case ActionKind.PROFILE:
+        if (this.profiles.has(action.number)) {
+          this.activate(action.number);
+        }
+        return;
+      case ActionKind.PROFILE_NEXT: {
+        const ids = [...this.profiles.keys()].sort((left, right) => left - right);
+        this.activate(ids[(ids.indexOf(this.activeProfile) + 1) % ids.length]);
+        return;
+      }
+      case ActionKind.KEY_PAGE:
+        this.setPage(action.number);
+        return;
+      case ActionKind.KEY_PAGE_NEXT:
+        this.setPage(this.page + 1);
+        return;
+    }
+  }
+
+  private mapping(control: Control, page: number, gesture: Gesture) {
+    return this.profiles
+      .get(this.activeProfile)
+      ?.mappings.find(
+        (mapping) =>
+          mapping.control !== undefined &&
+          controlKey(mapping.control, mapping.page) === controlKey(control, page) &&
+          mapping.gesture === gesture,
+      );
+  }
+
+  private activate(id: number): void {
+    this.activeProfile = id;
+    this.states.clear();
+    this.sendProfiles();
+    this.setPage(0);
+  }
+
+  // ---- messages of the device ----
+
+  private emit(body: MessageBody): void {
+    if (this.hostAccepted) {
+      this.link?.send(body);
+    }
+  }
+
+  private sendInventory(): void {
+    this.emit({ case: "inventory", value: { modules: this.modules } });
+  }
+
+  private sendProfiles(): void {
+    this.emit({
+      case: "profileList",
+      value: {
+        profiles: [...this.profiles.values()].map(({ id, name, revision, color }) => ({ id, name, revision, color })),
+        activeId: this.activeProfile,
+      },
+    });
+  }
+
+  private sendProfile(id: number, answer: (code: ResultCode) => void): void {
+    const profile = this.profiles.get(id);
+    if (profile === undefined || this.link === undefined) {
+      answer(ResultCode.NOT_FOUND);
+      return;
+    }
+    answer(ResultCode.OK);
+    this.link
+      .transfer({ case: "profile", value: { id, baseRevision: profile.revision } }, toBinary(ProfileSchema, profile))
+      .done.catch(() => {}); // the host is gone and will ask again
+  }
+
+  private sendFiles(): void {
+    const files = [...this.files.values()].map(({ id, format, name, content }) => ({
+      id: Uint8Array.from(id.match(/../g) ?? [], (byte) => parseInt(byte, 16)),
+      format,
+      name,
+      length: content.length,
+    }));
+    for (let offset = 0; offset === 0 || offset < files.length; offset += LIMITS.keyFilesPerMessage) {
+      this.emit({
+        case: "keyFileList",
+        value: {
+          files: files.slice(offset, offset + LIMITS.keyFilesPerMessage),
+          freeBytes: this.freeBytes,
+          offset,
+          total: files.length,
+        },
+      });
+    }
+  }
+
+  private sendKeyPage(): void {
+    if (this.deck !== undefined) {
+      this.emit({ case: "keyPage", value: { moduleUid: this.deck.uid, page: this.page, visible: true } });
+    }
+  }
+
+  private sendBattery(): void {
+    if (this.deck !== undefined) {
+      this.emit({
+        case: "batteryStatus",
+        value: {
+          moduleUid: this.deck.uid,
+          percent: 64,
+          state: BatteryState.CHARGING,
+          etaMinutes: 52,
+          chargeSpeed: this.power.state === PowerState.FULL ? ChargeSpeed.FAST : ChargeSpeed.SLOW,
+        },
+      });
+    }
+  }
+
+  private sendWifi(): void {
+    const { connected, ssid } = this.wifi;
+    this.emit({
+      case: "wifiStatus",
+      value: { connected, ssid, rssiDbm: connected ? -48 : 0, address: connected ? "192.0.2.10" : "", route: LinkRoute.CABLE },
+    });
+  }
+
+  private sendPairings(): void {
+    this.emit({ case: "pairingList", value: { pairings: [...this.pairings.values()] } });
+  }
+
+  // ---- the set ----
+
+  private get deck(): Module | undefined {
+    return this.modules.find((module) => module.type === ModuleType.DECK);
+  }
+
+  private module(uid: Uint8Array | undefined): Module | undefined {
+    return this.modules.find((module) => sameUid(module.uid, uid));
+  }
+
+  private present(control: Control, kind: ControlKind): void {
+    const module = this.module(control.moduleUid);
+    const count = { [ControlKind.KEY]: module?.keyCount, [ControlKind.ENCODER]: module?.encoderCount, [ControlKind.FADER]: module?.faderCount }[
+      kind as number
+    ];
+    if (control.kind !== kind || control.index < 0 || control.index >= (count ?? 0)) {
+      throw new Error("There is no such control in the set.");
+    }
+  }
+
+  private pageOf(control: Control): number {
+    return sameUid(control.moduleUid, this.deck?.uid) ? this.page : 0;
+  }
+
+  private changeModule(uid: Uint8Array, change: MessageInitShape<typeof ModuleSchema>): Module {
+    const module = this.module(uid);
+    if (module === undefined) {
+      throw new Error("There is no such module in the set.");
+    }
+    const changed = create(ModuleSchema, { ...module, ...change });
+    this.modules = this.modules.map((other) => (other === module ? changed : other));
+    return changed;
+  }
+
+  private moduleListChanged(module: Module): void {
+    if (module.type === ModuleType.DECK) {
+      this.sendKeyPage();
+    }
+    this.power = this.powerStatus(this.power.state);
+    this.emit({ case: "powerStatus", value: this.power });
+    this.changed();
+  }
+
+  private powerStatus(state: PowerState): PowerStatus {
+    const load = (edge: Edge) => Math.min(100, this.modules.filter((module) => module.edge === edge).length * 18);
+    const enabled = state === PowerState.FULL || state === PowerState.LIMITED;
+    return create(PowerStatusSchema, {
+      ...POWER[state],
+      state,
+      edges: [Edge.LEFT, Edge.RIGHT].map((edge) => ({ edge, enabled, budgetPercent: enabled ? load(edge) : 0 })),
+    });
+  }
+
+  private changed(): void {
+    this.listeners.forEach((listener) => listener());
+  }
+}
