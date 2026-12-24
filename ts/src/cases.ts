@@ -30,6 +30,7 @@ import {
   RingStyle,
   Role,
   SessionLayout,
+  Theme,
   UpdateState,
   WidgetKind,
 } from "./gen/protocol_pb.js";
@@ -180,6 +181,7 @@ const bodies: Array<[string, Body]> = [
           { label: "Mikrofon", color: 0x33cc66 },
           { label: "Muzyka", muted: true },
         ],
+        hostTheme: Theme.LIGHT,
       },
     },
   ],
@@ -335,7 +337,7 @@ const bodies: Array<[string, Body]> = [
     },
   ],
   // sounds is false on purpose: a present field with the default value must reach the wire.
-  ["settings", { case: "settings", value: { brightnessPercent: 70, sounds: false, language: Language.POLISH } }],
+  ["settings", { case: "settings", value: { brightnessPercent: 70, sounds: false, language: Language.POLISH, theme: Theme.HOST } }],
   ["fader_calibrate", { case: "faderCalibrate", value: { control: fader } }],
   ["factory_reset", { case: "factoryReset", value: { keepPairings: true } }],
   [

@@ -133,6 +133,15 @@ typedef enum _moonbase_commander_v1_DirectorMode {
     moonbase_commander_v1_DirectorMode_DIRECTOR_MODE_UNAVAILABLE = 3
 } moonbase_commander_v1_DirectorMode;
 
+/* Colours of the 7 inch screen and of the key faces. */
+typedef enum _moonbase_commander_v1_Theme {
+    moonbase_commander_v1_Theme_THEME_UNSPECIFIED = 0,
+    moonbase_commander_v1_Theme_THEME_DARK = 1,
+    moonbase_commander_v1_Theme_THEME_LIGHT = 2,
+    /* The one of the host. Not a value of SessionState.host_theme. */
+    moonbase_commander_v1_Theme_THEME_HOST = 3
+} moonbase_commander_v1_Theme;
+
 typedef enum _moonbase_commander_v1_ActionKind {
     moonbase_commander_v1_ActionKind_ACTION_KIND_UNSPECIFIED = 0,
     moonbase_commander_v1_ActionKind_ACTION_KIND_SCENE_TO_PROGRAM = 10,
@@ -481,6 +490,8 @@ typedef struct _moonbase_commander_v1_SessionState {
     moonbase_commander_v1_Director director;
     pb_size_t channels_count;
     moonbase_commander_v1_Channel channels[8];
+    /* What Studio shows now: THEME_DARK or THEME_LIGHT. */
+    moonbase_commander_v1_Theme host_theme;
 } moonbase_commander_v1_SessionState;
 
 typedef struct _moonbase_commander_v1_Action {
@@ -719,6 +730,8 @@ typedef struct _moonbase_commander_v1_Settings {
     bool raw_measurements;
     bool has_device_name;
     char device_name[33];
+    bool has_theme;
+    moonbase_commander_v1_Theme theme;
 } moonbase_commander_v1_Settings;
 
 typedef struct _moonbase_commander_v1_FaderCalibrate {
@@ -925,6 +938,10 @@ extern "C" {
 #define _moonbase_commander_v1_DirectorMode_MAX moonbase_commander_v1_DirectorMode_DIRECTOR_MODE_UNAVAILABLE
 #define _moonbase_commander_v1_DirectorMode_ARRAYSIZE ((moonbase_commander_v1_DirectorMode)(moonbase_commander_v1_DirectorMode_DIRECTOR_MODE_UNAVAILABLE+1))
 
+#define _moonbase_commander_v1_Theme_MIN moonbase_commander_v1_Theme_THEME_UNSPECIFIED
+#define _moonbase_commander_v1_Theme_MAX moonbase_commander_v1_Theme_THEME_HOST
+#define _moonbase_commander_v1_Theme_ARRAYSIZE ((moonbase_commander_v1_Theme)(moonbase_commander_v1_Theme_THEME_HOST+1))
+
 #define _moonbase_commander_v1_ActionKind_MIN moonbase_commander_v1_ActionKind_ACTION_KIND_UNSPECIFIED
 #define _moonbase_commander_v1_ActionKind_MAX moonbase_commander_v1_ActionKind_ACTION_KIND_BRIGHTNESS
 #define _moonbase_commander_v1_ActionKind_ARRAYSIZE ((moonbase_commander_v1_ActionKind)(moonbase_commander_v1_ActionKind_ACTION_KIND_BRIGHTNESS+1))
@@ -1024,6 +1041,7 @@ extern "C" {
 #define moonbase_commander_v1_Director_mode_ENUMTYPE moonbase_commander_v1_DirectorMode
 
 
+#define moonbase_commander_v1_SessionState_host_theme_ENUMTYPE moonbase_commander_v1_Theme
 
 #define moonbase_commander_v1_Action_kind_ENUMTYPE moonbase_commander_v1_ActionKind
 
@@ -1069,6 +1087,7 @@ extern "C" {
 #define moonbase_commander_v1_BatteryStatus_charge_speed_ENUMTYPE moonbase_commander_v1_ChargeSpeed
 
 #define moonbase_commander_v1_Settings_language_ENUMTYPE moonbase_commander_v1_Language
+#define moonbase_commander_v1_Settings_theme_ENUMTYPE moonbase_commander_v1_Theme
 
 
 
@@ -1115,7 +1134,7 @@ extern "C" {
 #define moonbase_commander_v1_Output_init_default {_moonbase_commander_v1_OutputState_MIN, 0}
 #define moonbase_commander_v1_Director_init_default {_moonbase_commander_v1_DirectorMode_MIN, 0, "", 0}
 #define moonbase_commander_v1_Channel_init_default {"", 0, 0}
-#define moonbase_commander_v1_SessionState_init_default {"", "", false, moonbase_commander_v1_Output_init_default, false, moonbase_commander_v1_Output_init_default, false, moonbase_commander_v1_Director_init_default, 0, {moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default}}
+#define moonbase_commander_v1_SessionState_init_default {"", "", false, moonbase_commander_v1_Output_init_default, false, moonbase_commander_v1_Output_init_default, false, moonbase_commander_v1_Director_init_default, 0, {moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default}, _moonbase_commander_v1_Theme_MIN}
 #define moonbase_commander_v1_Action_init_default {_moonbase_commander_v1_ActionKind_MIN, "", 0, ""}
 #define moonbase_commander_v1_ValueRange_init_default {0, 0, 0, _moonbase_commander_v1_Curve_MIN}
 #define moonbase_commander_v1_Mapping_init_default {false, moonbase_commander_v1_ControlRef_init_default, 0, _moonbase_commander_v1_Gesture_MIN, false, moonbase_commander_v1_Action_init_default, "", 0, 0, false, moonbase_commander_v1_ValueRange_init_default}
@@ -1143,7 +1162,7 @@ extern "C" {
 #define moonbase_commander_v1_EdgePower_init_default {_moonbase_commander_v1_Edge_MIN, 0, 0}
 #define moonbase_commander_v1_PowerStatus_init_default {_moonbase_commander_v1_PowerState_MIN, _moonbase_commander_v1_PortKind_MIN, false, moonbase_commander_v1_PowerContract_init_default, 0, 0, {moonbase_commander_v1_EdgePower_init_default, moonbase_commander_v1_EdgePower_init_default}}
 #define moonbase_commander_v1_BatteryStatus_init_default {{0, {0}}, 0, _moonbase_commander_v1_BatteryState_MIN, 0, _moonbase_commander_v1_ChargeSpeed_MIN}
-#define moonbase_commander_v1_Settings_init_default {false, 0, false, 0, false, 0, false, _moonbase_commander_v1_Language_MIN, false, 0, false, 0, false, 0, false, ""}
+#define moonbase_commander_v1_Settings_init_default {false, 0, false, 0, false, 0, false, _moonbase_commander_v1_Language_MIN, false, 0, false, 0, false, 0, false, "", false, _moonbase_commander_v1_Theme_MIN}
 #define moonbase_commander_v1_FaderCalibrate_init_default {false, moonbase_commander_v1_ControlRef_init_default}
 #define moonbase_commander_v1_FactoryReset_init_default {0}
 #define moonbase_commander_v1_WifiNetwork_init_default {"", 0, 0, 0}
@@ -1183,7 +1202,7 @@ extern "C" {
 #define moonbase_commander_v1_Output_init_zero   {_moonbase_commander_v1_OutputState_MIN, 0}
 #define moonbase_commander_v1_Director_init_zero {_moonbase_commander_v1_DirectorMode_MIN, 0, "", 0}
 #define moonbase_commander_v1_Channel_init_zero  {"", 0, 0}
-#define moonbase_commander_v1_SessionState_init_zero {"", "", false, moonbase_commander_v1_Output_init_zero, false, moonbase_commander_v1_Output_init_zero, false, moonbase_commander_v1_Director_init_zero, 0, {moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero}}
+#define moonbase_commander_v1_SessionState_init_zero {"", "", false, moonbase_commander_v1_Output_init_zero, false, moonbase_commander_v1_Output_init_zero, false, moonbase_commander_v1_Director_init_zero, 0, {moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero}, _moonbase_commander_v1_Theme_MIN}
 #define moonbase_commander_v1_Action_init_zero   {_moonbase_commander_v1_ActionKind_MIN, "", 0, ""}
 #define moonbase_commander_v1_ValueRange_init_zero {0, 0, 0, _moonbase_commander_v1_Curve_MIN}
 #define moonbase_commander_v1_Mapping_init_zero  {false, moonbase_commander_v1_ControlRef_init_zero, 0, _moonbase_commander_v1_Gesture_MIN, false, moonbase_commander_v1_Action_init_zero, "", 0, 0, false, moonbase_commander_v1_ValueRange_init_zero}
@@ -1211,7 +1230,7 @@ extern "C" {
 #define moonbase_commander_v1_EdgePower_init_zero {_moonbase_commander_v1_Edge_MIN, 0, 0}
 #define moonbase_commander_v1_PowerStatus_init_zero {_moonbase_commander_v1_PowerState_MIN, _moonbase_commander_v1_PortKind_MIN, false, moonbase_commander_v1_PowerContract_init_zero, 0, 0, {moonbase_commander_v1_EdgePower_init_zero, moonbase_commander_v1_EdgePower_init_zero}}
 #define moonbase_commander_v1_BatteryStatus_init_zero {{0, {0}}, 0, _moonbase_commander_v1_BatteryState_MIN, 0, _moonbase_commander_v1_ChargeSpeed_MIN}
-#define moonbase_commander_v1_Settings_init_zero {false, 0, false, 0, false, 0, false, _moonbase_commander_v1_Language_MIN, false, 0, false, 0, false, 0, false, ""}
+#define moonbase_commander_v1_Settings_init_zero {false, 0, false, 0, false, 0, false, _moonbase_commander_v1_Language_MIN, false, 0, false, 0, false, 0, false, "", false, _moonbase_commander_v1_Theme_MIN}
 #define moonbase_commander_v1_FaderCalibrate_init_zero {false, moonbase_commander_v1_ControlRef_init_zero}
 #define moonbase_commander_v1_FactoryReset_init_zero {0}
 #define moonbase_commander_v1_WifiNetwork_init_zero {"", 0, 0, 0}
@@ -1309,6 +1328,7 @@ extern "C" {
 #define moonbase_commander_v1_SessionState_recording_tag 4
 #define moonbase_commander_v1_SessionState_director_tag 5
 #define moonbase_commander_v1_SessionState_channels_tag 6
+#define moonbase_commander_v1_SessionState_host_theme_tag 7
 #define moonbase_commander_v1_Action_kind_tag    1
 #define moonbase_commander_v1_Action_target_id_tag 2
 #define moonbase_commander_v1_Action_number_tag  3
@@ -1418,6 +1438,7 @@ extern "C" {
 #define moonbase_commander_v1_Settings_deck_sleep_minutes_tag 6
 #define moonbase_commander_v1_Settings_raw_measurements_tag 7
 #define moonbase_commander_v1_Settings_device_name_tag 8
+#define moonbase_commander_v1_Settings_theme_tag 9
 #define moonbase_commander_v1_FaderCalibrate_control_tag 1
 #define moonbase_commander_v1_FactoryReset_keep_pairings_tag 1
 #define moonbase_commander_v1_WifiNetwork_ssid_tag 1
@@ -1676,7 +1697,8 @@ X(a, STATIC,   SINGULAR, STRING,   next_scene,        2) \
 X(a, STATIC,   OPTIONAL, MESSAGE,  stream,            3) \
 X(a, STATIC,   OPTIONAL, MESSAGE,  recording,         4) \
 X(a, STATIC,   OPTIONAL, MESSAGE,  director,          5) \
-X(a, STATIC,   REPEATED, MESSAGE,  channels,          6)
+X(a, STATIC,   REPEATED, MESSAGE,  channels,          6) \
+X(a, STATIC,   SINGULAR, UENUM,    host_theme,        7)
 #define moonbase_commander_v1_SessionState_CALLBACK NULL
 #define moonbase_commander_v1_SessionState_DEFAULT NULL
 #define moonbase_commander_v1_SessionState_stream_MSGTYPE moonbase_commander_v1_Output
@@ -1916,7 +1938,8 @@ X(a, STATIC,   OPTIONAL, UENUM,    language,          4) \
 X(a, STATIC,   OPTIONAL, BOOL,     deck_full_charge,   5) \
 X(a, STATIC,   OPTIONAL, UINT32,   deck_sleep_minutes,   6) \
 X(a, STATIC,   OPTIONAL, BOOL,     raw_measurements,   7) \
-X(a, STATIC,   OPTIONAL, STRING,   device_name,       8)
+X(a, STATIC,   OPTIONAL, STRING,   device_name,       8) \
+X(a, STATIC,   OPTIONAL, UENUM,    theme,             9)
 #define moonbase_commander_v1_Settings_CALLBACK NULL
 #define moonbase_commander_v1_Settings_DEFAULT NULL
 
@@ -2308,8 +2331,8 @@ extern const pb_msgdesc_t moonbase_commander_v1_CommanderMessage_msg;
 #define moonbase_commander_v1_Request_size       2
 #define moonbase_commander_v1_Result_size        14
 #define moonbase_commander_v1_RouteSettings_size 24
-#define moonbase_commander_v1_SessionState_size  470
-#define moonbase_commander_v1_Settings_size      56
+#define moonbase_commander_v1_SessionState_size  472
+#define moonbase_commander_v1_Settings_size      58
 #define moonbase_commander_v1_StateUpdate_size   2304
 #define moonbase_commander_v1_TransferBegin_size 94
 #define moonbase_commander_v1_TransferEnd_size   8

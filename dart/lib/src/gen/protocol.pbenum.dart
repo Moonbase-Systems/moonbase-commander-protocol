@@ -431,6 +431,34 @@ class DirectorMode extends $pb.ProtobufEnum {
   const DirectorMode._(super.value, super.name);
 }
 
+/// Colours of the 7 inch screen and of the key faces.
+class Theme extends $pb.ProtobufEnum {
+  static const Theme THEME_UNSPECIFIED =
+      Theme._(0, _omitEnumNames ? '' : 'THEME_UNSPECIFIED');
+  static const Theme THEME_DARK =
+      Theme._(1, _omitEnumNames ? '' : 'THEME_DARK');
+  static const Theme THEME_LIGHT =
+      Theme._(2, _omitEnumNames ? '' : 'THEME_LIGHT');
+
+  /// The one of the host. Not a value of SessionState.host_theme.
+  static const Theme THEME_HOST =
+      Theme._(3, _omitEnumNames ? '' : 'THEME_HOST');
+
+  static const $core.List<Theme> values = <Theme>[
+    THEME_UNSPECIFIED,
+    THEME_DARK,
+    THEME_LIGHT,
+    THEME_HOST,
+  ];
+
+  static final $core.List<Theme?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 3);
+  static Theme? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const Theme._(super.value, super.name);
+}
+
 class ActionKind extends $pb.ProtobufEnum {
   static const ActionKind ACTION_KIND_UNSPECIFIED =
       ActionKind._(0, _omitEnumNames ? '' : 'ACTION_KIND_UNSPECIFIED');

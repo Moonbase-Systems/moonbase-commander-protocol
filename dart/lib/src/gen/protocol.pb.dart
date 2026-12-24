@@ -1933,6 +1933,7 @@ class SessionState extends $pb.GeneratedMessage {
     Output? recording,
     Director? director,
     $core.Iterable<Channel>? channels,
+    Theme? hostTheme,
   }) {
     final result = SessionState._();
     if (activeScene != null) result.activeScene = activeScene;
@@ -1941,6 +1942,7 @@ class SessionState extends $pb.GeneratedMessage {
     if (recording != null) result.recording = recording;
     if (director != null) result.director = director;
     if (channels != null) result.channels.addAll(channels);
+    if (hostTheme != null) result.hostTheme = hostTheme;
     return result;
   }
 
@@ -1968,6 +1970,7 @@ class SessionState extends $pb.GeneratedMessage {
         subBuilder: Director.$_createMessage)
     ..pPM<Channel>(6, _omitFieldNames ? '' : 'channels',
         subBuilder: Channel.$_createMessage)
+    ..aE<Theme>(7, _omitFieldNames ? '' : 'hostTheme', enumValues: Theme.values)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -2045,6 +2048,16 @@ class SessionState extends $pb.GeneratedMessage {
 
   @$pb.TagNumber(6)
   $pb.PbList<Channel> get channels => $_getList(5);
+
+  /// What Studio shows now: THEME_DARK or THEME_LIGHT.
+  @$pb.TagNumber(7)
+  Theme get hostTheme => $_getN(6);
+  @$pb.TagNumber(7)
+  set hostTheme(Theme value) => $_setField(7, value);
+  @$pb.TagNumber(7)
+  $core.bool hasHostTheme() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearHostTheme() => $_clearField(7);
 }
 
 class Action extends $pb.GeneratedMessage {
@@ -4554,6 +4567,7 @@ class Settings extends $pb.GeneratedMessage {
     $core.int? deckSleepMinutes,
     $core.bool? rawMeasurements,
     $core.String? deviceName,
+    Theme? theme,
   }) {
     final result = Settings._();
     if (brightnessPercent != null) result.brightnessPercent = brightnessPercent;
@@ -4564,6 +4578,7 @@ class Settings extends $pb.GeneratedMessage {
     if (deckSleepMinutes != null) result.deckSleepMinutes = deckSleepMinutes;
     if (rawMeasurements != null) result.rawMeasurements = rawMeasurements;
     if (deviceName != null) result.deviceName = deviceName;
+    if (theme != null) result.theme = theme;
     return result;
   }
 
@@ -4592,6 +4607,7 @@ class Settings extends $pb.GeneratedMessage {
         fieldType: $pb.PbFieldType.OU3)
     ..aOB(7, _omitFieldNames ? '' : 'rawMeasurements')
     ..aOS(8, _omitFieldNames ? '' : 'deviceName')
+    ..aE<Theme>(9, _omitFieldNames ? '' : 'theme', enumValues: Theme.values)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -4685,6 +4701,15 @@ class Settings extends $pb.GeneratedMessage {
   $core.bool hasDeviceName() => $_has(7);
   @$pb.TagNumber(8)
   void clearDeviceName() => $_clearField(8);
+
+  @$pb.TagNumber(9)
+  Theme get theme => $_getN(8);
+  @$pb.TagNumber(9)
+  set theme(Theme value) => $_setField(9, value);
+  @$pb.TagNumber(9)
+  $core.bool hasTheme() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearTheme() => $_clearField(9);
 }
 
 class FaderCalibrate extends $pb.GeneratedMessage {

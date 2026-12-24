@@ -281,6 +281,22 @@ final $typed_data.Uint8List directorModeDescriptor = $convert.base64Decode(
     '9SX01PREVfQVVUTxABEhgKFERJUkVDVE9SX01PREVfTUFOVUFMEAISHQoZRElSRUNUT1JfTU9E'
     'RV9VTkFWQUlMQUJMRRAD');
 
+@$core.Deprecated('Use themeDescriptor instead')
+const Theme$json = {
+  '1': 'Theme',
+  '2': [
+    {'1': 'THEME_UNSPECIFIED', '2': 0},
+    {'1': 'THEME_DARK', '2': 1},
+    {'1': 'THEME_LIGHT', '2': 2},
+    {'1': 'THEME_HOST', '2': 3},
+  ],
+};
+
+/// Descriptor for `Theme`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List themeDescriptor = $convert.base64Decode(
+    'CgVUaGVtZRIVChFUSEVNRV9VTlNQRUNJRklFRBAAEg4KClRIRU1FX0RBUksQARIPCgtUSEVNRV'
+    '9MSUdIVBACEg4KClRIRU1FX0hPU1QQAw==');
+
 @$core.Deprecated('Use actionKindDescriptor instead')
 const ActionKind$json = {
   '1': 'ActionKind',
@@ -1205,6 +1221,14 @@ const SessionState$json = {
       '6': '.moonbase.commander.v1.Channel',
       '10': 'channels'
     },
+    {
+      '1': 'host_theme',
+      '3': 7,
+      '4': 1,
+      '5': 14,
+      '6': '.moonbase.commander.v1.Theme',
+      '10': 'hostTheme'
+    },
   ],
 };
 
@@ -1215,7 +1239,8 @@ final $typed_data.Uint8List sessionStateDescriptor = $convert.base64Decode(
     'bWFuZGVyLnYxLk91dHB1dFIGc3RyZWFtEjsKCXJlY29yZGluZxgEIAEoCzIdLm1vb25iYXNlLm'
     'NvbW1hbmRlci52MS5PdXRwdXRSCXJlY29yZGluZxI7CghkaXJlY3RvchgFIAEoCzIfLm1vb25i'
     'YXNlLmNvbW1hbmRlci52MS5EaXJlY3RvclIIZGlyZWN0b3ISOgoIY2hhbm5lbHMYBiADKAsyHi'
-    '5tb29uYmFzZS5jb21tYW5kZXIudjEuQ2hhbm5lbFIIY2hhbm5lbHM=');
+    '5tb29uYmFzZS5jb21tYW5kZXIudjEuQ2hhbm5lbFIIY2hhbm5lbHMSOwoKaG9zdF90aGVtZRgH'
+    'IAEoDjIcLm1vb25iYXNlLmNvbW1hbmRlci52MS5UaGVtZVIJaG9zdFRoZW1l');
 
 @$core.Deprecated('Use actionDescriptor instead')
 const Action$json = {
@@ -1965,6 +1990,16 @@ const Settings$json = {
       '10': 'deviceName',
       '17': true
     },
+    {
+      '1': 'theme',
+      '3': 9,
+      '4': 1,
+      '5': 14,
+      '6': '.moonbase.commander.v1.Theme',
+      '9': 8,
+      '10': 'theme',
+      '17': true
+    },
   ],
   '8': [
     {'1': '_brightness_percent'},
@@ -1975,6 +2010,7 @@ const Settings$json = {
     {'1': '_deck_sleep_minutes'},
     {'1': '_raw_measurements'},
     {'1': '_device_name'},
+    {'1': '_theme'},
   ],
 };
 
@@ -1986,10 +2022,11 @@ final $typed_data.Uint8List settingsDescriptor = $convert.base64Decode(
     '5jb21tYW5kZXIudjEuTGFuZ3VhZ2VIA1IIbGFuZ3VhZ2WIAQESLQoQZGVja19mdWxsX2NoYXJn'
     'ZRgFIAEoCEgEUg5kZWNrRnVsbENoYXJnZYgBARIxChJkZWNrX3NsZWVwX21pbnV0ZXMYBiABKA'
     '1IBVIQZGVja1NsZWVwTWludXRlc4gBARIuChByYXdfbWVhc3VyZW1lbnRzGAcgASgISAZSD3Jh'
-    'd01lYXN1cmVtZW50c4gBARIkCgtkZXZpY2VfbmFtZRgIIAEoCUgHUgpkZXZpY2VOYW1liAEBQh'
-    'UKE19icmlnaHRuZXNzX3BlcmNlbnRCEgoQX2JyaWdodG5lc3NfYXV0b0IJCgdfc291bmRzQgsK'
-    'CV9sYW5ndWFnZUITChFfZGVja19mdWxsX2NoYXJnZUIVChNfZGVja19zbGVlcF9taW51dGVzQh'
-    'MKEV9yYXdfbWVhc3VyZW1lbnRzQg4KDF9kZXZpY2VfbmFtZQ==');
+    'd01lYXN1cmVtZW50c4gBARIkCgtkZXZpY2VfbmFtZRgIIAEoCUgHUgpkZXZpY2VOYW1liAEBEj'
+    'cKBXRoZW1lGAkgASgOMhwubW9vbmJhc2UuY29tbWFuZGVyLnYxLlRoZW1lSAhSBXRoZW1liAEB'
+    'QhUKE19icmlnaHRuZXNzX3BlcmNlbnRCEgoQX2JyaWdodG5lc3NfYXV0b0IJCgdfc291bmRzQg'
+    'sKCV9sYW5ndWFnZUITChFfZGVja19mdWxsX2NoYXJnZUIVChNfZGVja19zbGVlcF9taW51dGVz'
+    'QhMKEV9yYXdfbWVhc3VyZW1lbnRzQg4KDF9kZXZpY2VfbmFtZUIICgZfdGhlbWU=');
 
 @$core.Deprecated('Use faderCalibrateDescriptor instead')
 const FaderCalibrate$json = {
