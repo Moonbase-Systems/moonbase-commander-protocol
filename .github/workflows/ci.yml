@@ -60,6 +60,24 @@ jobs:
           dart pub get
           dart analyze --fatal-infos
           dart test
-      - name: Install the browser
-        run: pnpm --filter sandbox exec playwright install chromium
+
+  # The browser needs system libraries that the self-hosted runner does not have, so it comes in a container.
+  # The tag has to be the version of @playwright/test in pnpm-lock.yaml.
+  browser:
+    runs-on: ${{ vars.CI_RUNNER_X64 || 'ubuntu-24.04' }}
+    timeout-minutes: 20
+    container: mcr.microsoft.com/playwright:v1.65.0-noble
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
       - run: pnpm e2e
+        env:
+          HOME: /root
+      # The container runs as root. Its files would break the checkout of the next job on a self-hosted runner.
+      - name: Empty the workspace
+        if: always()
+        run: find "$GITHUB_WORKSPACE" -mindepth 1 -delete
