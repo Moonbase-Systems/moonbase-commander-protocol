@@ -40,7 +40,8 @@ jobs:
           curl -fsSL -o "$RUNNER_TEMP/protoc.zip" https://github.com/protocolbuffers/protobuf/releases/download/v36.1/protoc-36.1-linux-x86_64.zip
           python3 -m zipfile -e "$RUNNER_TEMP/protoc.zip" "$RUNNER_TEMP/protoc"
           chmod +x "$RUNNER_TEMP/protoc/bin/protoc"
-          python3 -m venv "$RUNNER_TEMP/venv"
+          # A self-hosted runner leaves folders of older jobs here.
+          python3 -m venv --clear "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install "protobuf>=6"
           dart pub global activate protoc_plugin 25.1.0
           echo "$RUNNER_TEMP/protoc/bin" >> "$GITHUB_PATH"
