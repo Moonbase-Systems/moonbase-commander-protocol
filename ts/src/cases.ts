@@ -1,232 +1,450 @@
 import { create, toBinary, type MessageInitShape } from "@bufbuild/protobuf";
 import { encodeEnvelope, encodeRawBody, FLAG_RAW } from "./envelope.js";
 import {
-  Action,
+  ActionKind,
   BatteryState,
   ChargeSpeed,
   CommanderMessageSchema,
+  ControlKind,
+  Curve,
   DirectorMode,
-  ErrorCode,
+  Edge,
+  FaceKind,
+  FileFormat,
+  Gesture,
   KeyUiState,
+  Language,
   LinkMode,
+  LinkRoute,
+  ModuleFault,
+  ModuleState,
+  ModuleType,
+  OutputState,
+  PairingState,
+  Playback,
   PortKind,
   PowerState,
+  ProfileSchema,
+  RequestKind,
+  ResultCode,
+  RingStyle,
   Role,
-  TransportState,
-  type CommanderMessage,
+  SessionLayout,
+  UpdateState,
+  WidgetKind,
 } from "./gen/protocol_pb.js";
+import { crc32 } from "./transfer.js";
 
-type Init = MessageInitShape<typeof CommanderMessageSchema>;
+type Body = NonNullable<MessageInitShape<typeof CommanderMessageSchema>["body"]>;
 
-export type ProtoCase = {
-  name: string;
-  seq: number;
-  flags?: number;
-  init: Init;
-};
+export type ProtoCase = { name: string; seq: number; body: Body };
 
-function message(init: Init): CommanderMessage {
-  return create(CommanderMessageSchema, init);
+const uid = (last: number): Uint8Array => new Uint8Array([0xe4, 0x62, 0x31, 0x04, 0x8b, 0x2f, 0x11, last]);
+const core = uid(0x01);
+const deck = uid(0x02);
+const strip = uid(0x03);
+const bay = uid(0x04);
+const icon = new Uint8Array([0x9f, 0x86, 0xd0, 0x81, 0x88, 0x4c, 0x7d, 0x65]);
+const camera = "3f0c8a52-6d1e-4b7a-9c55-0e2f7b1d9a44";
+const scene = "b7a1d6f0-2c3e-4f58-8a90-5d4c3b2a1908";
+
+const key = (index: number) => ({ moduleUid: deck, kind: ControlKind.KEY, index });
+const encoder = (index: number) => ({ moduleUid: strip, kind: ControlKind.ENCODER, index });
+const fader = { moduleUid: strip, kind: ControlKind.FADER, index: 0 };
+
+/** A small profile with every kind of field. It travels as the content of a transfer. */
+export function profileContent(): Uint8Array {
+  return toBinary(
+    ProfileSchema,
+    create(ProfileSchema, {
+      id: 2,
+      name: "Nagranie",
+      revision: 7,
+      color: 0xffb020,
+      keyPages: 2,
+      layout: SessionLayout.CUSTOM,
+      mappings: [
+        {
+          control: key(0),
+          page: 1,
+          gesture: Gesture.PRESS,
+          action: { kind: ActionKind.SCENE_TO_PROGRAM, targetId: scene },
+          label: "Wywiad",
+          color: 0x33cc66,
+        },
+        {
+          control: key(1),
+          gesture: Gesture.HOLD,
+          action: { kind: ActionKind.STREAM_STOP },
+          label: "Stop",
+          holdMs: 1000,
+        },
+        {
+          control: encoder(1),
+          gesture: Gesture.TURN,
+          action: { kind: ActionKind.EFFECT_PARAMETER, targetId: camera, number: 1, parameter: "threshold" },
+          label: "Próg",
+          range: { min: -600, max: 0, step: 5, curve: Curve.LINEAR },
+        },
+        {
+          control: fader,
+          gesture: Gesture.MOVE,
+          action: { kind: ActionKind.CHANNEL_VOLUME, targetId: camera },
+          label: "Mikrofon",
+          range: { min: -600, max: 60, step: 1, curve: Curve.AUDIO },
+        },
+      ],
+      faces: [
+        {
+          control: key(0),
+          page: 1,
+          kind: FaceKind.CAMERA,
+          label: "Kamera 1",
+          sourceId: camera,
+          refreshMs: 1000,
+        },
+        {
+          control: key(1),
+          kind: FaceKind.ANIMATED_ICON,
+          label: "Stop",
+          fileOff: icon,
+          fileOn: icon,
+          playback: Playback.ON_PRESS,
+          color: 0xff3344,
+        },
+      ],
+      widgets: [{ kind: WidgetKind.SCENES, column: 0, row: 0, columns: 4, rows: 2 }],
+    }),
+  );
 }
 
-export function encodeCase(entry: ProtoCase): Uint8Array {
-  const body = toBinary(CommanderMessageSchema, message(entry.init));
-  return encodeEnvelope(entry.flags ?? 0, entry.seq, body);
-}
-
-export const protoCases: ProtoCase[] = [
-  {
-    name: "hello_core",
-    seq: 1,
-    init: {
-      body: {
-        case: "hello",
-        value: {
-          role: Role.CORE,
-          deviceId: new Uint8Array([0x01, 0x02, 0x03, 0x04]),
-          keyCount: 3,
-          fwVersion: 1,
-          linkMode: LinkMode.USB_SERIAL,
-          protocolVersion: 1,
-        },
+const bodies: Array<[string, Body]> = [
+  [
+    "hello",
+    {
+      case: "hello",
+      value: {
+        role: Role.CORE,
+        deviceUid: core,
+        name: "Commander",
+        fwVersion: 0x00020001,
+        linkMode: LinkMode.USB_SERIAL,
+        protocolVersion: 2,
       },
     },
-  },
-  {
-    name: "hello_ack",
-    seq: 2,
-    init: {
-      body: {
-        case: "helloAck",
-        value: { protocolVersion: 1, accepted: true },
-      },
-    },
-  },
-  {
-    name: "key_down",
-    seq: 3,
-    init: {
-      body: { case: "keyEvent", value: { index: 1, down: true } },
-    },
-  },
-  {
-    name: "encoder_value",
-    seq: 4,
-    init: {
-      body: {
-        case: "encoderEvent",
-        value: { index: 0, click: false, motion: { case: "value", value: 64 } },
-      },
-    },
-  },
-  {
-    name: "fader_touch",
-    seq: 5,
-    init: {
-      body: {
-        case: "faderEvent",
-        value: { index: 0, position: 8192, touch: true, stall: false },
-      },
-    },
-  },
-  {
-    name: "power_limited",
-    seq: 6,
-    init: {
-      body: {
-        case: "powerVerdict",
-        value: {
-          state: PowerState.LIMITED,
-          port: PortKind.DATA,
-          contract: { millivolts: 5000, milliamps: 1500 },
-          minSupplyWatts: 0,
-        },
-      },
-    },
-  },
-  {
-    name: "battery",
-    seq: 7,
-    init: {
-      body: {
-        case: "batteryStatus",
-        value: {
-          percent: 80,
-          state: BatteryState.DISCHARGING,
-          etaMinutes: 90,
-          chargeSpeed: ChargeSpeed.NORMAL,
-        },
-      },
-    },
-  },
-  {
-    name: "key_face",
-    seq: 8,
-    init: {
-      body: {
-        case: "keyFace",
-        value: { index: 1, state: KeyUiState.ACTIVE, iconId: 4, label: "Scena" },
-      },
-    },
-  },
-  {
-    name: "screen_widgets",
-    seq: 9,
-    init: {
-      body: {
-        case: "screenWidgets",
-        value: {
-          activeScene: "Wywiad",
-          nextScene: "Plansza",
-          transport: TransportState.LIVE,
-          levels: [{ channel: 0, level: 96 }],
-          director: DirectorMode.AUTO,
-          profileName: "Studio",
-          power: {
-            state: PowerState.FULL,
-            port: PortKind.PD,
-            contract: { millivolts: 20000, milliamps: 3000 },
+  ],
+  ["hello_ack", { case: "helloAck", value: { protocolVersion: 2, accepted: true, unixTimeMs: 1798070400000n } }],
+  ["result_conflict", { case: "result", value: { requestSeq: 41, code: ResultCode.CONFLICT, detail: 7 } }],
+  ["request_inventory", { case: "request", value: { kind: RequestKind.INVENTORY } }],
+  ["ping", { case: "ping", value: { number: 9, reply: true } }],
+  ["key_down", { case: "keyEvent", value: { control: key(4), down: true, page: 1 } }],
+  ["key_held", { case: "keyEvent", value: { control: key(4), down: true, held: true, page: 1 } }],
+  ["encoder_turn", { case: "encoderEvent", value: { control: encoder(0), delta: -3 } }],
+  ["fader_touch", { case: "faderEvent", value: { control: fader, position: 8192, touch: true } }],
+  ["key_page", { case: "keyPage", value: { moduleUid: deck, page: 1, visible: true } }],
+  [
+    "state_update",
+    {
+      case: "stateUpdate",
+      value: {
+        controls: [
+          { control: key(0), page: 1, value: { case: "key", value: { state: KeyUiState.ACTIVE, onProgram: true } } },
+          {
+            control: encoder(1),
+            value: { case: "encoder", value: { value: 64, style: RingStyle.CENTER } },
+            color: 0,
+            text: "L 0",
           },
-          battery: { percent: 100, state: BatteryState.FULL, etaMinutes: 0, chargeSpeed: ChargeSpeed.FAST },
-          link: LinkMode.USB_SERIAL,
-          batteryPresent: true,
-        },
+          {
+            control: fader,
+            value: { case: "fader", value: { position: 12000, muted: true } },
+            color: 0x33cc66,
+            text: "-6,0 dB",
+          },
+        ],
       },
     },
-  },
-  {
-    name: "profile_store",
-    seq: 10,
-    init: {
-      body: {
-        case: "profileStore",
-        value: {
-          profile: {
-            id: 2,
-            name: "Nagranie",
-            mappings: [{ controlId: 1, action: Action.RECALL_SCENE, parameter: 3 }],
+  ],
+  ["levels", { case: "levels", value: { levels: [{ slot: 0, left: 96, right: 90 }, { slot: 1, left: 12 }] } }],
+  [
+    "session_state",
+    {
+      case: "sessionState",
+      value: {
+        activeScene: "Wywiad",
+        nextScene: "Plansza",
+        stream: { state: OutputState.LIVE, elapsedS: 3725 },
+        recording: { state: OutputState.IDLE },
+        director: { mode: DirectorMode.AUTO, reason: "Mówi osoba 2", countdownMs: 2400 },
+        channels: [
+          { label: "Mikrofon", color: 0x33cc66 },
+          { label: "Muzyka", muted: true },
+        ],
+      },
+    },
+  ],
+  [
+    "inventory",
+    {
+      case: "inventory",
+      value: {
+        modules: [
+          { uid: core, type: ModuleType.CORE, state: ModuleState.READY, fwVersion: 0x00020001, keyCount: 8 },
+          {
+            uid: strip,
+            type: ModuleType.STRIP_CHANNEL,
+            state: ModuleState.READY,
+            edge: Edge.RIGHT,
+            position: 0,
+            fwVersion: 0x00020000,
+            hwRevision: 1,
+            encoderCount: 2,
+            faderCount: 1,
+          },
+          { uid: bay, type: ModuleType.BAY, state: ModuleState.READY, edge: Edge.LEFT, position: 0 },
+          {
+            uid: deck,
+            type: ModuleType.DECK,
+            state: ModuleState.STARTING,
+            edge: Edge.LEFT,
+            bayUid: bay,
+            baySlot: 1,
+            keyCount: 9,
+          },
+        ],
+      },
+    },
+  ],
+  [
+    "module_stall",
+    {
+      case: "moduleEvent",
+      value: {
+        module: { uid: strip, type: ModuleType.STRIP_CHANNEL, state: ModuleState.FAULT, edge: Edge.RIGHT },
+        fault: ModuleFault.FADER_STALL,
+      },
+    },
+  ],
+  ["identify", { case: "identify", value: { moduleUid: strip, durationMs: 3000 } }],
+  [
+    "profile_list",
+    { case: "profileList", value: { profiles: [{ id: 2, name: "Nagranie", revision: 7, color: 0xffb020 }], activeId: 2 } },
+  ],
+  ["profile_read", { case: "profileRead", value: { id: 2 } }],
+  ["profile_delete", { case: "profileDelete", value: { id: 3 } }],
+  ["profile_activate", { case: "profileActivate", value: { id: 2 } }],
+  [
+    "transfer_key_file",
+    {
+      case: "transferBegin",
+      value: {
+        transferId: 5,
+        totalLength: 30397,
+        crc32: 0x11223344,
+        content: { case: "keyFile", value: { id: icon, format: FileFormat.GIF, name: "stop", length: 30397 } },
+      },
+    },
+  ],
+  [
+    "transfer_profile",
+    {
+      case: "transferBegin",
+      value: {
+        transferId: 6,
+        totalLength: profileContent().length,
+        crc32: crc32(profileContent()),
+        content: { case: "profile", value: { id: 2, baseRevision: 6 } },
+      },
+    },
+  ],
+  [
+    "transfer_still",
+    {
+      case: "transferBegin",
+      value: {
+        transferId: 7,
+        totalLength: 4153,
+        crc32: 0x89abcdef,
+        content: { case: "still", value: { sourceId: camera, number: 120 } },
+      },
+    },
+  ],
+  [
+    "transfer_firmware",
+    {
+      case: "transferBegin",
+      value: {
+        transferId: 8,
+        totalLength: 65536,
+        crc32: 0x89abcdef,
+        content: {
+          case: "firmware",
+          value: {
+            moduleType: ModuleType.STRIP_CHANNEL,
+            fwVersion: 0x00020001,
+            signature: Uint8Array.from({ length: 64 }, (_, index) => index),
           },
         },
       },
     },
-  },
-  {
-    name: "asset_begin",
-    seq: 11,
-    init: {
-      body: {
-        case: "assetBegin",
-        value: { assetId: 7, totalLength: 1200, crc32: 0x11223344, name: "icon" },
+  ],
+  ["transfer_progress", { case: "transferProgress", value: { transferId: 5, received: 16384, window: 8192 } }],
+  ["transfer_end", { case: "transferEnd", value: { transferId: 5, code: ResultCode.OK } }],
+  [
+    "key_file_list",
+    {
+      case: "keyFileList",
+      value: { files: [{ id: icon, format: FileFormat.GIF, name: "stop", length: 30397 }], freeBytes: 7340032, total: 1 },
+    },
+  ],
+  ["key_file_delete", { case: "keyFileDelete", value: { id: icon } }],
+  ["firmware_install", { case: "firmwareInstall", value: { moduleUid: strip, fwVersion: 0x00020001 } }],
+  [
+    "firmware_status",
+    {
+      case: "firmwareStatus",
+      value: { moduleUid: strip, state: UpdateState.WRITING, percent: 42, fwVersion: 0x00020001 },
+    },
+  ],
+  [
+    "power_limited",
+    {
+      case: "powerStatus",
+      value: {
+        state: PowerState.LIMITED,
+        port: PortKind.DATA,
+        contract: { millivolts: 5000, milliamps: 1500 },
+        edges: [
+          { edge: Edge.LEFT, enabled: true, budgetPercent: 35 },
+          { edge: Edge.RIGHT, enabled: false },
+        ],
       },
     },
-  },
-  {
-    name: "firmware_begin",
-    seq: 12,
-    init: {
-      body: {
-        case: "firmwareUpdateBegin",
-        value: { totalLength: 65536, crc32: 0x89abcdef, fwVersion: 0x00010002 },
+  ],
+  [
+    "battery",
+    {
+      case: "batteryStatus",
+      value: {
+        moduleUid: deck,
+        percent: 80,
+        state: BatteryState.DISCHARGING,
+        etaMinutes: 90,
+        chargeSpeed: ChargeSpeed.NORMAL,
       },
     },
-  },
-  {
-    name: "error_bad_crc",
-    seq: 13,
-    init: {
-      body: { case: "error", value: { code: ErrorCode.BAD_CRC, detail: 0 } },
+  ],
+  // sounds is false on purpose: a present field with the default value must reach the wire.
+  ["settings", { case: "settings", value: { brightnessPercent: 70, sounds: false, language: Language.POLISH } }],
+  ["fader_calibrate", { case: "faderCalibrate", value: { control: fader } }],
+  ["factory_reset", { case: "factoryReset", value: { keepPairings: true } }],
+  [
+    "wifi_scan",
+    { case: "wifiScan", value: { networks: [{ ssid: "Studio", rssiDbm: -61, secured: true, saved: true }] } },
+  ],
+  ["wifi_join", { case: "wifiJoin", value: { ssid: "Studio", password: "example-password" } }],
+  ["wifi_forget", { case: "wifiForget", value: { ssid: "Studio" } }],
+  [
+    "wifi_status",
+    {
+      case: "wifiStatus",
+      value: { connected: true, ssid: "Studio", rssiDbm: -61, address: "192.0.2.10", route: LinkRoute.LAN },
     },
-  },
+  ],
+  [
+    "route_settings",
+    {
+      case: "routeSettings",
+      value: { order: [LinkRoute.CABLE, LinkRoute.LAN, LinkRoute.WEBRTC], disabled: [LinkRoute.RELAY] },
+    },
+  ],
+  [
+    "pairing_offer",
+    {
+      case: "pairingOffer",
+      value: { publicKey: Uint8Array.from({ length: 65 }, (_, index) => (index === 0 ? 4 : index)), name: "Studio" },
+    },
+  ],
+  ["pairing_status", { case: "pairingStatus", value: { state: PairingState.OFFERED, secondsLeft: 60 } }],
+  [
+    "pairing_list",
+    { case: "pairingList", value: { pairings: [{ id: icon, name: "Studio", lastSeenMs: 1798070400000n }] } },
+  ],
+  ["pairing_remove", { case: "pairingRemove", value: { id: icon } }],
+  [
+    "diagnostics",
+    {
+      case: "diagnostics",
+      value: {
+        uptimeS: 3600,
+        freeHeap: 180000,
+        framesIn: 1200,
+        framesOut: 5400,
+        crcErrors: 1,
+        modules: [{ moduleUid: strip, frames: 90000, crcErrors: 2, retries: 2 }],
+      },
+    },
+  ],
 ];
 
-export function rawChunkFrame(): Uint8Array {
-  const body = encodeRawBody(0x100, new Uint8Array([0xaa, 0xbb]));
-  return encodeEnvelope(FLAG_RAW, 14, body);
+export const protoCases: ProtoCase[] = bodies.map(([name, body], index) => ({ name, seq: index + 1, body }));
+
+export function encodeCase(entry: ProtoCase): Uint8Array {
+  return encodeEnvelope(0, entry.seq, toBinary(CommanderMessageSchema, create(CommanderMessageSchema, { body: entry.body })));
 }
 
+export function rawChunkFrame(): Uint8Array {
+  return encodeEnvelope(FLAG_RAW, 100, encodeRawBody(5, 0x100, new Uint8Array([0xaa, 0xbb])));
+}
+
+/** Field 1000, varint 1: a field that this version does not know. */
+const UNKNOWN_FIELD = new Uint8Array([0xc0, 0x3e, 0x01]);
+
 export function unknownFieldFrame(): Uint8Array {
-  const hello = encodeCase(protoCases[0]);
-  const decodedLength = hello[4] | (hello[5] << 8);
-  const body = hello.slice(8, 8 + decodedLength);
-  const extended = new Uint8Array(body.length + 3);
-  extended.set(body, 0);
-  extended[body.length] = 0xf0;
-  extended[body.length + 1] = 0x01;
-  extended[body.length + 2] = 0x01;
-  return encodeEnvelope(0, 15, extended);
+  const hello = encodeCase(protoCases[0]).slice(8);
+  const body = new Uint8Array(hello.length + UNKNOWN_FIELD.length);
+  body.set(hello);
+  body.set(UNKNOWN_FIELD, hello.length);
+  return encodeEnvelope(0, 101, body);
 }
 
 export function unknownOneofFrame(): Uint8Array {
-  return encodeEnvelope(0, 16, new Uint8Array([0xf0, 0x01, 0x01]));
+  return encodeEnvelope(0, 102, UNKNOWN_FIELD);
 }
 
 export function badCrcFrame(): Uint8Array {
   const frame = encodeCase(protoCases[0]);
-  const broken = new Uint8Array(frame);
-  broken[6] ^= 0xff;
-  return broken;
+  frame[6] ^= 0xff;
+  return frame;
 }
 
 export function truncatedFrame(): Uint8Array {
   return encodeCase(protoCases[0]).slice(0, 4);
+}
+
+/** Noise, a frame, a damaged frame, half a frame and again a whole one: what a receiver on USB has to survive. */
+export function streamBytes(): Uint8Array {
+  const [first, second, third] = protoCases.slice(3, 6).map(encodeCase);
+  const parts = [new Uint8Array([0x00, 0xff, 0x01]), first, badCrcFrame(), second.slice(0, 9), third];
+  const out = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
+  let at = 0;
+  for (const part of parts) {
+    out.set(part, at);
+    at += part.length;
+  }
+  return out;
+}
+
+/** Every file of vectors/, without the extension. */
+export function vectorFiles(): Record<string, Uint8Array> {
+  return {
+    ...Object.fromEntries(protoCases.map((entry) => [entry.name, encodeCase(entry)])),
+    raw_chunk: rawChunkFrame(),
+    hello_unknown_field: unknownFieldFrame(),
+    unknown_oneof: unknownOneofFrame(),
+    bad_crc: badCrcFrame(),
+    truncated: truncatedFrame(),
+    stream: streamBytes(),
+    profile_content: profileContent(),
+  };
 }

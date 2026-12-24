@@ -8,3 +8,7 @@ blob-report/
 *.tsbuildinfo
 __pycache__/
 tools/nanopb/generator/proto/nanopb_pb2.py
+
+.dart_tool/
+dart/pubspec.lock
+.pub-cache/

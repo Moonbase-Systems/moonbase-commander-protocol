@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerate nanopb C and protobuf-es TypeScript from proto/moonbase/commander/v1/protocol.proto.
+# Regenerate nanopb C, protobuf-es TypeScript and Dart from proto/moonbase/commander/v1/protocol.proto.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -27,4 +27,14 @@ protoc \
     --es_opt=target=ts \
     -I "$ROOT/proto/moonbase/commander/v1" \
     -I "$ROOT/proto" \
+    "$PROTO"
+
+if ! command -v protoc-gen-dart >/dev/null; then
+    echo "protoc-gen-dart not found. Run: dart pub global activate protoc_plugin 25.1.0, and add ~/.pub-cache/bin to PATH." >&2
+    exit 1
+fi
+mkdir -p "$ROOT/dart/lib/src/gen"
+protoc \
+    --dart_out="$ROOT/dart/lib/src/gen" \
+    -I "$ROOT/proto/moonbase/commander/v1" \
     "$PROTO"

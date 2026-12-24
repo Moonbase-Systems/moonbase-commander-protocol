@@ -1,6 +1,8 @@
 #include "mb_commander_protocol/envelope.h"
 #include "mb_commander_protocol/midi.h"
 #include "mb_commander_protocol/protocol.h"
+#include "mb_commander_protocol/stream.h"
+#include "mb_commander_protocol/transfer.h"
 
 #include <pb_decode.h>
 #include <pb_encode.h>
@@ -44,35 +46,6 @@ static uint8_t *read_file(const char *name, size_t *length) {
     return buffer;
 }
 
-static void expect_bytes(const char *name, const uint8_t *actual, size_t actual_len) {
-    size_t expected_len = 0;
-    uint8_t *expected = read_file(name, &expected_len);
-    if (expected == NULL) {
-        fail(name);
-        return;
-    }
-    if (expected_len != actual_len || memcmp(expected, actual, actual_len) != 0) {
-        fprintf(stderr, "FAIL %s length expected %zu got %zu\n", name, expected_len, actual_len);
-        g_failures++;
-    }
-    free(expected);
-}
-
-static int encode_frame(const moonbase_commander_v1_CommanderMessage *message, uint8_t flags, uint16_t seq,
-                        uint8_t *out, size_t cap, size_t *out_len) {
-    uint8_t body[2048];
-    pb_ostream_t stream = pb_ostream_from_buffer(body, sizeof body);
-    if (!pb_encode(&stream, moonbase_commander_v1_CommanderMessage_fields, message)) {
-        return 0;
-    }
-    return mb_envelope_encode(out, cap, out_len, flags, seq, body, (uint16_t)stream.bytes_written) == MB_OK;
-}
-
-static void set_text(char *dest, size_t cap, const char *text) {
-    strncpy(dest, text, cap - 1);
-    dest[cap - 1] = '\0';
-}
-
 static void check_crc(void) {
     const uint8_t *text = (const uint8_t *)"123456789";
     if (mb_crc16_ccitt(text, 9) != 0x29B1u) {
@@ -80,319 +53,243 @@ static void check_crc(void) {
     }
 }
 
-static void check_hello(void) {
-    moonbase_commander_v1_CommanderMessage message = moonbase_commander_v1_CommanderMessage_init_zero;
-    message.which_body = moonbase_commander_v1_CommanderMessage_hello_tag;
-    message.body.hello.role = moonbase_commander_v1_Role_ROLE_CORE;
-    message.body.hello.device_id.size = 4;
-    message.body.hello.device_id.bytes[0] = 1;
-    message.body.hello.device_id.bytes[1] = 2;
-    message.body.hello.device_id.bytes[2] = 3;
-    message.body.hello.device_id.bytes[3] = 4;
-    message.body.hello.key_count = 3;
-    message.body.hello.fw_version = 1;
-    message.body.hello.link_mode = moonbase_commander_v1_LinkMode_LINK_MODE_USB_SERIAL;
-    message.body.hello.protocol_version = 1;
+static moonbase_commander_v1_CommanderMessage g_message;
+static moonbase_commander_v1_Profile g_profile;
 
-    uint8_t frame[512];
+/* Opens a vector and decodes its message into g_message. */
+static bool open_message(const char *name, uint8_t **frame, const uint8_t **body, uint16_t *body_len, uint8_t *flags,
+                         uint16_t *seq) {
     size_t length = 0;
-    if (!encode_frame(&message, 0, 1, frame, sizeof frame, &length)) {
-        fail("hello encode");
-        return;
+    uint8_t version = 0;
+    *frame = read_file(name, &length);
+    if (*frame == NULL || mb_envelope_decode(*frame, length, &version, flags, seq, body, body_len) != MB_OK) {
+        return false;
     }
-    expect_bytes("hello_core", frame, length);
+    g_message = (moonbase_commander_v1_CommanderMessage)moonbase_commander_v1_CommanderMessage_init_zero;
+    pb_istream_t stream = pb_istream_from_buffer(*body, *body_len);
+    return pb_decode(&stream, moonbase_commander_v1_CommanderMessage_fields, &g_message);
 }
 
-static void check_hello_ack(void) {
-    moonbase_commander_v1_CommanderMessage message = moonbase_commander_v1_CommanderMessage_init_zero;
-    message.which_body = moonbase_commander_v1_CommanderMessage_hello_ack_tag;
-    message.body.hello_ack.protocol_version = 1;
-    message.body.hello_ack.accepted = true;
-    uint8_t frame[256];
-    size_t length = 0;
-    if (!encode_frame(&message, 0, 2, frame, sizeof frame, &length)) {
-        fail("hello ack");
+/* nanopb must read every message that TypeScript wrote and give the same bytes back. */
+static void check_messages(void) {
+    FILE *list = fopen(MB_VECTORS_DIR "/messages.txt", "r");
+    char name[64];
+    int count = 0;
+    if (list == NULL) {
+        fail("messages.txt");
         return;
     }
-    expect_bytes("hello_ack", frame, length);
+    while (fscanf(list, "%63s", name) == 1) {
+        static uint8_t body[MB_ENVELOPE_MAX_BODY];
+        static uint8_t again[MB_STREAM_BUFFER_SIZE];
+        uint8_t *frame = NULL;
+        const uint8_t *in = NULL;
+        uint16_t in_len = 0;
+        uint8_t flags = 0;
+        uint16_t seq = 0;
+        size_t length = 0;
+        count++;
+        if (!open_message(name, &frame, &in, &in_len, &flags, &seq) || g_message.which_body == 0) {
+            fail(name);
+            free(frame);
+            continue;
+        }
+        pb_ostream_t stream = pb_ostream_from_buffer(body, sizeof body);
+        if (!pb_encode(&stream, moonbase_commander_v1_CommanderMessage_fields, &g_message) ||
+            mb_envelope_encode(again, sizeof again, &length, flags, seq, body, (uint16_t)stream.bytes_written) != MB_OK ||
+            length != (size_t)MB_ENVELOPE_HEADER_SIZE + in_len || memcmp(again, frame, length) != 0) {
+            fail(name);
+        }
+        free(frame);
+    }
+    fclose(list);
+    if (count < 40) {
+        fail("too few messages");
+    }
 }
 
-static void check_key(void) {
-    moonbase_commander_v1_CommanderMessage message = moonbase_commander_v1_CommanderMessage_init_zero;
-    message.which_body = moonbase_commander_v1_CommanderMessage_key_event_tag;
-    message.body.key_event.index = 1;
-    message.body.key_event.down = true;
-    uint8_t frame[256];
-    size_t length = 0;
-    if (!encode_frame(&message, 0, 3, frame, sizeof frame, &length)) {
-        fail("key");
-        return;
-    }
-    expect_bytes("key_down", frame, length);
-}
+/* The bytes agree above; here a few fields are read by name. */
+static void check_fields(void) {
+    uint8_t *frame = NULL;
+    const uint8_t *body = NULL;
+    uint16_t len = 0;
+    uint8_t flags = 0;
+    uint16_t seq = 0;
 
-static void check_encoder(void) {
-    moonbase_commander_v1_CommanderMessage message = moonbase_commander_v1_CommanderMessage_init_zero;
-    message.which_body = moonbase_commander_v1_CommanderMessage_encoder_event_tag;
-    message.body.encoder_event.index = 0;
-    message.body.encoder_event.which_motion = moonbase_commander_v1_EncoderEvent_value_tag;
-    message.body.encoder_event.motion.value = 64;
-    uint8_t frame[256];
-    size_t length = 0;
-    if (!encode_frame(&message, 0, 4, frame, sizeof frame, &length)) {
-        fail("encoder");
-        return;
+    if (!open_message("encoder_turn", &frame, &body, &len, &flags, &seq) || g_message.body.encoder_event.delta != -3 ||
+        g_message.body.encoder_event.control.module_uid.size != 8) {
+        fail("encoder fields");
     }
-    expect_bytes("encoder_value", frame, length);
-}
-
-static void check_fader(void) {
-    moonbase_commander_v1_CommanderMessage message = moonbase_commander_v1_CommanderMessage_init_zero;
-    message.which_body = moonbase_commander_v1_CommanderMessage_fader_event_tag;
-    message.body.fader_event.index = 0;
-    message.body.fader_event.position = 8192;
-    message.body.fader_event.touch = true;
-    uint8_t frame[256];
-    size_t length = 0;
-    if (!encode_frame(&message, 0, 5, frame, sizeof frame, &length)) {
-        fail("fader");
-        return;
+    free(frame);
+    if (!open_message("settings", &frame, &body, &len, &flags, &seq) || !g_message.body.settings.has_sounds ||
+        g_message.body.settings.sounds || g_message.body.settings.has_deck_full_charge) {
+        fail("settings fields");
     }
-    expect_bytes("fader_touch", frame, length);
-}
-
-static void check_power(void) {
-    moonbase_commander_v1_CommanderMessage message = moonbase_commander_v1_CommanderMessage_init_zero;
-    message.which_body = moonbase_commander_v1_CommanderMessage_power_verdict_tag;
-    message.body.power_verdict.state = moonbase_commander_v1_PowerState_POWER_STATE_LIMITED;
-    message.body.power_verdict.port = moonbase_commander_v1_PortKind_PORT_KIND_DATA;
-    message.body.power_verdict.has_contract = true;
-    message.body.power_verdict.contract.millivolts = 5000;
-    message.body.power_verdict.contract.milliamps = 1500;
-    uint8_t frame[256];
-    size_t length = 0;
-    if (!encode_frame(&message, 0, 6, frame, sizeof frame, &length)) {
-        fail("power");
-        return;
+    free(frame);
+    if (!open_message("hello_unknown_field", &frame, &body, &len, &flags, &seq) ||
+        g_message.which_body != moonbase_commander_v1_CommanderMessage_hello_tag ||
+        strcmp(g_message.body.hello.name, "Commander") != 0) {
+        fail("unknown field");
     }
-    expect_bytes("power_limited", frame, length);
-}
-
-static void check_battery(void) {
-    moonbase_commander_v1_CommanderMessage message = moonbase_commander_v1_CommanderMessage_init_zero;
-    message.which_body = moonbase_commander_v1_CommanderMessage_battery_status_tag;
-    message.body.battery_status.percent = 80;
-    message.body.battery_status.state = moonbase_commander_v1_BatteryState_BATTERY_STATE_DISCHARGING;
-    message.body.battery_status.eta_minutes = 90;
-    message.body.battery_status.charge_speed = moonbase_commander_v1_ChargeSpeed_CHARGE_SPEED_NORMAL;
-    uint8_t frame[256];
-    size_t length = 0;
-    if (!encode_frame(&message, 0, 7, frame, sizeof frame, &length)) {
-        fail("battery");
-        return;
+    free(frame);
+    if (!open_message("unknown_oneof", &frame, &body, &len, &flags, &seq) || g_message.which_body != 0) {
+        fail("unknown oneof");
     }
-    expect_bytes("battery", frame, length);
-}
-
-static void check_face(void) {
-    moonbase_commander_v1_CommanderMessage message = moonbase_commander_v1_CommanderMessage_init_zero;
-    message.which_body = moonbase_commander_v1_CommanderMessage_key_face_tag;
-    message.body.key_face.index = 1;
-    message.body.key_face.state = moonbase_commander_v1_KeyUiState_KEY_UI_STATE_ACTIVE;
-    message.body.key_face.icon_id = 4;
-    set_text(message.body.key_face.label, sizeof message.body.key_face.label, "Scena");
-    uint8_t frame[256];
-    size_t length = 0;
-    if (!encode_frame(&message, 0, 8, frame, sizeof frame, &length)) {
-        fail("face");
-        return;
-    }
-    expect_bytes("key_face", frame, length);
-}
-
-static void check_widgets(void) {
-    moonbase_commander_v1_CommanderMessage message = moonbase_commander_v1_CommanderMessage_init_zero;
-    message.which_body = moonbase_commander_v1_CommanderMessage_screen_widgets_tag;
-    set_text(message.body.screen_widgets.active_scene, sizeof message.body.screen_widgets.active_scene, "Wywiad");
-    set_text(message.body.screen_widgets.next_scene, sizeof message.body.screen_widgets.next_scene, "Plansza");
-    message.body.screen_widgets.transport = moonbase_commander_v1_TransportState_TRANSPORT_STATE_LIVE;
-    message.body.screen_widgets.levels_count = 1;
-    message.body.screen_widgets.levels[0].channel = 0;
-    message.body.screen_widgets.levels[0].level = 96;
-    message.body.screen_widgets.director = moonbase_commander_v1_DirectorMode_DIRECTOR_MODE_AUTO;
-    set_text(message.body.screen_widgets.profile_name, sizeof message.body.screen_widgets.profile_name, "Studio");
-    message.body.screen_widgets.has_power = true;
-    message.body.screen_widgets.power.state = moonbase_commander_v1_PowerState_POWER_STATE_FULL;
-    message.body.screen_widgets.power.port = moonbase_commander_v1_PortKind_PORT_KIND_PD;
-    message.body.screen_widgets.power.has_contract = true;
-    message.body.screen_widgets.power.contract.millivolts = 20000;
-    message.body.screen_widgets.power.contract.milliamps = 3000;
-    message.body.screen_widgets.has_battery = true;
-    message.body.screen_widgets.battery.percent = 100;
-    message.body.screen_widgets.battery.state = moonbase_commander_v1_BatteryState_BATTERY_STATE_FULL;
-    message.body.screen_widgets.battery.charge_speed = moonbase_commander_v1_ChargeSpeed_CHARGE_SPEED_FAST;
-    message.body.screen_widgets.link = moonbase_commander_v1_LinkMode_LINK_MODE_USB_SERIAL;
-    message.body.screen_widgets.battery_present = true;
-    uint8_t frame[1024];
-    size_t length = 0;
-    if (!encode_frame(&message, 0, 9, frame, sizeof frame, &length)) {
-        fail("widgets");
-        return;
-    }
-    expect_bytes("screen_widgets", frame, length);
-}
-
-static void check_profile(void) {
-    moonbase_commander_v1_CommanderMessage message = moonbase_commander_v1_CommanderMessage_init_zero;
-    message.which_body = moonbase_commander_v1_CommanderMessage_profile_store_tag;
-    message.body.profile_store.has_profile = true;
-    message.body.profile_store.profile.id = 2;
-    set_text(message.body.profile_store.profile.name, sizeof message.body.profile_store.profile.name, "Nagranie");
-    message.body.profile_store.profile.mappings_count = 1;
-    message.body.profile_store.profile.mappings[0].control_id = 1;
-    message.body.profile_store.profile.mappings[0].action = moonbase_commander_v1_Action_ACTION_RECALL_SCENE;
-    message.body.profile_store.profile.mappings[0].parameter = 3;
-    uint8_t frame[512];
-    size_t length = 0;
-    if (!encode_frame(&message, 0, 10, frame, sizeof frame, &length)) {
-        fail("profile");
-        return;
-    }
-    expect_bytes("profile_store", frame, length);
-}
-
-static void check_asset_and_firmware(void) {
-    moonbase_commander_v1_CommanderMessage asset = moonbase_commander_v1_CommanderMessage_init_zero;
-    asset.which_body = moonbase_commander_v1_CommanderMessage_asset_begin_tag;
-    asset.body.asset_begin.asset_id = 7;
-    asset.body.asset_begin.total_length = 1200;
-    asset.body.asset_begin.crc32 = 0x11223344u;
-    set_text(asset.body.asset_begin.name, sizeof asset.body.asset_begin.name, "icon");
-    uint8_t frame[256];
-    size_t length = 0;
-    if (!encode_frame(&asset, 0, 11, frame, sizeof frame, &length)) {
-        fail("asset");
-        return;
-    }
-    expect_bytes("asset_begin", frame, length);
-
-    moonbase_commander_v1_CommanderMessage firmware = moonbase_commander_v1_CommanderMessage_init_zero;
-    firmware.which_body = moonbase_commander_v1_CommanderMessage_firmware_update_begin_tag;
-    firmware.body.firmware_update_begin.total_length = 65536;
-    firmware.body.firmware_update_begin.crc32 = 0x89ABCDEFu;
-    firmware.body.firmware_update_begin.fw_version = 0x00010002u;
-    if (!encode_frame(&firmware, 0, 12, frame, sizeof frame, &length)) {
-        fail("firmware");
-        return;
-    }
-    expect_bytes("firmware_begin", frame, length);
-}
-
-static void check_error_message(void) {
-    moonbase_commander_v1_CommanderMessage message = moonbase_commander_v1_CommanderMessage_init_zero;
-    message.which_body = moonbase_commander_v1_CommanderMessage_error_tag;
-    message.body.error.code = moonbase_commander_v1_ErrorCode_ERROR_CODE_BAD_CRC;
-    uint8_t frame[256];
-    size_t length = 0;
-    if (!encode_frame(&message, 0, 13, frame, sizeof frame, &length)) {
-        fail("error message");
-        return;
-    }
-    expect_bytes("error_bad_crc", frame, length);
+    free(frame);
 }
 
 static void check_raw(void) {
-    uint8_t payload[] = {0xAA, 0xBB};
+    const uint8_t payload[] = {0xAA, 0xBB};
     uint8_t body[16];
-    size_t body_len = 0;
-    if (mb_raw_body_encode(body, sizeof body, &body_len, 0x100, payload, 2) != MB_OK) {
-        fail("raw body");
-        return;
-    }
     uint8_t frame[64];
+    size_t body_len = 0;
     size_t length = 0;
-    if (mb_envelope_encode(frame, sizeof frame, &length, MB_FLAG_RAW, 14, body, (uint16_t)body_len) != MB_OK) {
-        fail("raw envelope");
-        return;
+    size_t expected_len = 0;
+    uint8_t *expected = read_file("raw_chunk", &expected_len);
+    if (expected == NULL || mb_raw_body_encode(body, sizeof body, &body_len, 5, 0x100, payload, 2) != MB_OK ||
+        mb_envelope_encode(frame, sizeof frame, &length, MB_FLAG_RAW, 100, body, (uint16_t)body_len) != MB_OK ||
+        length != expected_len || memcmp(frame, expected, length) != 0) {
+        fail("raw encode");
     }
-    expect_bytes("raw_chunk", frame, length);
+    free(expected);
 
-    uint8_t version = 0;
-    uint8_t flags = 0;
-    uint16_t seq = 0;
-    const uint8_t *decoded = NULL;
-    uint16_t decoded_len = 0;
-    if (mb_envelope_decode(frame, length, &version, &flags, &seq, &decoded, &decoded_len) != MB_OK) {
-        fail("raw decode");
-        return;
-    }
+    uint16_t id = 0;
     uint32_t offset = 0;
     const uint8_t *data = NULL;
     uint16_t data_len = 0;
-    if (mb_raw_body_decode(decoded, decoded_len, &offset, &data, &data_len) != MB_OK || offset != 0x100 || data_len != 2) {
-        fail("raw fields");
+    if (mb_raw_body_decode(body, (uint16_t)body_len, &id, &offset, &data, &data_len) != MB_OK || id != 5 ||
+        offset != 0x100 || data_len != 2 || data[1] != 0xBB) {
+        fail("raw decode");
     }
+    body[2] = 1;
+    if (mb_raw_body_decode(body, (uint16_t)body_len, &id, &offset, &data, &data_len) != MB_ERR_BAD_LENGTH ||
+        mb_raw_body_decode(body, 7, &id, &offset, &data, &data_len) != MB_ERR_BAD_LENGTH) {
+        fail("raw rejects");
+    }
+}
+
+static mb_status_t decode_status(const uint8_t *frame, size_t length) {
+    uint8_t version = 0;
+    uint8_t flags = 0;
+    uint16_t seq = 0;
+    const uint8_t *body = NULL;
+    uint16_t body_len = 0;
+    return mb_envelope_decode(frame, length, &version, &flags, &seq, &body, &body_len);
 }
 
 static void check_rejects(void) {
     size_t length = 0;
     uint8_t *bad = read_file("bad_crc", &length);
-    uint8_t version = 0;
-    uint8_t flags = 0;
-    uint16_t seq = 0;
-    const uint8_t *body = NULL;
-    uint16_t body_len = 0;
-    if (bad == NULL || mb_envelope_decode(bad, length, &version, &flags, &seq, &body, &body_len) != MB_ERR_BAD_CRC) {
+    if (bad == NULL || decode_status(bad, length) != MB_ERR_BAD_CRC) {
         fail("bad crc");
     }
     free(bad);
-
     uint8_t *truncated = read_file("truncated", &length);
-    if (truncated == NULL ||
-        mb_envelope_decode(truncated, length, &version, &flags, &seq, &body, &body_len) != MB_ERR_TRUNCATED) {
+    if (truncated == NULL || decode_status(truncated, length) != MB_ERR_TRUNCATED) {
         fail("truncated");
     }
     free(truncated);
-
-    uint8_t reserved[8] = {1, 0x02, 0, 0, 0, 0, 0, 0};
-    if (mb_envelope_decode(reserved, sizeof reserved, &version, &flags, &seq, &body, &body_len) != MB_ERR_BAD_VERSION) {
+    const uint8_t reserved[8] = {1, 0x02, 0, 0, 0, 0, 0, 0};
+    if (decode_status(reserved, sizeof reserved) != MB_ERR_BAD_VERSION) {
         fail("reserved flag");
     }
 }
 
-static void check_unknown(void) {
+typedef struct {
+    uint16_t seqs[8];
+    size_t count;
+} frames_t;
+
+static void collect(void *context, uint8_t flags, uint16_t seq, const uint8_t *body, uint16_t body_len) {
+    frames_t *frames = context;
+    (void)flags;
+    (void)body;
+    (void)body_len;
+    if (frames->count < 8) {
+        frames->seqs[frames->count] = seq;
+    }
+    frames->count++;
+}
+
+static void check_stream(void) {
+    static uint8_t buffer[MB_STREAM_BUFFER_SIZE];
+    const size_t sizes[] = {1, 2, 7, 64, 100000};
     size_t length = 0;
-    uint8_t *frame = read_file("hello_unknown_field", &length);
-    uint8_t version = 0;
+    uint8_t *bytes = read_file("stream", &length);
+    if (bytes == NULL) {
+        fail("stream file");
+        return;
+    }
+    for (size_t i = 0; i < sizeof sizes / sizeof sizes[0]; i++) {
+        mb_stream_t stream;
+        frames_t frames = {0};
+        mb_stream_init(&stream, buffer);
+        for (size_t at = 0; at < length; at += sizes[i]) {
+            const size_t left = length - at;
+            mb_stream_push(&stream, bytes + at, left < sizes[i] ? left : sizes[i], collect, &frames);
+        }
+        mb_stream_idle(&stream, collect, &frames);
+        if (stream.used != 0 || frames.count != 2 || frames.seqs[0] != 4 || frames.seqs[1] != 6 || stream.bad_crc == 0) {
+            fail("stream frames");
+        }
+    }
+    free(bytes);
+}
+
+/* The profile goes through a transfer in parts, then nanopb reads it. */
+static void check_transfer(void) {
+    const uint8_t *text = (const uint8_t *)"123456789";
+    if (mb_crc32(0, text, 9) != 0xCBF43926u || mb_crc32(mb_crc32(0, text, 4), text + 4, 5) != 0xCBF43926u) {
+        fail("crc32");
+    }
+
+    uint8_t *frame = NULL;
+    const uint8_t *body = NULL;
+    uint16_t len = 0;
     uint8_t flags = 0;
     uint16_t seq = 0;
-    const uint8_t *body = NULL;
-    uint16_t body_len = 0;
-    if (frame == NULL || mb_envelope_decode(frame, length, &version, &flags, &seq, &body, &body_len) != MB_OK) {
-        fail("unknown field envelope");
+    size_t length = 0;
+    uint8_t *content = read_file("profile_content", &length);
+    if (content == NULL || !open_message("transfer_profile", &frame, &body, &len, &flags, &seq)) {
+        fail("transfer files");
+        free(content);
         free(frame);
         return;
     }
-    moonbase_commander_v1_CommanderMessage message = moonbase_commander_v1_CommanderMessage_init_zero;
-    pb_istream_t stream = pb_istream_from_buffer(body, body_len);
-    if (!pb_decode(&stream, moonbase_commander_v1_CommanderMessage_fields, &message) ||
-        message.which_body != moonbase_commander_v1_CommanderMessage_hello_tag ||
-        message.body.hello.role != moonbase_commander_v1_Role_ROLE_CORE || message.body.hello.key_count != 3) {
-        fail("unknown field kept");
+    const moonbase_commander_v1_TransferBegin *begin = &g_message.body.transfer_begin;
+    mb_transfer_t transfer;
+    mb_transfer_begin(&transfer, (uint16_t)begin->transfer_id, begin->total_length, begin->crc32);
+    if (begin->total_length != length || mb_transfer_part(&transfer, 5, 0, content, 10) != MB_TRANSFER_UNKNOWN ||
+        mb_transfer_part(&transfer, 6, 0, content, 100) != MB_TRANSFER_ACCEPTED ||
+        mb_transfer_part(&transfer, 6, 0, content, 100) != MB_TRANSFER_DUPLICATE ||
+        mb_transfer_part(&transfer, 6, 150, content + 150, 10) != MB_TRANSFER_GAP || transfer.received != 100 ||
+        mb_transfer_part(&transfer, 6, 100, content + 100, (uint16_t)(length - 100)) != MB_TRANSFER_ACCEPTED ||
+        mb_transfer_finish(&transfer) != MB_OK) {
+        fail("transfer");
     }
-    free(frame);
+    pb_istream_t stream = pb_istream_from_buffer(content, length);
+    if (!pb_decode(&stream, moonbase_commander_v1_Profile_fields, &g_profile) || g_profile.mappings_count != 4 ||
+        g_profile.faces_count != 2 || g_profile.faces[0].refresh_ms != 1000 ||
+        strcmp(g_profile.mappings[2].label, "Pr\xC3\xB3g") != 0 || g_profile.mappings[2].range.min != -600) {
+        fail("profile content");
+    }
 
-    frame = read_file("unknown_oneof", &length);
-    if (frame == NULL || mb_envelope_decode(frame, length, &version, &flags, &seq, &body, &body_len) != MB_OK) {
-        fail("unknown oneof envelope");
-        free(frame);
-        return;
+    mb_transfer_begin(&transfer, 1, 4, 0);
+    if (mb_transfer_part(&transfer, 1, 0, content, 3) != MB_TRANSFER_ACCEPTED ||
+        mb_transfer_finish(&transfer) != MB_ERR_TRUNCATED) {
+        fail("short transfer");
     }
-    message = (moonbase_commander_v1_CommanderMessage)moonbase_commander_v1_CommanderMessage_init_zero;
-    stream = pb_istream_from_buffer(body, body_len);
-    if (!pb_decode(&stream, moonbase_commander_v1_CommanderMessage_fields, &message) || message.which_body != 0) {
-        fail("unknown oneof");
+    mb_transfer_begin(&transfer, 1, 4, 0);
+    if (mb_transfer_part(&transfer, 1, 0, content, 4) != MB_TRANSFER_ACCEPTED ||
+        mb_transfer_finish(&transfer) != MB_ERR_BAD_CRC) {
+        fail("damaged transfer");
     }
+    mb_transfer_begin(&transfer, 1, 4, 0);
+    if (mb_transfer_part(&transfer, 1, 0, content, 5) != MB_TRANSFER_TOO_LONG ||
+        mb_transfer_part(&transfer, 1, 0, content, 4) != MB_TRANSFER_UNKNOWN) {
+        fail("long transfer");
+    }
+    free(content);
     free(frame);
 }
 
@@ -431,21 +328,12 @@ static void check_midi(void) {
 
 int main(void) {
     check_crc();
-    check_hello();
-    check_hello_ack();
-    check_key();
-    check_encoder();
-    check_fader();
-    check_power();
-    check_battery();
-    check_face();
-    check_widgets();
-    check_profile();
-    check_asset_and_firmware();
-    check_error_message();
+    check_messages();
+    check_fields();
     check_raw();
     check_rejects();
-    check_unknown();
+    check_stream();
+    check_transfer();
     check_midi();
     if (g_failures != 0) {
         fprintf(stderr, "%d failure(s)\n", g_failures);

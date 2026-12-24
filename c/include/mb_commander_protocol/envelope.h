@@ -29,9 +29,11 @@ mb_status_t mb_envelope_encode(uint8_t *out, size_t out_cap, size_t *out_len, ui
 mb_status_t mb_envelope_decode(const uint8_t *in, size_t in_len, uint8_t *version, uint8_t *flags,
                                uint16_t *seq, const uint8_t **body, uint16_t *body_len);
 
-/* RAW body: uint32 little-endian offset, then payload bytes. */
-mb_status_t mb_raw_body_encode(uint8_t *out, size_t out_cap, size_t *out_len, uint32_t offset,
+/* RAW body: uint16 transfer_id, uint16 zero, uint32 offset (little-endian), then payload bytes. */
+#define MB_RAW_HEADER_SIZE 8u
+
+mb_status_t mb_raw_body_encode(uint8_t *out, size_t out_cap, size_t *out_len, uint16_t transfer_id, uint32_t offset,
                                const uint8_t *data, uint16_t data_len);
 
-mb_status_t mb_raw_body_decode(const uint8_t *body, uint16_t body_len, uint32_t *offset,
+mb_status_t mb_raw_body_decode(const uint8_t *body, uint16_t body_len, uint16_t *transfer_id, uint32_t *offset,
                                const uint8_t **data, uint16_t *data_len);

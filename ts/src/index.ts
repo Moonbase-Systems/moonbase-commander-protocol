@@ -1,59 +1,8 @@
-export {
-  crc16Ccitt,
-  decodeEnvelope,
-  decodeRawBody,
-  encodeEnvelope,
-  encodeRawBody,
-  ENVELOPE_VERSION,
-  FLAG_RAW,
-  HEADER_SIZE,
-  MAX_BODY,
-} from "./envelope.js";
-export type { Envelope, EnvelopeError } from "./envelope.js";
-export {
-  ENCODER_CC_BASE,
-  ENCODER_MAX,
-  FADER_CC_BASE,
-  FADER_MAX,
-  FADER_POSITION_MAX,
-  KEY_MAX,
-  KEY_NOTE_BASE,
-  mapEncoder,
-  mapFader,
-  mapKey,
-  projectsToMidi,
-} from "./midi.js";
-export type { MidiEvent } from "./midi.js";
+export * from "./envelope.js";
+export * from "./midi.js";
+export * from "./stream.js";
+export * from "./transfer.js";
+export * from "./gen/protocol_pb.js";
 
-export {
-  Action,
-  AssetAbortSchema,
-  AssetBeginSchema,
-  BatteryState,
-  BatteryStatusSchema,
-  ChargeSpeed,
-  CommanderMessageSchema,
-  DirectorMode,
-  EncoderEventSchema,
-  ErrorCode,
-  ErrorSchema,
-  FaderEventSchema,
-  FirmwareUpdateBeginSchema,
-  FirmwareUpdateCommitSchema,
-  HelloAckSchema,
-  HelloSchema,
-  KeyEventSchema,
-  KeyFaceSchema,
-  KeyUiState,
-  LinkMode,
-  PortKind,
-  PowerState,
-  PowerVerdictSchema,
-  ProfileActivateSchema,
-  ProfileListSchema,
-  ProfileStoreSchema,
-  Role,
-  ScreenWidgetsSchema,
-  TransportState,
-} from "./gen/protocol_pb.js";
-export type { CommanderMessage } from "./gen/protocol_pb.js";
+/** Value of Hello.protocol_version for this catalogue. */
+export const PROTOCOL_VERSION = 2;

@@ -1,46 +1,94 @@
-# Katalog wiadomości v1
+# Katalog wiadomości, protokół 2
 
-Pakiet `moonbase.commander.v1`, wiadomość `CommanderMessage`, dokładnie jedna gałąź `body`.
+Pakiet `moonbase.commander.v1`, wiadomość `CommanderMessage`, dokładnie jedna gałąź `body`. Źródłem nazw i pól jest `proto/moonbase/commander/v1/protocol.proto`, limity długości są w `protocol.options`.
 
-`fw_version` to `(major << 16) | minor`. `protocol_version` w `Hello` dla tego katalogu wynosi 1. `key_count` mówi, ile klawiszy obsługuje ten firmware (referencja na stole ma 3). Indeks klawisza w wiadomościach ma zakres 0..8, żeby późniejsza matryca 3×3 nie zmieniła schematu.
+`protocol_version` w `Hello` wynosi 2. Protokół 1 (v0.1.x) nie jest z nim zgodny. Host z inną wersją dostaje połączenie, ale odpowiada `HelloAck` z `accepted = false` i proponuje aktualizację.
 
-Identyfikator kontrolki w profilu:
+Nowe pole i nowa gałąź `oneof` nie zmieniają wersji, stary odbiorca je pomija. Zmiana znaczenia istniejącego pola podbija `protocol_version`.
 
-| Zakres | Kontrolka |
-|---|---|
-| `0x0000` + indeks | klawisz 0..8 |
-| `0x0100` + indeks | enkoder |
-| `0x0200` + indeks | fader |
-| `0x0300` + indeks | przycisk mechaniczny modułu głównego |
+## Zasady wspólne
 
-Nowe pole opcjonalne i nowa gałąź `oneof` nie podbijają wersji koperty. Stary odbiorca je pomija. Zmiana znaczenia istniejącego pola podbija `protocol_version` w `Hello`.
+- **UID:** 8 bajtów. RP2040 bierze go z pamięci flash, ESP32 z adresu MAC dopełnionego zerami.
+- **Element:** `ControlRef` to UID modułu, typ (klawisz, enkoder, fader) i numer od zera. Miejsce modułu w rzędzie nie zmienia mapowania.
+- **`fw_version`:** `(major << 16) | (minor << 8) | patch`.
+- **Kolor:** `0xRRGGBB`.
+- **Tekst:** limity liczą bajty UTF-8, polska litera zajmuje dwa. Nadawca przycina tekst na granicy znaku. Dłuższy tekst nanopb odrzuca razem z całą wiadomością.
+- **Wynik:** na polecenie druga strona odpowiada `Result` z `request_seq` równym `seq` z koperty polecenia. Zdarzenia, stan i poziomy nie dostają odpowiedzi.
+- **Odczyt:** `Request` prosi urządzenie o wiadomość danego rodzaju.
 
-## Urządzenie → host
+## Połączenie
 
-`Hello`. Rola `core` albo `deck`, `device_id` do 16 bajtów, `key_count`, `fw_version`, aktywny tryb łącza, `protocol_version`.
+`Hello` wysyła urządzenie: rola, UID, nazwa, wersja, łącze, wersja protokołu. Host odpowiada `HelloAck` z czasem. Potem urządzenie wysyła `Inventory`, `ProfileList`, `PowerStatus` i `KeyPage`, a host pełny stan.
 
-`KeyEvent`. Indeks i `down`.
+`Ping` mierzy opóźnienie łącza. Odbiorca odsyła ten sam numer z `reply = true`.
 
-`EncoderEvent`. Indeks, opcjonalne kliknięcie osi, oraz albo `value` 0..127, albo `delta`.
+## Spis zestawu
 
-`FaderEvent`. Indeks, `position` 0..16383, dotyk, utyk.
+`Inventory` podaje wszystkie moduły: typ, stan, krawędź, pozycję od ekranu, wersję i liczbę elementów. Moduł we wnęce ma też UID modułu `bay` i numer wnęki. `chain_broken` oznacza urwany łańcuch.
 
-`PowerVerdict`. Cztery stany: pełna moc, moc z ograniczeniem, wymagany PD, za słaby kontrakt PD. Do tego rodzaj portu (`data` albo `pd`), przyjęty kontrakt w miliwoltach i miliamperach oraz, przy za słabym PD, `min_supply_watts`.
+`ModuleEvent` zgłasza jeden moduł po wpięciu, wypięciu, zmianie stanu albo awarii. `Identify` każe modułowi mrugać.
 
-`BatteryStatus`. Procent, stan (rozładowanie, ładowanie, naładowane), `eta_minutes` jako szacunek (zero znaczy brak szacunku), klasa szybkości (wolno, normalnie, szybko). Chwilowego prądu tu nie ma.
+## Zdarzenia elementów
 
-`Error`. Kod: zła długość, złe CRC, nieznana wiadomość, zła wersja, niedozwolone w tym trybie. `detail` jest liczbą pomocniczą nadawcy.
+- `KeyEvent`: wciśnięcie i puszczenie, z numerem strony. `held` przychodzi raz, gdy minie czas przytrzymania z mapowania.
+- `EncoderEvent`: `delta` ze znakiem i stan przycisku osi.
+- `FaderEvent`: pozycja 0..16383 i dotyk. Utyk jest awarią modułu, nie zdarzeniem fadera.
 
-## Host → urządzenie
+`KeyPage` mówi, która strona klawiszy jest widoczna. Host wysyła obrazy tylko z kamer tej strony, a przy `visible = false` żadnych.
 
-`HelloAck`. `protocol_version` i `accepted`.
+## Stan z hosta
 
-`KeyFace`. Indeks, stan graficzny (spoczynek, wciśnięty, aktywny, wyłączony, ostrzeżenie), `icon_id`, podpis do 16 znaków. Pikseli tu nie ma. Firmware rysuje ikonę z flasha.
+- `StateUpdate`: do 32 elementów naraz. Klawisz ma stan i znak „kamera na Programie”, enkoder wartość 0..127 i styl pierścienia, fader pozycję i wyciszenie. `text` trafia na nakładkę wartości. Brak `color` oznacza kolor z mapowania.
+- `SessionState`: scena na Programie i następna, transmisja i nagranie z czasem, realizator z powodem i odliczaniem, do ośmiu kanałów.
+- `Levels`: poziomy 0..127 dla kanałów z `SessionState`, do 30 razy na sekundę. Zgubiona wiadomość nie jest powtarzana.
 
-`ScreenWidgets`. Nazwy aktywnej i następnej sceny, transport (cisza, na żywo, pauza), do ośmiu poziomów 0..127, tryb realizatora, nazwa profilu, skrót werdyktu mocy, skrót baterii, czy bateria jest, aktywne łącze.
+Urządzenie pokazuje stan potwierdzony przez hosta, nie samo wciśnięcie. Fader, którego ktoś dotyka, nie jedzie do pozycji z hosta.
 
-`ProfileList`, `ProfileActivate`, `ProfileStore`. Profil ma identyfikator, nazwę do 24 znaków i do 32 mapowań. Mapowanie to identyfikator kontrolki, akcja i parametr (na przykład numer sceny). Akcje: wywołanie sceny, głośność, wyciszenie, start strumienia, stop strumienia, układ ekranu 7 cali, ręczne przejęcie realizatora. Lista niesie do ośmiu profili.
+## Profile
 
-`AssetBegin`. `asset_id`, całkowita długość, CRC-32 treści, nazwa. Kawałki idą ramkami RAW z [envelope.md](./envelope.md). `AssetAbort` przerywa.
+Pełny profil ma do 128 mapowań i 72 twarze klawiszy (dwa decki po 4 strony i 9 klawiszy). Nie mieści się w ramce, więc `Profile` jest treścią transferu.
 
-`FirmwareUpdateBegin`. Całkowita długość, CRC-32 i `fw_version` obrazu. Kawałki idą tak samo jak asset. `FirmwareUpdateCommit` powtarza CRC-32, gdy host skończył nadawanie.
+- `ProfileList`: identyfikatory, nazwy i numery wersji oraz profil aktywny. Do ośmiu profili.
+- `ProfileRead`: urządzenie odpowiada transferem z treścią `Profile`.
+- Zapis: transfer z `ProfileWrite`. `base_revision` to wersja, którą host odczytał. Inna wersja na urządzeniu kończy się wynikiem `CONFLICT`, bez zapisu.
+- `ProfileDelete`, `ProfileActivate`.
+
+`Mapping` łączy element, stronę i gest z akcją. `target_id` jest identyfikatorem z projektu Studio: urządzenie go przechowuje i nie interpretuje. Akcje od 110 wykonuje samo urządzenie, także bez hosta. Resztę wykonuje host.
+
+`KeyFace` opisuje klawisz decka: ikona, animowana ikona, GIF, obraz z kamery albo tekst. `file_off` i `file_on` wskazują pliki dla stanu spoczynku i aktywnego.
+
+Pauzy transmisji nie ma w akcjach, bo Studio jej nie wysyła.
+
+## Transfery
+
+Przebieg opisuje [envelope.md](./envelope.md). `TransferBegin` mówi, co jedzie:
+
+| Treść | Kierunek | Uwagi |
+|---|---|---|
+| `KeyFile` | host → urządzenie | JPEG albo GIF 128×128, do 1 MB. `id` to pierwsze 8 bajtów SHA-256 treści, więc ten sam plik idzie raz. Animowana ikona to jednobarwny GIF, kolor nadaje firmware. |
+| `ProfileWrite` | oba | Treścią jest `Profile`. |
+| `CameraStill` | host → urządzenie | JPEG 128×128, tylko w RAM. |
+| `FirmwareImage` | host → urządzenie | Obraz dla typu modułu, z podpisem. |
+
+Obraz z kamery jest stratny. Nowszy `number` z tego samego `source_id` zastępuje starszy, także w trakcie wysyłania. Zdarzenia i stan elementów mają pierwszeństwo przed każdym transferem.
+
+`KeyFileList` podaje pliki w pamięci decka i wolne miejsce, po 32 na wiadomość. `KeyFileDelete` usuwa plik.
+
+## Aktualizacja firmware
+
+Obraz idzie transferem z `FirmwareImage`. `FirmwareInstall` wgrywa go do wskazanego modułu, a `FirmwareStatus` podaje postęp, wynik albo powrót do poprzedniej wersji. Podczas transmisji i nagrania urządzenie odpowiada `ON_AIR`.
+
+## Zasilanie
+
+`PowerStatus`: jeden z czterech stanów (pełna moc, moc z ograniczeniem, wymagany PD, za słaby PD), port, przyjęty kontrakt, potrzebna moc zasilacza i udział budżetu obu krawędzi. `BatteryStatus`: procent, stan, szacowany czas i klasa szybkości ładowania decka.
+
+## Ustawienia, Wi-Fi i parowanie
+
+- `Settings`: zapisywane są tylko pola obecne w wiadomości. Urządzenie odpowiada wszystkimi.
+- `FaderCalibrate`, `FactoryReset`.
+- `WifiScan`, `WifiJoin`, `WifiForget`, `WifiStatus`, `RouteSettings`. `WifiJoin` niesie hasło, więc jest dozwolone tylko po kablu i w sesji szyfrowanej. Urządzenie nigdy nie odsyła hasła.
+- `PairingOffer`: klucz publiczny P-256 i nazwa, po kablu, w obu kierunkach. `PairingStatus` podaje stan i czas do końca. `PairingList` i `PairingRemove` służą do przeglądania i usuwania parowań.
+
+## Diagnostyka
+
+`Diagnostics`: czas pracy, wolna pamięć, liczniki ramek i błędów CRC, także dla magistrali każdego modułu.

@@ -2,14 +2,104 @@ syntax = "proto3";
 
 package moonbase.commander.v1;
 
-// Host link of Moonbase Commander. The USB envelope is not this file:
-// see docs/envelope.md. MIDI is not this schema: see docs/modes.md.
+// Host link of Moonbase Commander, protocol version 2. The USB envelope and the
+// RAW body are not this file: see docs/envelope.md. MIDI is not this schema: see
+// docs/modes.md. The meaning of every message is in docs/messages.md.
+
+// ---- Modules and controls ----
 
 enum Role {
   ROLE_UNSPECIFIED = 0;
   ROLE_CORE = 1;
   ROLE_DECK = 2;
 }
+
+enum ModuleType {
+  MODULE_TYPE_UNSPECIFIED = 0;
+  MODULE_TYPE_CORE = 1;
+  MODULE_TYPE_DECK = 2;
+  MODULE_TYPE_STRIP_MASTER = 3;
+  MODULE_TYPE_STRIP_CHANNEL = 4;
+  MODULE_TYPE_ENCODER_DECK = 5;
+  MODULE_TYPE_BAY = 6;
+}
+
+enum Edge {
+  EDGE_UNSPECIFIED = 0;
+  EDGE_LEFT = 1;
+  EDGE_RIGHT = 2;
+}
+
+enum ModuleState {
+  MODULE_STATE_UNSPECIFIED = 0;
+  MODULE_STATE_STARTING = 1;
+  MODULE_STATE_READY = 2;
+  MODULE_STATE_LIMITED = 3;
+  MODULE_STATE_UPDATING = 4;
+  MODULE_STATE_INCOMPATIBLE = 5;
+  MODULE_STATE_OVER_LIMIT = 6;
+  MODULE_STATE_FAULT = 7;
+  MODULE_STATE_DETACHED = 8;
+}
+
+enum ControlKind {
+  CONTROL_KIND_UNSPECIFIED = 0;
+  CONTROL_KIND_KEY = 1;
+  CONTROL_KIND_ENCODER = 2;
+  CONTROL_KIND_FADER = 3;
+}
+
+// One physical control. The UID belongs to the module, not to its place in the row.
+message ControlRef {
+  bytes module_uid = 1;
+  ControlKind kind = 2;
+  uint32 index = 3;
+}
+
+message Module {
+  bytes uid = 1;
+  ModuleType type = 2;
+  ModuleState state = 3;
+  Edge edge = 4;
+  uint32 position = 5;
+  // Set for a module that sits in a bay: the UID of the bay and its slot.
+  bytes bay_uid = 6;
+  uint32 bay_slot = 7;
+  uint32 fw_version = 8;
+  uint32 hw_revision = 9;
+  uint32 key_count = 10;
+  uint32 encoder_count = 11;
+  uint32 fader_count = 12;
+}
+
+message Inventory {
+  repeated Module modules = 1;
+  bool chain_broken = 2;
+}
+
+enum ModuleFault {
+  MODULE_FAULT_UNSPECIFIED = 0;
+  MODULE_FAULT_FADER_STALL = 1;
+  MODULE_FAULT_BUS_ERRORS = 2;
+  MODULE_FAULT_BAY_FUSE = 3;
+  MODULE_FAULT_EDGE_OVERCURRENT = 4;
+  MODULE_FAULT_EDGE_BUS_STUCK = 5;
+  MODULE_FAULT_ADDRESS_CONFLICT = 6;
+}
+
+// A module was attached, detached, changed its state or failed.
+message ModuleEvent {
+  Module module = 1;
+  ModuleFault fault = 2;
+}
+
+// Blink the module so that a person can find it.
+message Identify {
+  bytes module_uid = 1;
+  uint32 duration_ms = 2;
+}
+
+// ---- Handshake and results ----
 
 enum LinkMode {
   LINK_MODE_UNSPECIFIED = 0;
@@ -19,14 +109,493 @@ enum LinkMode {
   LINK_MODE_BLUETOOTH = 4;
 }
 
+message Hello {
+  Role role = 1;
+  bytes device_uid = 2;
+  string name = 3;
+  uint32 fw_version = 4;
+  LinkMode link_mode = 5;
+  uint32 protocol_version = 6;
+}
+
+message HelloAck {
+  uint32 protocol_version = 1;
+  bool accepted = 2;
+  uint64 unix_time_ms = 3;
+}
+
+enum ResultCode {
+  RESULT_CODE_UNSPECIFIED = 0;
+  RESULT_CODE_OK = 1;
+  RESULT_CODE_BAD_LENGTH = 2;
+  RESULT_CODE_BAD_CRC = 3;
+  RESULT_CODE_UNKNOWN_MESSAGE = 4;
+  RESULT_CODE_BAD_VERSION = 5;
+  RESULT_CODE_NOT_ALLOWED = 6;
+  RESULT_CODE_NOT_FOUND = 7;
+  RESULT_CODE_NO_SPACE = 8;
+  RESULT_CODE_BUSY = 9;
+  RESULT_CODE_CONFLICT = 10;
+  RESULT_CODE_BAD_VALUE = 11;
+  RESULT_CODE_ON_AIR = 12;
+  RESULT_CODE_FAILED = 13;
+  RESULT_CODE_ABORTED = 14;
+}
+
+// Answer to the frame with this envelope seq.
+message Result {
+  uint32 request_seq = 1;
+  ResultCode code = 2;
+  uint32 detail = 3;
+}
+
+enum RequestKind {
+  REQUEST_KIND_UNSPECIFIED = 0;
+  REQUEST_KIND_INVENTORY = 1;
+  REQUEST_KIND_PROFILE_LIST = 2;
+  REQUEST_KIND_SETTINGS = 3;
+  REQUEST_KIND_KEY_FILE_LIST = 4;
+  REQUEST_KIND_WIFI_SCAN = 5;
+  REQUEST_KIND_WIFI_STATUS = 6;
+  REQUEST_KIND_PAIRING_LIST = 7;
+  REQUEST_KIND_DIAGNOSTICS = 8;
+  REQUEST_KIND_POWER = 9;
+}
+
+// Ask the device to send the message of this kind.
+message Request {
+  RequestKind kind = 1;
+}
+
+// ---- Events of the controls ----
+
+message KeyEvent {
+  ControlRef control = 1;
+  bool down = 2;
+  // The hold time of the mapping has passed. Sent once, between down and up.
+  bool held = 3;
+  uint32 page = 4;
+}
+
+message EncoderEvent {
+  ControlRef control = 1;
+  sint32 delta = 2;
+  bool down = 3;
+}
+
+message FaderEvent {
+  ControlRef control = 1;
+  uint32 position = 2;
+  bool touch = 3;
+}
+
+// ---- State from the host ----
+
 enum KeyUiState {
   KEY_UI_STATE_UNSPECIFIED = 0;
   KEY_UI_STATE_IDLE = 1;
-  KEY_UI_STATE_PRESSED = 2;
-  KEY_UI_STATE_ACTIVE = 3;
-  KEY_UI_STATE_DISABLED = 4;
-  KEY_UI_STATE_WARNING = 5;
+  KEY_UI_STATE_ACTIVE = 2;
+  KEY_UI_STATE_DISABLED = 3;
+  KEY_UI_STATE_WARNING = 4;
+  KEY_UI_STATE_WAITING = 5;
 }
+
+enum RingStyle {
+  RING_STYLE_UNSPECIFIED = 0;
+  RING_STYLE_LEVEL = 1;
+  RING_STYLE_CENTER = 2;
+  RING_STYLE_DOT = 3;
+  RING_STYLE_OFF = 4;
+}
+
+message KeyValue {
+  KeyUiState state = 1;
+  // The camera of this key is on Program: green frame.
+  bool on_program = 2;
+}
+
+message EncoderValue {
+  uint32 value = 1;
+  RingStyle style = 2;
+  bool muted = 3;
+}
+
+message FaderValue {
+  uint32 position = 1;
+  bool muted = 2;
+}
+
+message ControlState {
+  ControlRef control = 1;
+  uint32 page = 2;
+  oneof value {
+    KeyValue key = 3;
+    EncoderValue encoder = 4;
+    FaderValue fader = 5;
+  }
+  // 0xRRGGBB. Missing: the colour of the mapping.
+  optional uint32 color = 6;
+  // Text of the value for the overlay of the 7 inch screen, for example "-6.0 dB".
+  string text = 7;
+}
+
+message StateUpdate {
+  repeated ControlState controls = 1;
+}
+
+message Level {
+  uint32 slot = 1;
+  uint32 left = 2;
+  uint32 right = 3;
+}
+
+// Lossy, up to 30 times a second. Slots are those of SessionState.channels.
+message Levels {
+  repeated Level levels = 1;
+}
+
+enum OutputState {
+  OUTPUT_STATE_UNSPECIFIED = 0;
+  OUTPUT_STATE_IDLE = 1;
+  OUTPUT_STATE_STARTING = 2;
+  OUTPUT_STATE_LIVE = 3;
+  OUTPUT_STATE_STOPPING = 4;
+  OUTPUT_STATE_ERROR = 5;
+}
+
+message Output {
+  OutputState state = 1;
+  uint32 elapsed_s = 2;
+}
+
+enum DirectorMode {
+  DIRECTOR_MODE_UNSPECIFIED = 0;
+  DIRECTOR_MODE_AUTO = 1;
+  DIRECTOR_MODE_MANUAL = 2;
+  DIRECTOR_MODE_UNAVAILABLE = 3;
+}
+
+message Director {
+  DirectorMode mode = 1;
+  bool paused = 2;
+  string reason = 3;
+  uint32 countdown_ms = 4;
+}
+
+message Channel {
+  string label = 1;
+  bool muted = 2;
+  uint32 color = 3;
+}
+
+message SessionState {
+  string active_scene = 1;
+  string next_scene = 2;
+  Output stream = 3;
+  Output recording = 4;
+  Director director = 5;
+  repeated Channel channels = 6;
+}
+
+// ---- Actions and profiles ----
+
+enum ActionKind {
+  ACTION_KIND_UNSPECIFIED = 0;
+
+  ACTION_KIND_SCENE_TO_PROGRAM = 10;
+  ACTION_KIND_SCENE_TO_PREVIEW = 11;
+  ACTION_KIND_PREVIEW_TO_PROGRAM = 12;
+  ACTION_KIND_SCENE_NEXT = 13;
+  ACTION_KIND_SCENE_PREVIOUS = 14;
+  ACTION_KIND_DIRECTOR_SCENE = 15;
+  ACTION_KIND_ORBIT_SCENE = 16;
+  ACTION_KIND_CAMERA_TO_PROGRAM = 17;
+
+  ACTION_KIND_DIRECTOR_MODE_TOGGLE = 30;
+  ACTION_KIND_DIRECTOR_PAUSE_TOGGLE = 31;
+  ACTION_KIND_DIRECTOR_SWITCH_NOW = 32;
+
+  ACTION_KIND_STREAM_START = 40;
+  ACTION_KIND_STREAM_STOP = 41;
+  ACTION_KIND_STREAM_TOGGLE = 42;
+  ACTION_KIND_STREAM_RESUME = 43;
+  ACTION_KIND_RECORDING_START = 44;
+  ACTION_KIND_RECORDING_STOP = 45;
+  ACTION_KIND_RECORDING_TOGGLE = 46;
+
+  ACTION_KIND_CHANNEL_VOLUME = 60;
+  ACTION_KIND_MASTER_VOLUME = 61;
+  ACTION_KIND_OVERLAY_VOLUME = 62;
+  ACTION_KIND_CHANNEL_MUTE = 63;
+  ACTION_KIND_MASTER_MUTE = 64;
+  ACTION_KIND_OVERLAY_MUTE = 65;
+  ACTION_KIND_CHANNEL_SOLO = 66;
+  ACTION_KIND_CHANNEL_PAN = 67;
+  ACTION_KIND_CHANNEL_TRIM = 68;
+  ACTION_KIND_CHANNEL_MONITOR = 69;
+  ACTION_KIND_PUSH_TO_TALK = 70;
+  ACTION_KIND_PUSH_TO_MUTE = 71;
+  ACTION_KIND_EFFECT_TOGGLE = 72;
+  ACTION_KIND_EFFECT_PARAMETER = 73;
+
+  ACTION_KIND_SOUND_TOGGLE = 90;
+  ACTION_KIND_VIDEO_TOGGLE = 91;
+  ACTION_KIND_VIDEO_RESTART = 92;
+  ACTION_KIND_LAYER_TOGGLE = 93;
+
+  // Done by the device itself, also without a host.
+  ACTION_KIND_PROFILE = 110;
+  ACTION_KIND_PROFILE_NEXT = 111;
+  ACTION_KIND_KEY_PAGE = 112;
+  ACTION_KIND_KEY_PAGE_NEXT = 113;
+  ACTION_KIND_ENCODER_BANK_NEXT = 114;
+  ACTION_KIND_SESSION_LAYOUT = 115;
+  ACTION_KIND_SCREEN_VIEW = 116;
+  ACTION_KIND_BRIGHTNESS = 117;
+}
+
+message Action {
+  ActionKind kind = 1;
+  // Identifier in the Studio project. The device stores it and never reads it.
+  string target_id = 2;
+  // Number of the scene, profile, page, layout or view.
+  uint32 number = 3;
+  // Name of the effect parameter.
+  string parameter = 4;
+}
+
+enum Gesture {
+  GESTURE_UNSPECIFIED = 0;
+  GESTURE_PRESS = 1;
+  GESTURE_HOLD = 2;
+  GESTURE_TURN = 3;
+  GESTURE_MOVE = 4;
+}
+
+enum Curve {
+  CURVE_UNSPECIFIED = 0;
+  CURVE_LINEAR = 1;
+  CURVE_AUDIO = 2;
+}
+
+message ValueRange {
+  sint32 min = 1;
+  sint32 max = 2;
+  uint32 step = 3;
+  Curve curve = 4;
+}
+
+message Mapping {
+  ControlRef control = 1;
+  // Page of deck keys or bank of encoders, from 0.
+  uint32 page = 2;
+  Gesture gesture = 3;
+  Action action = 4;
+  string label = 5;
+  uint32 color = 6;
+  uint32 hold_ms = 7;
+  ValueRange range = 8;
+}
+
+enum FaceKind {
+  FACE_KIND_UNSPECIFIED = 0;
+  FACE_KIND_ICON = 1;
+  FACE_KIND_ANIMATED_ICON = 2;
+  FACE_KIND_GIF = 3;
+  FACE_KIND_CAMERA = 4;
+  FACE_KIND_TEXT = 5;
+}
+
+enum Playback {
+  PLAYBACK_UNSPECIFIED = 0;
+  PLAYBACK_LOOP = 1;
+  PLAYBACK_ON_PRESS = 2;
+}
+
+message KeyFace {
+  ControlRef control = 1;
+  uint32 page = 2;
+  FaceKind kind = 3;
+  string label = 4;
+  // KeyFile.id of the picture for the idle and for the active state.
+  bytes file_off = 5;
+  bytes file_on = 6;
+  Playback playback = 7;
+  // Studio source of a camera face and the time between two stills.
+  string source_id = 8;
+  uint32 refresh_ms = 9;
+  uint32 color = 10;
+}
+
+enum WidgetKind {
+  WIDGET_KIND_UNSPECIFIED = 0;
+  WIDGET_KIND_SCENES = 1;
+  WIDGET_KIND_STREAM = 2;
+  WIDGET_KIND_RECORDING = 3;
+  WIDGET_KIND_DIRECTOR = 4;
+  WIDGET_KIND_LEVELS = 5;
+  WIDGET_KIND_POWER = 6;
+  WIDGET_KIND_BATTERY = 7;
+  WIDGET_KIND_LINK = 8;
+  WIDGET_KIND_PROFILE = 9;
+}
+
+message Widget {
+  WidgetKind kind = 1;
+  uint32 column = 2;
+  uint32 row = 3;
+  uint32 columns = 4;
+  uint32 rows = 5;
+}
+
+enum SessionLayout {
+  SESSION_LAYOUT_UNSPECIFIED = 0;
+  SESSION_LAYOUT_FACTORY = 1;
+  SESSION_LAYOUT_SCENES = 2;
+  SESSION_LAYOUT_AUDIO = 3;
+  SESSION_LAYOUT_DIRECTOR = 4;
+  SESSION_LAYOUT_CUSTOM = 5;
+}
+
+// Not a member of CommanderMessage: it does not fit one frame, so it travels as
+// the content of a transfer.
+message Profile {
+  uint32 id = 1;
+  string name = 2;
+  uint32 revision = 3;
+  uint32 color = 4;
+  repeated Mapping mappings = 5;
+  repeated KeyFace faces = 6;
+  uint32 key_pages = 7;
+  SessionLayout layout = 8;
+  repeated Widget widgets = 9;
+}
+
+message ProfileInfo {
+  uint32 id = 1;
+  string name = 2;
+  uint32 revision = 3;
+  uint32 color = 4;
+}
+
+message ProfileList {
+  repeated ProfileInfo profiles = 1;
+  uint32 active_id = 2;
+}
+
+message ProfileRead {
+  uint32 id = 1;
+}
+
+message ProfileDelete {
+  uint32 id = 1;
+}
+
+message ProfileActivate {
+  uint32 id = 1;
+}
+
+// The page of deck keys that is on now. The host sends stills only for it.
+message KeyPage {
+  bytes module_uid = 1;
+  uint32 page = 2;
+  bool visible = 3;
+}
+
+// ---- Transfers ----
+
+enum FileFormat {
+  FILE_FORMAT_UNSPECIFIED = 0;
+  FILE_FORMAT_JPEG = 1;
+  FILE_FORMAT_GIF = 2;
+}
+
+message KeyFile {
+  // First 8 bytes of SHA-256 of the content, so the same picture is sent once.
+  bytes id = 1;
+  FileFormat format = 2;
+  string name = 3;
+  uint32 length = 4;
+}
+
+message KeyFileList {
+  repeated KeyFile files = 1;
+  uint32 free_bytes = 2;
+  uint32 offset = 3;
+  uint32 total = 4;
+}
+
+message KeyFileDelete {
+  bytes id = 1;
+}
+
+message ProfileWrite {
+  uint32 id = 1;
+  // Revision that the host has read. Another one on the device is a conflict.
+  uint32 base_revision = 2;
+}
+
+message CameraStill {
+  string source_id = 1;
+  uint32 number = 2;
+}
+
+message FirmwareImage {
+  ModuleType module_type = 1;
+  uint32 fw_version = 2;
+  bytes signature = 3;
+}
+
+message TransferBegin {
+  uint32 transfer_id = 1;
+  uint32 total_length = 2;
+  uint32 crc32 = 3;
+  oneof content {
+    KeyFile key_file = 4;
+    ProfileWrite profile = 5;
+    CameraStill still = 6;
+    FirmwareImage firmware = 7;
+  }
+}
+
+// The receiver has everything below this offset. The sender keeps at most one
+// window of unconfirmed bytes on the way.
+message TransferProgress {
+  uint32 transfer_id = 1;
+  uint32 received = 2;
+  uint32 window = 3;
+}
+
+message TransferEnd {
+  uint32 transfer_id = 1;
+  ResultCode code = 2;
+}
+
+// ---- Firmware ----
+
+enum UpdateState {
+  UPDATE_STATE_UNSPECIFIED = 0;
+  UPDATE_STATE_WAITING = 1;
+  UPDATE_STATE_WRITING = 2;
+  UPDATE_STATE_RESTARTING = 3;
+  UPDATE_STATE_DONE = 4;
+  UPDATE_STATE_ROLLED_BACK = 5;
+  UPDATE_STATE_FAILED = 6;
+}
+
+message FirmwareInstall {
+  bytes module_uid = 1;
+  uint32 fw_version = 2;
+}
+
+message FirmwareStatus {
+  bytes module_uid = 1;
+  UpdateState state = 2;
+  uint32 percent = 3;
+  uint32 fw_version = 4;
+}
+
+// ---- Power ----
 
 enum PowerState {
   POWER_STATE_UNSPECIFIED = 0;
@@ -40,6 +609,25 @@ enum PortKind {
   PORT_KIND_UNSPECIFIED = 0;
   PORT_KIND_DATA = 1;
   PORT_KIND_PD = 2;
+}
+
+message PowerContract {
+  uint32 millivolts = 1;
+  uint32 milliamps = 2;
+}
+
+message EdgePower {
+  Edge edge = 1;
+  bool enabled = 2;
+  uint32 budget_percent = 3;
+}
+
+message PowerStatus {
+  PowerState state = 1;
+  PortKind port = 2;
+  PowerContract contract = 3;
+  uint32 min_supply_watts = 4;
+  repeated EdgePower edges = 5;
 }
 
 enum BatteryState {
@@ -56,187 +644,202 @@ enum ChargeSpeed {
   CHARGE_SPEED_FAST = 3;
 }
 
-enum TransportState {
-  TRANSPORT_STATE_UNSPECIFIED = 0;
-  TRANSPORT_STATE_IDLE = 1;
-  TRANSPORT_STATE_LIVE = 2;
-  TRANSPORT_STATE_PAUSED = 3;
-}
-
-enum DirectorMode {
-  DIRECTOR_MODE_UNSPECIFIED = 0;
-  DIRECTOR_MODE_AUTO = 1;
-  DIRECTOR_MODE_MANUAL = 2;
-}
-
-enum ErrorCode {
-  ERROR_CODE_UNSPECIFIED = 0;
-  ERROR_CODE_BAD_LENGTH = 1;
-  ERROR_CODE_BAD_CRC = 2;
-  ERROR_CODE_UNKNOWN_MESSAGE = 3;
-  ERROR_CODE_BAD_VERSION = 4;
-  ERROR_CODE_NOT_ALLOWED = 5;
-}
-
-enum Action {
-  ACTION_UNSPECIFIED = 0;
-  ACTION_RECALL_SCENE = 1;
-  ACTION_VOLUME = 2;
-  ACTION_MUTE = 3;
-  ACTION_STREAM_START = 4;
-  ACTION_STREAM_STOP = 5;
-  ACTION_SCREEN_LAYOUT = 6;
-  ACTION_MANUAL_OVERRIDE = 7;
-}
-
-message Hello {
-  Role role = 1;
-  bytes device_id = 2;
-  uint32 key_count = 3;
-  uint32 fw_version = 4;
-  LinkMode link_mode = 5;
-  uint32 protocol_version = 6;
-}
-
-message HelloAck {
-  uint32 protocol_version = 1;
-  bool accepted = 2;
-}
-
-message KeyEvent {
-  uint32 index = 1;
-  bool down = 2;
-}
-
-message EncoderEvent {
-  uint32 index = 1;
-  bool click = 2;
-  oneof motion {
-    uint32 value = 3;
-    int32 delta = 4;
-  }
-}
-
-message FaderEvent {
-  uint32 index = 1;
-  uint32 position = 2;
-  bool touch = 3;
-  bool stall = 4;
-}
-
-message PowerContract {
-  uint32 millivolts = 1;
-  uint32 milliamps = 2;
-}
-
-message PowerVerdict {
-  PowerState state = 1;
-  PortKind port = 2;
-  PowerContract contract = 3;
-  uint32 min_supply_watts = 4;
-}
-
 message BatteryStatus {
-  uint32 percent = 1;
-  BatteryState state = 2;
-  uint32 eta_minutes = 3;
-  ChargeSpeed charge_speed = 4;
+  bytes module_uid = 1;
+  uint32 percent = 2;
+  BatteryState state = 3;
+  uint32 eta_minutes = 4;
+  ChargeSpeed charge_speed = 5;
 }
 
-message Error {
-  ErrorCode code = 1;
-  uint32 detail = 2;
+// ---- Settings ----
+
+enum Language {
+  LANGUAGE_UNSPECIFIED = 0;
+  LANGUAGE_POLISH = 1;
+  LANGUAGE_ENGLISH = 2;
 }
 
-message KeyFace {
-  uint32 index = 1;
-  KeyUiState state = 2;
-  uint32 icon_id = 3;
-  string label = 4;
+// Only the fields that are present are written. The device answers with all of them.
+message Settings {
+  optional uint32 brightness_percent = 1;
+  optional bool brightness_auto = 2;
+  optional bool sounds = 3;
+  optional Language language = 4;
+  optional bool deck_full_charge = 5;
+  optional uint32 deck_sleep_minutes = 6;
+  optional bool raw_measurements = 7;
+  optional string device_name = 8;
 }
 
-message Level {
-  uint32 channel = 1;
-  uint32 level = 2;
+message FaderCalibrate {
+  ControlRef control = 1;
 }
 
-message ScreenWidgets {
-  string active_scene = 1;
-  string next_scene = 2;
-  TransportState transport = 3;
-  repeated Level levels = 4;
-  DirectorMode director = 5;
-  string profile_name = 6;
-  PowerVerdict power = 7;
-  BatteryStatus battery = 8;
-  LinkMode link = 9;
-  bool battery_present = 10;
+message FactoryReset {
+  bool keep_pairings = 1;
 }
 
-message ControlMapping {
-  uint32 control_id = 1;
-  Action action = 2;
-  uint32 parameter = 3;
+// ---- Wi-Fi and pairing ----
+
+message WifiNetwork {
+  string ssid = 1;
+  sint32 rssi_dbm = 2;
+  bool secured = 3;
+  bool saved = 4;
 }
 
-message Profile {
-  uint32 id = 1;
+message WifiScan {
+  repeated WifiNetwork networks = 1;
+}
+
+// Allowed on the cable and inside an encrypted session only.
+message WifiJoin {
+  string ssid = 1;
+  string password = 2;
+}
+
+message WifiForget {
+  string ssid = 1;
+}
+
+enum LinkRoute {
+  LINK_ROUTE_UNSPECIFIED = 0;
+  LINK_ROUTE_CABLE = 1;
+  LINK_ROUTE_LAN = 2;
+  LINK_ROUTE_WEBRTC = 3;
+  LINK_ROUTE_RELAY = 4;
+  LINK_ROUTE_BRIDGE = 5;
+  LINK_ROUTE_BLUETOOTH = 6;
+}
+
+message WifiStatus {
+  bool connected = 1;
+  string ssid = 2;
+  sint32 rssi_dbm = 3;
+  string address = 4;
+  LinkRoute route = 5;
+}
+
+message RouteSettings {
+  repeated LinkRoute order = 1;
+  repeated LinkRoute disabled = 2;
+}
+
+enum PairingState {
+  PAIRING_STATE_UNSPECIFIED = 0;
+  PAIRING_STATE_OFFERED = 1;
+  PAIRING_STATE_CONFIRMING = 2;
+  PAIRING_STATE_PAIRED = 3;
+  PAIRING_STATE_REJECTED = 4;
+  PAIRING_STATE_EXPIRED = 5;
+  PAIRING_STATE_LOCKED = 6;
+}
+
+// Pairing on the cable: both sides send their P-256 public key.
+message PairingOffer {
+  bytes public_key = 1;
   string name = 2;
-  repeated ControlMapping mappings = 3;
 }
 
-message ProfileList {
-  repeated Profile profiles = 1;
-  uint32 active_id = 2;
+message PairingStatus {
+  PairingState state = 1;
+  uint32 seconds_left = 2;
 }
 
-message ProfileActivate {
-  uint32 id = 1;
+message Pairing {
+  bytes id = 1;
+  string name = 2;
+  uint64 last_seen_ms = 3;
 }
 
-message ProfileStore {
-  Profile profile = 1;
+message PairingList {
+  repeated Pairing pairings = 1;
 }
 
-message AssetBegin {
-  uint32 asset_id = 1;
-  uint32 total_length = 2;
-  uint32 crc32 = 3;
-  string name = 4;
+message PairingRemove {
+  bytes id = 1;
 }
 
-message AssetAbort {
-  uint32 asset_id = 1;
+// ---- Diagnostics ----
+
+message ModuleDiagnostics {
+  bytes module_uid = 1;
+  uint32 frames = 2;
+  uint32 crc_errors = 3;
+  uint32 retries = 4;
 }
 
-message FirmwareUpdateBegin {
-  uint32 total_length = 1;
-  uint32 crc32 = 2;
-  uint32 fw_version = 3;
+message Diagnostics {
+  uint32 uptime_s = 1;
+  uint32 free_heap = 2;
+  uint32 frames_in = 3;
+  uint32 frames_out = 4;
+  uint32 crc_errors = 5;
+  repeated ModuleDiagnostics modules = 6;
 }
 
-message FirmwareUpdateCommit {
-  uint32 crc32 = 1;
+// The receiver sends the same number back. Measures the latency of the link.
+message Ping {
+  uint32 number = 1;
+  bool reply = 2;
 }
+
+// ---- Envelope body ----
 
 message CommanderMessage {
   oneof body {
     Hello hello = 1;
     HelloAck hello_ack = 2;
-    KeyEvent key_event = 3;
-    EncoderEvent encoder_event = 4;
-    FaderEvent fader_event = 5;
-    PowerVerdict power_verdict = 6;
-    BatteryStatus battery_status = 7;
-    Error error = 8;
-    KeyFace key_face = 9;
-    ScreenWidgets screen_widgets = 10;
-    ProfileList profile_list = 11;
-    ProfileActivate profile_activate = 12;
-    ProfileStore profile_store = 13;
-    AssetBegin asset_begin = 14;
-    AssetAbort asset_abort = 15;
-    FirmwareUpdateBegin firmware_update_begin = 16;
-    FirmwareUpdateCommit firmware_update_commit = 17;
+    Result result = 3;
+    Request request = 4;
+    Ping ping = 5;
+
+    KeyEvent key_event = 10;
+    EncoderEvent encoder_event = 11;
+    FaderEvent fader_event = 12;
+    KeyPage key_page = 13;
+
+    StateUpdate state_update = 20;
+    Levels levels = 21;
+    SessionState session_state = 22;
+
+    Inventory inventory = 30;
+    ModuleEvent module_event = 31;
+    Identify identify = 32;
+
+    ProfileList profile_list = 40;
+    ProfileRead profile_read = 41;
+    ProfileDelete profile_delete = 42;
+    ProfileActivate profile_activate = 43;
+
+    TransferBegin transfer_begin = 50;
+    TransferProgress transfer_progress = 51;
+    TransferEnd transfer_end = 52;
+    KeyFileList key_file_list = 53;
+    KeyFileDelete key_file_delete = 54;
+
+    FirmwareInstall firmware_install = 60;
+    FirmwareStatus firmware_status = 61;
+
+    PowerStatus power_status = 70;
+    BatteryStatus battery_status = 71;
+
+    Settings settings = 80;
+    FaderCalibrate fader_calibrate = 81;
+    FactoryReset factory_reset = 82;
+
+    WifiScan wifi_scan = 90;
+    WifiJoin wifi_join = 91;
+    WifiForget wifi_forget = 92;
+    WifiStatus wifi_status = 93;
+    RouteSettings route_settings = 94;
+
+    PairingOffer pairing_offer = 100;
+    PairingStatus pairing_status = 101;
+    PairingList pairing_list = 102;
+    PairingRemove pairing_remove = 103;
+
+    Diagnostics diagnostics = 110;
   }
 }

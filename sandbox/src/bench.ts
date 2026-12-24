@@ -1,20 +1,25 @@
 import { create, fromBinary, toBinary } from "@bufbuild/protobuf";
 import {
-  Action,
   CommanderMessageSchema,
+  ControlKind,
   DirectorMode,
   KeyUiState,
   LinkMode,
+  OutputState,
+  PROTOCOL_VERSION,
   PortKind,
   PowerState,
   Role,
-  TransportState,
   decodeEnvelope,
   encodeEnvelope,
   mapKey,
   projectsToMidi,
   type CommanderMessage,
+  type Envelope,
 } from "@moonbase/commander-protocol";
+
+const deckUid = new Uint8Array([0, 0, 0, 0, 0, 0, 0, 1]);
+const deckKey = (index: number) => ({ moduleUid: deckUid, kind: ControlKind.KEY, index });
 
 const powerLabel: Record<number, string> = {
   [PowerState.FULL]: "Pełna moc",
@@ -70,7 +75,7 @@ export class Bench {
 
   pressKey(index: number): void {
     const down = create(CommanderMessageSchema, {
-      body: { case: "keyEvent", value: { index, down: true } },
+      body: { case: "keyEvent", value: { control: deckKey(index), down: true } },
     });
     this.emit("urządzenie", down);
     if (this.midiOn) {
@@ -81,8 +86,10 @@ export class Bench {
     }
     const face = create(CommanderMessageSchema, {
       body: {
-        case: "keyFace",
-        value: { index, state: KeyUiState.ACTIVE, iconId: 4, label: "Scena" },
+        case: "stateUpdate",
+        value: {
+          controls: [{ control: deckKey(index), value: { case: "key", value: { state: KeyUiState.ACTIVE } }, text: "Scena" }],
+        },
       },
     });
     this.emit("host", face);
@@ -93,7 +100,7 @@ export class Bench {
   reportPower(state: PowerState): void {
     const message = create(CommanderMessageSchema, {
       body: {
-        case: "powerVerdict",
+        case: "powerStatus",
         value: {
           state,
           port: state === PowerState.FULL || state === PowerState.PD_TOO_WEAK ? PortKind.PD : PortKind.DATA,
@@ -110,17 +117,11 @@ export class Bench {
   storeProfile(): void {
     const message = create(CommanderMessageSchema, {
       body: {
-        case: "profileStore",
-        value: {
-          profile: {
-            id: 2,
-            name: "Nagranie",
-            mappings: [{ controlId: 1, action: Action.RECALL_SCENE, parameter: 3 }],
-          },
-        },
+        case: "profileList",
+        value: { profiles: [{ id: 2, name: "Nagranie", revision: 1 }], activeId: 2 },
       },
     });
-    this.emit("host", message);
+    this.emit("urządzenie", message);
     this.profile = "Nagranie";
     this.publish();
   }
@@ -128,16 +129,12 @@ export class Bench {
   sendWidgets(): void {
     const message = create(CommanderMessageSchema, {
       body: {
-        case: "screenWidgets",
+        case: "sessionState",
         value: {
           activeScene: "Wywiad",
           nextScene: "Plansza",
-          transport: TransportState.LIVE,
-          levels: [{ channel: 0, level: 96 }],
-          director: DirectorMode.AUTO,
-          profileName: "Studio",
-          link: LinkMode.USB_SERIAL,
-          batteryPresent: false,
+          stream: { state: OutputState.LIVE },
+          director: { mode: DirectorMode.AUTO },
         },
       },
     });
@@ -152,11 +149,10 @@ export class Bench {
         case: "hello",
         value: {
           role: Role.CORE,
-          deviceId: new Uint8Array([1]),
-          keyCount: 3,
+          deviceUid: deckUid,
           fwVersion: 1,
           linkMode: LinkMode.USB_SERIAL,
-          protocolVersion: 1,
+          protocolVersion: PROTOCOL_VERSION,
         },
       },
     });
@@ -172,44 +168,34 @@ export class Bench {
     this.publish();
   }
 
-  acceptFrame(frame: Uint8Array): void {
-    const decoded = decodeEnvelope(frame);
-    if (!decoded.ok) {
-      this.error =
-        decoded.error === "bad_crc"
-          ? "Odrzucono: złe CRC."
-          : decoded.error === "truncated"
-            ? "Odrzucono: ucięta ramka."
-            : `Odrzucono: ${decoded.error}.`;
-      this.lines.push(`serial ${this.error}`);
+  acceptFrame(envelope: Envelope): void {
+    if ((envelope.flags & 1) !== 0) {
+      this.lines.push(`serial raw seq=${envelope.seq} ${envelope.body.length} B`);
       this.lines = this.lines.slice(-12);
       this.publish();
       return;
     }
-    if ((decoded.envelope.flags & 1) !== 0) {
-      this.lines.push(`serial raw seq=${decoded.envelope.seq} ${decoded.envelope.body.length} B`);
-      this.lines = this.lines.slice(-12);
-      this.publish();
-      return;
-    }
-    const message = fromBinary(CommanderMessageSchema, decoded.envelope.body);
+    const message = fromBinary(CommanderMessageSchema, envelope.body);
     this.apply(message);
-    this.lines.push(`serial ${message.body.case ?? "pusta"} seq=${decoded.envelope.seq}`);
+    this.lines.push(`serial ${message.body.case ?? "pusta"} seq=${envelope.seq}`);
     this.lines = this.lines.slice(-12);
     this.publish();
   }
 
   private apply(message: CommanderMessage): void {
-    if (message.body.case === "keyFace") {
-      const index = message.body.value.index;
-      if (index >= 0 && index < this.faces.length) {
-        this.faces[index] = message.body.value.label || "—";
+    if (message.body.case === "stateUpdate") {
+      for (const state of message.body.value.controls) {
+        const index = state.control?.index ?? -1;
+        if (state.control?.kind === ControlKind.KEY && index < this.faces.length) {
+          this.faces[index] = state.text || "—";
+        }
       }
-    } else if (message.body.case === "powerVerdict") {
+    } else if (message.body.case === "powerStatus") {
       this.power = powerLabel[message.body.value.state] ?? "brak";
-    } else if (message.body.case === "profileStore") {
-      this.profile = message.body.value.profile?.name || "brak";
-    } else if (message.body.case === "screenWidgets") {
+    } else if (message.body.case === "profileList") {
+      const { activeId, profiles } = message.body.value;
+      this.profile = profiles.find((profile) => profile.id === activeId)?.name || "brak";
+    } else if (message.body.case === "sessionState") {
       this.scene = message.body.value.activeScene || "brak";
     }
     if (this.midiOn && !projectsToMidi(message.body.case)) {

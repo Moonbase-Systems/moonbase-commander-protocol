@@ -1,6 +1,6 @@
-import { HEADER_SIZE } from "@moonbase/commander-protocol";
+import { FrameStream, STREAM_IDLE_MS, type Envelope } from "@moonbase/commander-protocol";
 
-export async function openSerial(onFrame: (frame: Uint8Array) => void): Promise<{
+export async function openSerial(onFrame: (frame: Envelope) => void): Promise<{
   write: (frame: Uint8Array) => void;
   close: () => Promise<void>;
 }> {
@@ -16,7 +16,8 @@ export async function openSerial(onFrame: (frame: Uint8Array) => void): Promise<
     throw new Error("Port nie ma strumienia.");
   }
 
-  let pending = new Uint8Array(0);
+  const stream = new FrameStream();
+  let silence: ReturnType<typeof setTimeout> | undefined;
   let stopped = false;
   const pump = async () => {
     while (!stopped) {
@@ -24,11 +25,9 @@ export async function openSerial(onFrame: (frame: Uint8Array) => void): Promise<
       if (done || value === undefined) {
         return;
       }
-      const next = new Uint8Array(pending.length + value.length);
-      next.set(pending);
-      next.set(value, pending.length);
-      pending = next;
-      pending = takeFrames(pending, onFrame);
+      stream.push(value).forEach(onFrame);
+      clearTimeout(silence);
+      silence = setTimeout(() => stream.idle().forEach(onFrame), STREAM_IDLE_MS);
     }
   };
   void pump();
@@ -39,28 +38,10 @@ export async function openSerial(onFrame: (frame: Uint8Array) => void): Promise<
     },
     async close() {
       stopped = true;
+      clearTimeout(silence);
       await reader.cancel();
       await writer.close();
       await port.close();
     },
   };
-}
-
-function takeFrames(buffer: Uint8Array, onFrame: (frame: Uint8Array) => void): Uint8Array {
-  let rest = buffer;
-  while (rest.length >= HEADER_SIZE) {
-    const length = rest[4] | (rest[5] << 8);
-    const total = HEADER_SIZE + length;
-    if (length > 4096) {
-      rest = rest.slice(1);
-      continue;
-    }
-    if (rest.length < total) {
-      return rest;
-    }
-    const frame = rest.slice(0, total);
-    rest = rest.slice(total);
-    onFrame(frame);
-  }
-  return rest;
 }

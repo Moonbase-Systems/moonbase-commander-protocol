@@ -2,6 +2,7 @@ export const ENVELOPE_VERSION = 1;
 export const FLAG_RAW = 0x01;
 export const HEADER_SIZE = 8;
 export const MAX_BODY = 4096;
+export const RAW_HEADER_SIZE = 8;
 
 export type EnvelopeError = "truncated" | "bad_version" | "bad_crc" | "bad_length" | "no_space";
 
@@ -88,23 +89,31 @@ export function decodeEnvelope(input: Uint8Array): { ok: true; envelope: Envelop
   };
 }
 
-export function encodeRawBody(offset: number, data: Uint8Array): Uint8Array {
-  if (4 + data.length > MAX_BODY) {
+export function encodeRawBody(transferId: number, offset: number, data: Uint8Array): Uint8Array {
+  if (RAW_HEADER_SIZE + data.length > MAX_BODY) {
     throw new Error("bad_length");
   }
-  const out = new Uint8Array(4 + data.length);
-  out[0] = offset & 0xff;
-  out[1] = (offset >> 8) & 0xff;
-  out[2] = (offset >> 16) & 0xff;
-  out[3] = (offset >> 24) & 0xff;
-  out.set(data, 4);
+  const out = new Uint8Array(RAW_HEADER_SIZE + data.length);
+  const view = new DataView(out.buffer);
+  view.setUint16(0, transferId, true);
+  view.setUint32(4, offset, true);
+  out.set(data, RAW_HEADER_SIZE);
   return out;
 }
 
-export function decodeRawBody(body: Uint8Array): { offset: number; data: Uint8Array } | { error: "bad_length" } {
-  if (body.length < 4) {
+export type RawBody = { transferId: number; offset: number; data: Uint8Array };
+
+export function decodeRawBody(body: Uint8Array): RawBody | { error: "bad_length" } {
+  if (body.length < RAW_HEADER_SIZE) {
     return { error: "bad_length" };
   }
-  const offset = body[0] | (body[1] << 8) | (body[2] << 16) | (body[3] << 24);
-  return { offset: offset >>> 0, data: body.slice(4) };
+  const view = new DataView(body.buffer, body.byteOffset, body.byteLength);
+  if (view.getUint16(2, true) !== 0) {
+    return { error: "bad_length" };
+  }
+  return {
+    transferId: view.getUint16(0, true),
+    offset: view.getUint32(4, true),
+    data: body.slice(RAW_HEADER_SIZE),
+  };
 }

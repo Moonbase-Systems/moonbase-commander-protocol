@@ -1,6 +1,6 @@
 # Koperta strumienia
 
-Protobuf nie jest ramką USB. Na drucie leży koperta, a w niej albo zakodowany `CommanderMessage`, albo surowy kawałek assetu albo firmware.
+Protobuf nie jest ramką USB. Na drucie leży koperta, a w niej albo zakodowany `CommanderMessage`, albo surowy kawałek treści transferu.
 
 Wielobajtowe liczby są little-endian. Długość ramki to dokładnie 8 + `length`. Nadmiarowe bajty za ramką są błędem długości. Bufor krótszy niż nagłówek albo krótszy niż zapowiedziany `length` jest ramką uciętą.
 
@@ -19,19 +19,34 @@ Wielobajtowe liczby są little-endian. Długość ramki to dokładnie 8 + `lengt
 
 CRC-16/CCITT-FALSE (wielomian `0x1021`, stan początkowy `0xFFFF`, bez odbicia i bez xor na końcu) liczy się z `version`, `flags`, `seq`, `length` i `body`. Pole `crc16` do rachunku nie wchodzi. Sprawdzian dla ASCII `123456789` to `0x29B1`.
 
-`length` nie może przekroczyć 4096. To limit jednej ramki, nie całego assetu.
+`length` nie może przekroczyć 4096. To limit jednej ramki, nie całej treści.
+
+## Strumień
+
+USB CDC jest strumieniem bajtów bez granic ramek. Odbiorca składa z niego koperty. Po złym nagłówku albo złym CRC odrzuca jeden bajt i szuka następnej ramki, więc uszkodzona ramka nie blokuje łącza.
+
+Szum może wyglądać jak nagłówek długiej ramki i zasłonić dobre ramki za nim. Dlatego po 200 ms ciszy odbiorca uznaje niedokończoną ramkę za szum i szuka dalej za jej pierwszym bajtem. Nadawca wysyła ramkę w jednym kawałku, bez przerw.
+
+Gotowe klasy: `mb_stream_t` w C, `FrameStream` w TypeScript i w Darcie.
 
 ## Body surowe
 
-Duży GIF i obraz firmware nie wchodzą do pola `bytes` w nanopb. Najpierw idzie mała wiadomość Protobuf (`AssetBegin` albo `FirmwareUpdateBegin`) z identyfikatorem, całkowitą długością i CRC-32 treści. Potem ramki `RAW`, w kolejności.
+Duża treść nie wchodzi do pola `bytes` w nanopb. Idzie transferem: `TransferBegin`, ramki `RAW`, `TransferEnd`.
 
 Body ramki `RAW`:
 
 | Offset | Pole |
 |---|---|
-| 0 | `offset` u32, miejsce tego kawałka w całym pliku |
-| 4 | treść, reszta body |
+| 0 | `transfer_id` u16, ten sam co w `TransferBegin` |
+| 2 | u16, zawsze zero |
+| 4 | `offset` u32, miejsce tego kawałka w całej treści |
+| 8 | treść, reszta body, do 4088 bajtów |
 
-`AssetAbort` przerywa transfer. `FirmwareUpdateCommit` zamyka wgrywanie, gdy odbiorca złożył plik i CRC-32 się zgadza. CRC-32 jest polem wiadomości. Ta biblioteka go nie liczy.
+Numer transferu pozwala przeplatać kilka treści: obraz z kamery nie czeka na koniec GIF-a.
 
-Ikona w zwykłej pracy to `icon_id` w `KeyFace`. Asset schodzi na urządzenie tylko wtedy, gdy tej ikony jeszcze nie ma we flashu.
+1. Nadawca wysyła `TransferBegin` z długością, CRC-32 (ISO-HDLC, jak w zlib) i opisem treści. Odbiorca odpowiada `TransferProgress` z oknem albo `Result` z odmową.
+2. Nadawca wysyła kawałki po kolei. Bez potwierdzenia może być w drodze najwyżej jedno okno.
+3. Odbiorca wysyła `TransferProgress` z liczbą bajtów odebranych bez luki. Po luce nadawca wraca do tego miejsca. Powtórzony kawałek odbiorca pomija.
+4. Po ostatnim bajcie odbiorca sprawdza CRC-32, zapisuje treść i wysyła `TransferEnd` z wynikiem. Każda strona może przerwać transfer przez `TransferEnd` z `ABORTED`.
+
+Długość, kolejność i CRC-32 sprawdza `mb_transfer_t` w C i `TransferReceiver` w TypeScript i w Darcie.

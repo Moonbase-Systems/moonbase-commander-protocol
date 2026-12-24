@@ -6,9 +6,9 @@ Jeden katalog wiadomości z `protocol.proto`. Różni się to, która droga go n
 
 Port Data modułu głównego jako USB CDC. Przeglądarka otwiera go przez Web Serial, proces na komputerze może otworzyć ten sam port bezpośrednio. Bajty są kopertą z [envelope.md](./envelope.md).
 
-Ten tryb niesie cały katalog: zdarzenia, twarze klawiszy, widżety ekranu 7 cali, profile, werdykt zasilania, baterię, assety i aktualizację firmware.
+Ten tryb niesie cały katalog: zdarzenia, stan z hosta, spis zestawu, profile, pliki klawiszy, obrazy z kamer, zasilanie, ustawienia, parowanie i aktualizację firmware.
 
-Kabel jest też jedną z trzech metod parowania Studio z urządzeniem. Studio nie czyta NFC, więc ustala klucz długoterminowy kablem, porównaniem kodu albo kodem QR przez telefon (overview w `moonbase-commander`, rozdział 2.4). Wiadomości parowania po Web Serial dopiero trafią do tego katalogu.
+Kabel jest też jedną z trzech metod parowania Studio z urządzeniem. Studio nie czyta NFC, więc ustala klucz długoterminowy kablem, porównaniem kodu albo kodem QR przez telefon (overview w `moonbase-commander`, rozdział 2.4). Po kablu służą do tego `PairingOffer` i `PairingStatus`.
 
 Sandbox w tym repo udowadnia ten tryb. Wirtualne urządzenie działa bez płytki. Przycisk Web Serial jest do ręcznego sprawdzenia, gdy w porcie jest CDC.
 
@@ -20,18 +20,20 @@ Te same bajty koperty, w środku już zestawionej sesji. Transportem z przegląd
 
 Osobny interfejs USB Class-Compliant. Nie używa Protobufa i nie używa tej koperty.
 
+Numer `n` liczy się w całym rzędzie od lewej do prawej, osobno dla enkoderów i faderów, w kolejności ze spisu zestawu. Klawisze to klawisze decka na bieżącej stronie.
+
 Projekcja jest stratna i dotyczy tylko trzech zdarzeń. Kanał MIDI to 0 (kanał 1 w numeracji od jeden).
 
 | Zdarzenie | Komunikat | Numer | Wartość |
 |---|---|---|---|
 | klawisz `n` w dół, `n` = 0..8 | Note On | 36 + `n` | 127 |
 | klawisz `n` w górę | Note Off | 36 + `n` | 0 |
-| enkoder `n`, `n` = 0..15 | CC | 16 + `n` | wartość 0..127 |
+| enkoder `n`, `n` = 0..15 | CC | 16 + `n` | wartość 0..127, liczona z `delta` w urządzeniu |
 | fader `n`, `n` = 0..7 | CC | 32 + `n` | `position >> 7` |
 
-Pozycja faderea na łączu szeregowym ma zakres 0..16383. MIDI zostawia z niej siedem najstarszych bitów. Indeks poza zakresem nie dostaje komunikatu.
+Pozycja fadera na łączu szeregowym ma zakres 0..16383. MIDI zostawia z niej siedem najstarszych bitów. Indeks poza zakresem nie dostaje komunikatu.
 
-Ta droga świadomie nie niesie: `KeyFace`, `ScreenWidgets`, profili, `AssetBegin`, aktualizacji firmware, `PowerVerdict`, `BatteryStatus`, `Hello`. Brak mapowania nie zamienia się w cichy CC.
+Ta droga świadomie nie niesie żadnej innej wiadomości z katalogu. Brak mapowania nie zamienia się w cichy CC.
 
 ## Poza tym repozytorium
 
@@ -41,4 +43,4 @@ Ta droga świadomie nie niesie: `KeyFace`, `ScreenWidgets`, profili, `AssetBegin
 - Zestawienie sesji szyfrowanej, drogi Wi-Fi i wybór drogi: certyfikat WSS urządzenia, sygnalizacja WebRTC, przekaźnik, tryb Bridge.
 - Parowanie Studio kodem na ekranie i kodem QR przez telefon.
 
-Wynik polityki mocy wchodzi tu jako `PowerVerdict`. Rachunek budżetu zostaje we firmware modułu głównego.
+Wynik polityki mocy wchodzi tu jako `PowerStatus`. Rachunek budżetu zostaje we firmware modułu głównego.
