@@ -91,3 +91,9 @@ Paczka zawiera źródła `.ts`, więc projekt musi je sam kompilować: w Nuxt `b
 Skopiować katalog `c/` jako komponent ESP-IDF albo dodać to repozytorium submodule i wskazać `c/` w `EXTRA_COMPONENT_DIRS`. Pinout S3 i P4 zostaje w repozytoriach firmware. Aplikacji do flashowania tu nie ma.
 
 Nanopb jest w `c/third_party/nanopb` (licencja zlib, `LICENSE.txt`). `CommanderMessage` zajmuje około 2,5 KB, a `Profile` około 32 KB. We firmware trzymać je statycznie albo w PSRAM, nie na stosie zadania.
+
+## Świadomie bez licencji
+
+To repozytorium nie ma licencji i jest to decyzja autorów, a nie przeoczenie. Wszelkie prawa zastrzeżone: kod można tu czytać, ale nie wolno go używać, kopiować, zmieniać ani rozpowszechniać bez pisemnej zgody autorów. [Regulamin GitHuba](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) nadal pozwala oglądać repozytorium i robić jego fork na GitHubie. Kod i paczki innych autorów zachowują swoje licencje.
+
+Nie dodawać pliku `LICENSE` ani nie zmieniać `"license": "UNLICENSED"`. Kontrola `No licence` odrzuca jedno i drugie.
