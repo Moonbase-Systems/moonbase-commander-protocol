@@ -4556,7 +4556,6 @@ class BatteryStatus extends $pb.GeneratedMessage {
   void clearChargeSpeed() => $_clearField(5);
 }
 
-/// Only the fields that are present are written. The device answers with all of them.
 class Settings extends $pb.GeneratedMessage {
   factory Settings({
     $core.int? brightnessPercent,
@@ -4568,6 +4567,11 @@ class Settings extends $pb.GeneratedMessage {
     $core.bool? rawMeasurements,
     $core.String? deviceName,
     Theme? theme,
+    DeckIdle? deckIdle,
+    $core.int? deckIdleMinutes,
+    $core.bool? deckShowsPercent,
+    $core.bool? deckShowsTime,
+    $core.bool? deckShowsSpeed,
   }) {
     final result = Settings._();
     if (brightnessPercent != null) result.brightnessPercent = brightnessPercent;
@@ -4579,6 +4583,11 @@ class Settings extends $pb.GeneratedMessage {
     if (rawMeasurements != null) result.rawMeasurements = rawMeasurements;
     if (deviceName != null) result.deviceName = deviceName;
     if (theme != null) result.theme = theme;
+    if (deckIdle != null) result.deckIdle = deckIdle;
+    if (deckIdleMinutes != null) result.deckIdleMinutes = deckIdleMinutes;
+    if (deckShowsPercent != null) result.deckShowsPercent = deckShowsPercent;
+    if (deckShowsTime != null) result.deckShowsTime = deckShowsTime;
+    if (deckShowsSpeed != null) result.deckShowsSpeed = deckShowsSpeed;
     return result;
   }
 
@@ -4608,6 +4617,13 @@ class Settings extends $pb.GeneratedMessage {
     ..aOB(7, _omitFieldNames ? '' : 'rawMeasurements')
     ..aOS(8, _omitFieldNames ? '' : 'deviceName')
     ..aE<Theme>(9, _omitFieldNames ? '' : 'theme', enumValues: Theme.values)
+    ..aE<DeckIdle>(10, _omitFieldNames ? '' : 'deckIdle',
+        enumValues: DeckIdle.values)
+    ..aI(11, _omitFieldNames ? '' : 'deckIdleMinutes',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aOB(12, _omitFieldNames ? '' : 'deckShowsPercent')
+    ..aOB(13, _omitFieldNames ? '' : 'deckShowsTime')
+    ..aOB(14, _omitFieldNames ? '' : 'deckShowsSpeed')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -4710,6 +4726,53 @@ class Settings extends $pb.GeneratedMessage {
   $core.bool hasTheme() => $_has(8);
   @$pb.TagNumber(9)
   void clearTheme() => $_clearField(9);
+
+  @$pb.TagNumber(10)
+  DeckIdle get deckIdle => $_getN(9);
+  @$pb.TagNumber(10)
+  set deckIdle(DeckIdle value) => $_setField(10, value);
+  @$pb.TagNumber(10)
+  $core.bool hasDeckIdle() => $_has(9);
+  @$pb.TagNumber(10)
+  void clearDeckIdle() => $_clearField(10);
+
+  /// 0 = at once
+  @$pb.TagNumber(11)
+  $core.int get deckIdleMinutes => $_getIZ(10);
+  @$pb.TagNumber(11)
+  set deckIdleMinutes($core.int value) => $_setUnsignedInt32(10, value);
+  @$pb.TagNumber(11)
+  $core.bool hasDeckIdleMinutes() => $_has(10);
+  @$pb.TagNumber(11)
+  void clearDeckIdleMinutes() => $_clearField(11);
+
+  /// On the keys of a deck without a host, next to its state
+  @$pb.TagNumber(12)
+  $core.bool get deckShowsPercent => $_getBF(11);
+  @$pb.TagNumber(12)
+  set deckShowsPercent($core.bool value) => $_setBool(11, value);
+  @$pb.TagNumber(12)
+  $core.bool hasDeckShowsPercent() => $_has(11);
+  @$pb.TagNumber(12)
+  void clearDeckShowsPercent() => $_clearField(12);
+
+  @$pb.TagNumber(13)
+  $core.bool get deckShowsTime => $_getBF(12);
+  @$pb.TagNumber(13)
+  set deckShowsTime($core.bool value) => $_setBool(12, value);
+  @$pb.TagNumber(13)
+  $core.bool hasDeckShowsTime() => $_has(12);
+  @$pb.TagNumber(13)
+  void clearDeckShowsTime() => $_clearField(13);
+
+  @$pb.TagNumber(14)
+  $core.bool get deckShowsSpeed => $_getBF(13);
+  @$pb.TagNumber(14)
+  set deckShowsSpeed($core.bool value) => $_setBool(13, value);
+  @$pb.TagNumber(14)
+  $core.bool hasDeckShowsSpeed() => $_has(13);
+  @$pb.TagNumber(14)
+  void clearDeckShowsSpeed() => $_clearField(14);
 }
 
 class FaderCalibrate extends $pb.GeneratedMessage {

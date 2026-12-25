@@ -292,6 +292,15 @@ typedef enum _moonbase_commander_v1_Language {
     moonbase_commander_v1_Language_LANGUAGE_ENGLISH = 2
 } moonbase_commander_v1_Language;
 
+/* Only the fields that are present are written. The device answers with all of them.
+ What the keys of a deck do while they have no host and nobody uses them. */
+typedef enum _moonbase_commander_v1_DeckIdle {
+    moonbase_commander_v1_DeckIdle_DECK_IDLE_UNSPECIFIED = 0,
+    moonbase_commander_v1_DeckIdle_DECK_IDLE_DARK = 1,
+    moonbase_commander_v1_DeckIdle_DECK_IDLE_DIM = 2,
+    moonbase_commander_v1_DeckIdle_DECK_IDLE_BRIGHT = 3
+} moonbase_commander_v1_DeckIdle;
+
 typedef enum _moonbase_commander_v1_LinkRoute {
     moonbase_commander_v1_LinkRoute_LINK_ROUTE_UNSPECIFIED = 0,
     moonbase_commander_v1_LinkRoute_LINK_ROUTE_CABLE = 1,
@@ -712,7 +721,6 @@ typedef struct _moonbase_commander_v1_BatteryStatus {
     moonbase_commander_v1_ChargeSpeed charge_speed;
 } moonbase_commander_v1_BatteryStatus;
 
-/* Only the fields that are present are written. The device answers with all of them. */
 typedef struct _moonbase_commander_v1_Settings {
     bool has_brightness_percent;
     uint32_t brightness_percent;
@@ -732,6 +740,18 @@ typedef struct _moonbase_commander_v1_Settings {
     char device_name[33];
     bool has_theme;
     moonbase_commander_v1_Theme theme;
+    bool has_deck_idle;
+    moonbase_commander_v1_DeckIdle deck_idle;
+    /* 0 = at once */
+    bool has_deck_idle_minutes;
+    uint32_t deck_idle_minutes;
+    /* On the keys of a deck without a host, next to its state */
+    bool has_deck_shows_percent;
+    bool deck_shows_percent;
+    bool has_deck_shows_time;
+    bool deck_shows_time;
+    bool has_deck_shows_speed;
+    bool deck_shows_speed;
 } moonbase_commander_v1_Settings;
 
 typedef struct _moonbase_commander_v1_FaderCalibrate {
@@ -998,6 +1018,10 @@ extern "C" {
 #define _moonbase_commander_v1_Language_MAX moonbase_commander_v1_Language_LANGUAGE_ENGLISH
 #define _moonbase_commander_v1_Language_ARRAYSIZE ((moonbase_commander_v1_Language)(moonbase_commander_v1_Language_LANGUAGE_ENGLISH+1))
 
+#define _moonbase_commander_v1_DeckIdle_MIN moonbase_commander_v1_DeckIdle_DECK_IDLE_UNSPECIFIED
+#define _moonbase_commander_v1_DeckIdle_MAX moonbase_commander_v1_DeckIdle_DECK_IDLE_BRIGHT
+#define _moonbase_commander_v1_DeckIdle_ARRAYSIZE ((moonbase_commander_v1_DeckIdle)(moonbase_commander_v1_DeckIdle_DECK_IDLE_BRIGHT+1))
+
 #define _moonbase_commander_v1_LinkRoute_MIN moonbase_commander_v1_LinkRoute_LINK_ROUTE_UNSPECIFIED
 #define _moonbase_commander_v1_LinkRoute_MAX moonbase_commander_v1_LinkRoute_LINK_ROUTE_BLUETOOTH
 #define _moonbase_commander_v1_LinkRoute_ARRAYSIZE ((moonbase_commander_v1_LinkRoute)(moonbase_commander_v1_LinkRoute_LINK_ROUTE_BLUETOOTH+1))
@@ -1088,6 +1112,7 @@ extern "C" {
 
 #define moonbase_commander_v1_Settings_language_ENUMTYPE moonbase_commander_v1_Language
 #define moonbase_commander_v1_Settings_theme_ENUMTYPE moonbase_commander_v1_Theme
+#define moonbase_commander_v1_Settings_deck_idle_ENUMTYPE moonbase_commander_v1_DeckIdle
 
 
 
@@ -1162,7 +1187,7 @@ extern "C" {
 #define moonbase_commander_v1_EdgePower_init_default {_moonbase_commander_v1_Edge_MIN, 0, 0}
 #define moonbase_commander_v1_PowerStatus_init_default {_moonbase_commander_v1_PowerState_MIN, _moonbase_commander_v1_PortKind_MIN, false, moonbase_commander_v1_PowerContract_init_default, 0, 0, {moonbase_commander_v1_EdgePower_init_default, moonbase_commander_v1_EdgePower_init_default}}
 #define moonbase_commander_v1_BatteryStatus_init_default {{0, {0}}, 0, _moonbase_commander_v1_BatteryState_MIN, 0, _moonbase_commander_v1_ChargeSpeed_MIN}
-#define moonbase_commander_v1_Settings_init_default {false, 0, false, 0, false, 0, false, _moonbase_commander_v1_Language_MIN, false, 0, false, 0, false, 0, false, "", false, _moonbase_commander_v1_Theme_MIN}
+#define moonbase_commander_v1_Settings_init_default {false, 0, false, 0, false, 0, false, _moonbase_commander_v1_Language_MIN, false, 0, false, 0, false, 0, false, "", false, _moonbase_commander_v1_Theme_MIN, false, _moonbase_commander_v1_DeckIdle_MIN, false, 0, false, 0, false, 0, false, 0}
 #define moonbase_commander_v1_FaderCalibrate_init_default {false, moonbase_commander_v1_ControlRef_init_default}
 #define moonbase_commander_v1_FactoryReset_init_default {0}
 #define moonbase_commander_v1_WifiNetwork_init_default {"", 0, 0, 0}
@@ -1230,7 +1255,7 @@ extern "C" {
 #define moonbase_commander_v1_EdgePower_init_zero {_moonbase_commander_v1_Edge_MIN, 0, 0}
 #define moonbase_commander_v1_PowerStatus_init_zero {_moonbase_commander_v1_PowerState_MIN, _moonbase_commander_v1_PortKind_MIN, false, moonbase_commander_v1_PowerContract_init_zero, 0, 0, {moonbase_commander_v1_EdgePower_init_zero, moonbase_commander_v1_EdgePower_init_zero}}
 #define moonbase_commander_v1_BatteryStatus_init_zero {{0, {0}}, 0, _moonbase_commander_v1_BatteryState_MIN, 0, _moonbase_commander_v1_ChargeSpeed_MIN}
-#define moonbase_commander_v1_Settings_init_zero {false, 0, false, 0, false, 0, false, _moonbase_commander_v1_Language_MIN, false, 0, false, 0, false, 0, false, "", false, _moonbase_commander_v1_Theme_MIN}
+#define moonbase_commander_v1_Settings_init_zero {false, 0, false, 0, false, 0, false, _moonbase_commander_v1_Language_MIN, false, 0, false, 0, false, 0, false, "", false, _moonbase_commander_v1_Theme_MIN, false, _moonbase_commander_v1_DeckIdle_MIN, false, 0, false, 0, false, 0, false, 0}
 #define moonbase_commander_v1_FaderCalibrate_init_zero {false, moonbase_commander_v1_ControlRef_init_zero}
 #define moonbase_commander_v1_FactoryReset_init_zero {0}
 #define moonbase_commander_v1_WifiNetwork_init_zero {"", 0, 0, 0}
@@ -1439,6 +1464,11 @@ extern "C" {
 #define moonbase_commander_v1_Settings_raw_measurements_tag 7
 #define moonbase_commander_v1_Settings_device_name_tag 8
 #define moonbase_commander_v1_Settings_theme_tag 9
+#define moonbase_commander_v1_Settings_deck_idle_tag 10
+#define moonbase_commander_v1_Settings_deck_idle_minutes_tag 11
+#define moonbase_commander_v1_Settings_deck_shows_percent_tag 12
+#define moonbase_commander_v1_Settings_deck_shows_time_tag 13
+#define moonbase_commander_v1_Settings_deck_shows_speed_tag 14
 #define moonbase_commander_v1_FaderCalibrate_control_tag 1
 #define moonbase_commander_v1_FactoryReset_keep_pairings_tag 1
 #define moonbase_commander_v1_WifiNetwork_ssid_tag 1
@@ -1939,7 +1969,12 @@ X(a, STATIC,   OPTIONAL, BOOL,     deck_full_charge,   5) \
 X(a, STATIC,   OPTIONAL, UINT32,   deck_sleep_minutes,   6) \
 X(a, STATIC,   OPTIONAL, BOOL,     raw_measurements,   7) \
 X(a, STATIC,   OPTIONAL, STRING,   device_name,       8) \
-X(a, STATIC,   OPTIONAL, UENUM,    theme,             9)
+X(a, STATIC,   OPTIONAL, UENUM,    theme,             9) \
+X(a, STATIC,   OPTIONAL, UENUM,    deck_idle,        10) \
+X(a, STATIC,   OPTIONAL, UINT32,   deck_idle_minutes,  11) \
+X(a, STATIC,   OPTIONAL, BOOL,     deck_shows_percent,  12) \
+X(a, STATIC,   OPTIONAL, BOOL,     deck_shows_time,  13) \
+X(a, STATIC,   OPTIONAL, BOOL,     deck_shows_speed,  14)
 #define moonbase_commander_v1_Settings_CALLBACK NULL
 #define moonbase_commander_v1_Settings_DEFAULT NULL
 
@@ -2332,7 +2367,7 @@ extern const pb_msgdesc_t moonbase_commander_v1_CommanderMessage_msg;
 #define moonbase_commander_v1_Result_size        14
 #define moonbase_commander_v1_RouteSettings_size 24
 #define moonbase_commander_v1_SessionState_size  472
-#define moonbase_commander_v1_Settings_size      58
+#define moonbase_commander_v1_Settings_size      72
 #define moonbase_commander_v1_StateUpdate_size   2304
 #define moonbase_commander_v1_TransferBegin_size 94
 #define moonbase_commander_v1_TransferEnd_size   8

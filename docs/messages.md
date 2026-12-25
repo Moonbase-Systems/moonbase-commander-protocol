@@ -89,6 +89,7 @@ Obraz idzie transferem z `FirmwareImage`. `FirmwareInstall` wgrywa go do wskazan
 
 - `Settings`: zapisywane są tylko pola obecne w wiadomości. Urządzenie odpowiada wszystkimi.
 - `Settings.theme`: motyw ekranu 7" i twarzy klawiszy. Ciemny (domyślny), jasny albo `THEME_HOST`, czyli jak w Studio. Studio podaje swój motyw w `SessionState.host_theme`, w pierwszym stanie po połączeniu i po każdej zmianie. Bez łącza zostaje ostatnio użyty.
+- `Settings.deck_idle`: co robią klawisze decka, który nie ma hosta i nikt go nie używa przez `deck_idle_minutes` minut: gasną (domyślnie, po 2 minutach), przygasają albo świecą dalej. Klawisz, zmiana zasilania i host przywracają jasność. `deck_shows_percent`, `deck_shows_time` i `deck_shows_speed` wybierają, co taki deck pokazuje obok stanu ogniwa: procent, szacowany czas i klasę szybkości ładowania.
 - `FaderCalibrate`, `FactoryReset`.
 - `WifiScan`, `WifiJoin`, `WifiForget`, `WifiStatus`, `RouteSettings`. `WifiJoin` niesie hasło, więc jest dozwolone tylko po kablu i w sesji szyfrowanej. Urządzenie nigdy nie odsyła hasła.
 - `PairingOffer`: klucz publiczny P-256 i nazwa, po kablu, w obu kierunkach. `PairingStatus` podaje stan i czas do końca. `PairingList` i `PairingRemove` służą do przeglądania i usuwania parowań.

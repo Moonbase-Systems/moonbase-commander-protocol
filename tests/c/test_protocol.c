@@ -126,6 +126,13 @@ static void check_fields(void) {
         fail("settings fields");
     }
     free(frame);
+    if (!open_message("settings_deck", &frame, &body, &len, &flags, &seq) ||
+        g_message.body.settings.deck_idle != moonbase_commander_v1_DeckIdle_DECK_IDLE_DIM || !g_message.body.settings.has_deck_idle_minutes ||
+        g_message.body.settings.deck_idle_minutes != 0 || !g_message.body.settings.has_deck_shows_time || g_message.body.settings.deck_shows_time ||
+        !g_message.body.settings.deck_shows_speed) {
+        fail("settings of the deck");
+    }
+    free(frame);
     if (!open_message("hello_unknown_field", &frame, &body, &len, &flags, &seq) ||
         g_message.which_body != moonbase_commander_v1_CommanderMessage_hello_tag ||
         strcmp(g_message.body.hello.name, "Commander") != 0) {

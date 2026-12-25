@@ -4,6 +4,7 @@ import {
   BatteryState,
   ChargeSpeed,
   ControlKind,
+  DeckIdle,
   Edge,
   FADER_POSITION_MAX,
   FileFormat,
@@ -90,6 +91,11 @@ function defaultSettings(): Settings {
     rawMeasurements: false,
     deviceName: "Commander",
     theme: Theme.DARK,
+    deckIdle: DeckIdle.DARK,
+    deckIdleMinutes: 2,
+    deckShowsPercent: true,
+    deckShowsTime: true,
+    deckShowsSpeed: true,
   });
 }
 

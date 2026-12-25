@@ -672,6 +672,14 @@ enum Language {
 }
 
 // Only the fields that are present are written. The device answers with all of them.
+// What the keys of a deck do while they have no host and nobody uses them.
+enum DeckIdle {
+  DECK_IDLE_UNSPECIFIED = 0;
+  DECK_IDLE_DARK = 1;
+  DECK_IDLE_DIM = 2;
+  DECK_IDLE_BRIGHT = 3;
+}
+
 message Settings {
   optional uint32 brightness_percent = 1;
   optional bool brightness_auto = 2;
@@ -682,6 +690,13 @@ message Settings {
   optional bool raw_measurements = 7;
   optional string device_name = 8;
   optional Theme theme = 9;
+  optional DeckIdle deck_idle = 10;
+  // 0 = at once
+  optional uint32 deck_idle_minutes = 11;
+  // On the keys of a deck without a host, next to its state
+  optional bool deck_shows_percent = 12;
+  optional bool deck_shows_time = 13;
+  optional bool deck_shows_speed = 14;
 }
 
 message FaderCalibrate {
