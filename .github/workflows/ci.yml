@@ -62,6 +62,38 @@ jobs:
           dart analyze --fatal-infos
           dart test
 
+  # Both C components build and link in ESP-IDF.
+  esp-idf:
+    name: esp-idf ${{ matrix.target }}
+    runs-on: ${{ vars.CI_RUNNER_X64 || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    container:
+      image: espressif/idf:v6.1.1
+      options: --user root
+    env:
+      HOME: /root
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [esp32p4, esp32s3]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          . "$IDF_PATH/export.sh" >/dev/null
+          set -o pipefail
+          idf.py -C tests/idf -B build/idf -DIDF_TARGET=${{ matrix.target }} -DSDKCONFIG=build/idf/sdkconfig build 2>&1 | tee /tmp/build.log
+          ! grep -E "warning:" /tmp/build.log
+      # The container runs as root. Its files would break the checkout of the next job on a self-hosted runner.
+      - name: Empty the workspace
+        if: always()
+        working-directory: /
+        run: find "$GITHUB_WORKSPACE" -mindepth 1 -delete
+
   # The browser needs system libraries that the self-hosted runner does not have, so it comes in a container.
   # The tag has to be the version of @playwright/test in pnpm-lock.yaml.
   browser:

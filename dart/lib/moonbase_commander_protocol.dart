@@ -3,6 +3,7 @@ library;
 
 export 'src/envelope.dart';
 export 'src/gen/protocol.pb.dart';
+export 'src/secure.dart' hide EphemeralKey;
 export 'src/stream.dart';
 export 'src/transfer.dart';
 

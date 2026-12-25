@@ -8,9 +8,10 @@
     "preinstall": "npx only-allow pnpm",
     "dev": "pnpm --filter sandbox dev",
     "gen": "tools/gen.sh",
-    "test": "pnpm --filter @moonbase/commander-protocol test && pnpm test:c",
+    "test": "pnpm --filter @moonbase/commander-protocol test && pnpm test:c && pnpm test:c-session",
     "typecheck": "pnpm -r typecheck",
     "test:c": "cmake -S tests/c -B build/tests && cmake --build build/tests && ctest --test-dir build/tests --output-on-failure",
+    "test:c-session": "cmake -S tests/c-session -B build/tests-session && cmake --build build/tests-session --parallel 4 && ctest --test-dir build/tests-session --output-on-failure",
     "vectors": "pnpm --filter @moonbase/commander-protocol vectors",
     "e2e": "pnpm --filter sandbox e2e",
     "check": "tools/check-vectors.sh"

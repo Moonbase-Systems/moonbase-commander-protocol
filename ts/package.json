@@ -11,6 +11,7 @@
     "src",
     "!src/**/*.test.ts",
     "!src/cases.ts",
+    "!src/secure-cases.ts",
     "!src/write-vectors.ts"
   ],
   "scripts": {
