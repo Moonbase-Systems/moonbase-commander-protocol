@@ -30,12 +30,14 @@ Projekcja jest stratna i dotyczy tylko trzech zdarzeń. Kanał MIDI to 0 (kanał
 | klawisz decka `n` w górę | Note Off | 36 + `n` | 0 |
 | klawisz modułu głównego `n` w dół, `n` = 0..7 | Note On | 45 + `n` | 127 |
 | klawisz modułu głównego `n` w górę | Note Off | 45 + `n` | 0 |
+| klawisz encoder-decka `n` w dół, `n` = 0..2 | Note On | 53 + `n` | 127 |
+| klawisz encoder-decka `n` w górę | Note Off | 53 + `n` | 0 |
 | enkoder `n`, `n` = 0..15 | CC | 16 + `n` | wartość 0..127, liczona z `delta` w urządzeniu |
 | fader `n`, `n` = 0..7 | CC | 32 + `n` | `position >> 7` |
 
 Pozycja fadera na łączu szeregowym ma zakres 0..16383. MIDI zostawia z niej siedem najstarszych bitów. Indeks poza zakresem nie dostaje komunikatu.
 
-MIDI idzie zawsze, także przy otwartym Studio. Klawisz, który na wciśnięcie albo przytrzymanie ma akcję samego urządzenia (`PROFILE` i dalsze w `ActionKind`: profil, strona klawiszy, bank enkoderów, układ sesji, widok ekranu, jasność), nie wysyła MIDI. Note Off dostaje każdy klawisz, który wysłał Note On, także gdy profil zmienił się w trakcie wciśnięcia. Klawisze encoder-decka nie mają numerów.
+MIDI idzie zawsze, także przy otwartym Studio. Klawisz, który na wciśnięcie albo przytrzymanie ma akcję samego urządzenia (`PROFILE` i dalsze w `ActionKind`: profil, strona klawiszy, bank enkoderów, układ sesji, widok ekranu, jasność), nie wysyła MIDI. Note Off dostaje każdy klawisz, który wysłał Note On, także gdy profil zmienił się w trakcie wciśnięcia.
 
 Projekcja działa w jedną stronę. Urządzenie nie czyta MIDI, więc inny program nie zmieni ekranów, diod ani fadera.
 

@@ -8,10 +8,12 @@
 
 #define MB_MIDI_KEY_NOTE_BASE 36u      /* keys of the deck */
 #define MB_MIDI_CORE_KEY_NOTE_BASE 45u /* keys of the core */
+#define MB_MIDI_ENCODER_DECK_KEY_NOTE_BASE 53u /* keys of the encoder deck */
 #define MB_MIDI_ENCODER_CC_BASE 16u
 #define MB_MIDI_FADER_CC_BASE 32u
 #define MB_MIDI_KEY_MAX 8u
 #define MB_MIDI_CORE_KEY_MAX 7u
+#define MB_MIDI_ENCODER_DECK_KEY_MAX 2u
 #define MB_MIDI_ENCODER_MAX 15u
 #define MB_MIDI_FADER_MAX 7u
 #define MB_MIDI_FADER_POSITION_MAX 16383u
@@ -32,6 +34,7 @@ typedef struct {
 
 bool mb_midi_map_key(uint8_t index, bool down, mb_midi_event_t *out);
 bool mb_midi_map_core_key(uint8_t index, bool down, mb_midi_event_t *out);
+bool mb_midi_map_encoder_deck_key(uint8_t index, bool down, mb_midi_event_t *out);
 /* True for an ActionKind that the device does itself, such as another profile. A key with one of them, on a press or on
  * a hold, sends no MIDI. */
 bool mb_midi_is_device_action(int action_kind);

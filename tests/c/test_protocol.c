@@ -322,6 +322,16 @@ static void check_midi(void) {
     if (mb_midi_map_core_key(8, true, &event)) {
         fail("midi core key range");
     }
+    for (uint8_t index = 0; index <= MB_MIDI_ENCODER_DECK_KEY_MAX; index++) {
+        if (!mb_midi_map_encoder_deck_key(index, false, &event) || event.kind != MB_MIDI_NOTE_OFF || event.number != (uint8_t)(53 + index) ||
+            !mb_midi_map_encoder_deck_key(index, true, &event) || event.kind != MB_MIDI_NOTE_ON || event.value != 127) {
+            fail("midi encoder deck key");
+            return;
+        }
+    }
+    if (mb_midi_map_encoder_deck_key(3, true, &event)) {
+        fail("midi encoder deck key range");
+    }
     for (int kind = _moonbase_commander_v1_ActionKind_MIN; kind <= _moonbase_commander_v1_ActionKind_MAX; kind++) {
         /* the group of protocol.proto that the device does itself; a new action in it has to be added */
         if (mb_midi_is_device_action(kind) != (kind >= moonbase_commander_v1_ActionKind_ACTION_KIND_PROFILE)) {

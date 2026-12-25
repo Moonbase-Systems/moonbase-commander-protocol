@@ -4,10 +4,13 @@ import { ActionKind } from "./gen/protocol_pb.js";
 export const KEY_NOTE_BASE = 36;
 /** Keys of the core */
 export const CORE_KEY_NOTE_BASE = 45;
+/** Keys of the encoder deck */
+export const ENCODER_DECK_KEY_NOTE_BASE = 53;
 export const ENCODER_CC_BASE = 16;
 export const FADER_CC_BASE = 32;
 export const KEY_MAX = 8;
 export const CORE_KEY_MAX = 7;
+export const ENCODER_DECK_KEY_MAX = 2;
 export const ENCODER_MAX = 15;
 export const FADER_MAX = 7;
 export const FADER_POSITION_MAX = 16383;
@@ -33,6 +36,10 @@ export function mapKey(index: number, down: boolean): MidiEvent | null {
 
 export function mapCoreKey(index: number, down: boolean): MidiEvent | null {
   return index < 0 || index > CORE_KEY_MAX ? null : note(CORE_KEY_NOTE_BASE + index, down);
+}
+
+export function mapEncoderDeckKey(index: number, down: boolean): MidiEvent | null {
+  return index < 0 || index > ENCODER_DECK_KEY_MAX ? null : note(ENCODER_DECK_KEY_NOTE_BASE + index, down);
 }
 
 const DEVICE_ACTIONS = new Set([
