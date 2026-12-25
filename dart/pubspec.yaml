@@ -1,6 +1,6 @@
 name: moonbase_commander_protocol
 description: Moonbase Commander host protocol (envelope, stream, transfers and Protobuf messages).
-version: 0.2.0
+version: 0.2.1
 publish_to: none
 
 environment:

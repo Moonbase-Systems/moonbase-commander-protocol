@@ -1,10 +1,17 @@
 {
   "name": "@moonbase/commander-protocol",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./virtual": "./src/virtual/index.ts"
   },
+  "files": [
+    "src",
+    "!src/**/*.test.ts",
+    "!src/cases.ts",
+    "!src/write-vectors.ts"
+  ],
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p .",

@@ -42,7 +42,7 @@ import {
   type SessionState,
   type Settings,
   type TransferBegin,
-} from "@moonbase/commander-protocol";
+} from "../index.js";
 import { fullKit, uidText } from "./kit.js";
 import { factoryProfile, profileFits } from "./profile.js";
 
