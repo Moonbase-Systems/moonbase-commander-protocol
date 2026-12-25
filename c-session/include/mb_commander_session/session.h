@@ -115,6 +115,22 @@ mb_secure_status_t mb_secure_app_answer(mb_secure_t *session, const uint8_t *mes
 /* The session is open after MB_SECURE_OK. */
 mb_secure_status_t mb_secure_app_finish(mb_secure_t *session, const uint8_t *message, size_t length);
 
+/* ---- Pairing on the cable ----
+ *
+ * No session: the public keys go in PairingOffer, and both sides get the same long-term key for later sessions.
+ * *private_key is 0 before the start. Afterwards it is a key in PSA Crypto until finish or cancel. */
+
+mb_secure_status_t mb_secure_cable_start(uint32_t *private_key, uint8_t public_key[MB_SECURE_PUBLIC_KEY_SIZE]);
+
+/* Both public keys, the own one included. MB_SECURE_ERR_FORMAT: the key of the other side is not on the curve. */
+mb_secure_status_t mb_secure_cable_finish(uint32_t *private_key, bool is_device,
+                                          const uint8_t app_public_key[MB_SECURE_PUBLIC_KEY_SIZE],
+                                          const uint8_t device_public_key[MB_SECURE_PUBLIC_KEY_SIZE],
+                                          uint8_t key_id[MB_SECURE_KEY_ID_SIZE],
+                                          uint8_t key[MB_SECURE_LONG_TERM_SIZE]);
+
+void mb_secure_cable_cancel(uint32_t *private_key);
+
 /* ---- Both ---- */
 
 /* The key for the next sessions. Only once, in an open session that began with a token or a QR secret. */

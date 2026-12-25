@@ -23,7 +23,7 @@ Uint8List flipped(Uint8List bytes, int at, [int bit = 1]) => Uint8List.fromList(
 
 /// The fixed key pair of a vector. The public half comes from its hello.
 Future<EphemeralKey> fixedKey(String handshake, String side) async {
-  final hello = load('${handshake}_${side}_hello');
+  final hello = load('${handshake}_${side}_${handshake == 'cable' ? 'public' : 'hello'}');
   final publicKey = hello.sublist(hello.length - 65);
   String url(List<int> bytes) => base64Url.encode(bytes).replaceAll('=', '');
   final privateKey = await EcdhPrivateKey.importJsonWebKey({
@@ -70,6 +70,22 @@ Future<({SecureChannel app, SecureChannel device})> connect() async {
 }
 
 void main() {
+  test('the pairing on the cable gives both sides the key of the vectors', () async {
+    final app = await CablePairing.start(isDevice: false, ephemeral: await fixedKey('cable', 'app'));
+    final device = await CablePairing.start(isDevice: true, ephemeral: await fixedKey('cable', 'device'));
+    final keys = [await app.finish(device.publicKey), await device.finish(app.publicKey)];
+    for (final key in keys) {
+      expect(key.bytes, load('cable_long_term_key'));
+      expect(key.id, load('cable_long_term_id'));
+    }
+    await expectLater(app.finish(device.publicKey), refuses(SecureErrorReason.state));
+    final good = device.publicKey;
+    for (final bad in [good.sublist(0, 64), flipped(good, 0, 6), flipped(good, 40)]) {
+      final side = await CablePairing.start(isDevice: false);
+      await expectLater(side.finish(bad), refuses(SecureErrorReason.format));
+    }
+  });
+
   test('handshakes give the bytes of the vectors', () async {
     final first = await openVector('token', token);
     for (final key in [first.app.longTerm!, first.device.longTerm!]) {

@@ -92,7 +92,7 @@ Obraz idzie transferem z `FirmwareImage`. `FirmwareInstall` wgrywa go do wskazan
 - `Settings.deck_idle`: co robią klawisze decka, który nie ma hosta i nikt go nie używa przez `deck_idle_minutes` minut: gasną (domyślnie, po 2 minutach), przygasają albo świecą dalej. Klawisz, zmiana zasilania i host przywracają jasność. `deck_shows_percent`, `deck_shows_time` i `deck_shows_speed` wybierają, co taki deck pokazuje obok stanu ogniwa: procent, szacowany czas i klasę szybkości ładowania.
 - `FaderCalibrate`, `FactoryReset`.
 - `WifiScan`, `WifiJoin`, `WifiForget`, `WifiStatus`, `RouteSettings`. `WifiJoin` niesie hasło, więc jest dozwolone tylko po kablu i w sesji szyfrowanej. Urządzenie nigdy nie odsyła hasła.
-- `PairingOffer`: klucz publiczny P-256 i nazwa, po kablu, w obu kierunkach. `PairingStatus` podaje stan i czas do końca. `PairingList` i `PairingRemove` służą do przeglądania i usuwania parowań.
+- `PairingOffer`: klucz publiczny P-256 i nazwa, tylko po kablu, w obu kierunkach. Przebieg i klucz opisuje [session.md](./session.md). Urządzenie odmawia przez `BAD_VALUE` (zły klucz), `NO_SPACE` (jest już 8 parowań) albo `NOT_ALLOWED` (łącze inne niż kabel). `PairingStatus` podaje stan i czas do końca. `PairingList` i `PairingRemove` służą do przeglądania i usuwania parowań.
 
 ## Diagnostyka
 

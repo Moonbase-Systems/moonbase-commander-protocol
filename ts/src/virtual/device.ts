@@ -29,6 +29,7 @@ import {
   ResultCode,
   Role,
   SettingsSchema,
+  startCablePairing,
   Theme,
   UpdateState,
   textBytes,
@@ -409,7 +410,7 @@ export class VirtualCommander {
         answer(ResultCode.OK);
         break;
       case "pairingOffer":
-        this.pair(body.value.publicKey, body.value.name, answer);
+        void this.pair(body.value.publicKey, body.value.name, answer);
         break;
       case "pairingRemove":
         answer(this.pairings.delete(uidText(body.value.id)) ? ResultCode.OK : ResultCode.NOT_FOUND);
@@ -504,24 +505,26 @@ export class VirtualCommander {
     this.activate(1);
   }
 
-  private pair(publicKey: Uint8Array, name: string, answer: (code: ResultCode) => void): void {
-    if (publicKey.length !== 65 || publicKey[0] !== 4) {
-      answer(ResultCode.BAD_VALUE);
-      return;
-    }
-    const id = publicKey.slice(1, 9);
-    if (!this.pairings.has(uidText(id)) && this.pairings.size >= 8) {
+  /** The keys are real, but nothing opens a session with them: the virtual device is always on its cable. */
+  private async pair(publicKey: Uint8Array, name: string, answer: (code: ResultCode) => void): Promise<void> {
+    if (this.pairings.size >= 8) {
       answer(ResultCode.NO_SPACE);
       return;
     }
+    const pairing = await startCablePairing("device");
+    let id: Uint8Array;
+    try {
+      ({ id } = await pairing.finish(publicKey));
+    } catch {
+      answer(ResultCode.BAD_VALUE);
+      return;
+    }
     answer(ResultCode.OK);
-    // A key in shape only: the virtual device has no encrypted session.
-    const own = new Uint8Array(65).fill(0x56);
-    own[0] = 4;
     this.pairings.set(uidText(id), { id, name, lastSeenMs: BigInt(Date.now()) });
-    this.emit({ case: "pairingOffer", value: { publicKey: own, name: this.settings.deviceName } });
+    this.emit({ case: "pairingOffer", value: { publicKey: pairing.publicKey, name: this.settings.deviceName } });
     this.emit({ case: "pairingStatus", value: { state: PairingState.PAIRED } });
     this.sendPairings();
+    this.changed();
   }
 
   // ---- content ----

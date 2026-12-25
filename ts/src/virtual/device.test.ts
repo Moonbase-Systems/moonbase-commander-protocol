@@ -20,6 +20,7 @@ import {
   type MessageCase,
   type MessageValue,
   type Profile,
+  startCablePairing,
 } from "../index.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { controlKey, VirtualCommander, type VirtualOptions } from "./device.js";
@@ -290,12 +291,14 @@ describe("settings, pairing and firmware", () => {
 
   it("pair on the cable and forget on request", async () => {
     const { host, last } = await connected();
-    const publicKey = new Uint8Array(65).fill(9);
-    expect(await code(host.command({ case: "pairingOffer", value: { publicKey, name: "Studio" } }))).toBe(ResultCode.BAD_VALUE);
-    publicKey[0] = 4;
-    expect(await code(host.command({ case: "pairingOffer", value: { publicKey, name: "Studio" } }))).toBe(ResultCode.OK);
-    expect(last("pairingList")?.pairings).toMatchObject([{ name: "Studio" }]);
-    expect(await code(host.command({ case: "pairingRemove", value: { id: publicKey.slice(1, 9) } }))).toBe(ResultCode.OK);
+    const offer = (publicKey: Uint8Array) => code(host.command({ case: "pairingOffer", value: { publicKey, name: "Studio" } }));
+    expect(await offer(new Uint8Array(65).fill(4))).toBe(ResultCode.BAD_VALUE);
+    const app = await startCablePairing("app");
+    expect(await offer(app.publicKey)).toBe(ResultCode.OK);
+    await later();
+    const { id } = await app.finish(last("pairingOffer")!.publicKey);
+    expect(last("pairingList")?.pairings).toMatchObject([{ name: "Studio", id }]);
+    expect(await code(host.command({ case: "pairingRemove", value: { id } }))).toBe(ResultCode.OK);
     expect(last("pairingList")?.pairings).toEqual([]);
   });
 

@@ -4,6 +4,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  cableSide,
   DELIVERIES,
   deliveryText,
   HANDSHAKES,
@@ -17,7 +18,7 @@ import {
 } from "./secure-cases.js";
 import { hkdfExpand, hkdfExtract, type AppHandshake, type DeviceHandshake, type SecureChannel } from "./secure-core.js";
 import * as published from "./index.js";
-import { importLongTermKey, receiveAppHello, startAppHandshake, type Credential, type SecureErrorReason } from "./index.js";
+import { importLongTermKey, receiveAppHello, startAppHandshake, startCablePairing, type Credential, type SecureErrorReason } from "./index.js";
 
 const vectors = resolve(dirname(fileURLToPath(import.meta.url)), "../../vectors");
 const read = (name: string): Uint8Array => new Uint8Array(readFileSync(resolve(vectors, `${name}.bin`)));
@@ -48,6 +49,38 @@ async function connect(): Promise<{ app: SecureChannel; device: SecureChannel }>
   const opened = await device.confirm(confirmation, true);
   return { app: (await app.finish(opened.confirmation)).channel, device: opened.channel };
 }
+
+describe("pairing on the cable", () => {
+  it("gives both sides the key of the vectors", async () => {
+    const [app, device] = [await cableSide("app"), await cableSide("device")];
+    expect(hex(app.publicKey)).toBe(hex(load("cable_app_public")));
+    expect(hex((await app.finish(device.publicKey)).id)).toBe(hex(load("cable_long_term_id")));
+    expect(hex((await device.finish(app.publicKey)).id)).toBe(hex(load("cable_long_term_id")));
+  });
+
+  it("gives a key that opens a session", async () => {
+    const [app, device] = [await startCablePairing("app"), await startCablePairing("device")];
+    const [appKey, deviceKey] = [await app.finish(device.publicKey), await device.finish(app.publicKey)];
+    expect(appKey.key.extractable).toBe(false);
+    const met = await meet({ auth: "longTerm", key: appKey }, { auth: "longTerm", key: deviceKey });
+    await met.app.finish((await met.device.confirm(met.confirmation, true)).confirmation);
+  });
+
+  it("works once and only with a key on the curve", async () => {
+    const good = load("cable_device_public");
+    const app = await startCablePairing("app");
+    await app.finish(good);
+    await refuses(app.finish(good), "state");
+    for (const bad of [good.slice(0, 64), flipped(good, 0, 6), flipped(good, 40)]) {
+      await refuses((await startCablePairing("app")).finish(bad), "format");
+    }
+  });
+
+  it("gives another key when the offers were changed on the way", async () => {
+    const [app, device, between] = [await startCablePairing("app"), await startCablePairing("device"), await startCablePairing("app")];
+    expect(hex((await app.finish(between.publicKey)).id)).not.toBe(hex((await device.finish(between.publicKey)).id));
+  });
+});
 
 describe("session vectors", () => {
   it("are the committed files, no more and no less", async () => {
