@@ -963,6 +963,33 @@ class Language extends $pb.ProtobufEnum {
   const Language._(super.value, super.name);
 }
 
+/// Only the fields that are present are written. The device answers with all of them.
+/// What the keys of a deck do while they have no host and nobody uses them.
+class DeckIdle extends $pb.ProtobufEnum {
+  static const DeckIdle DECK_IDLE_UNSPECIFIED =
+      DeckIdle._(0, _omitEnumNames ? '' : 'DECK_IDLE_UNSPECIFIED');
+  static const DeckIdle DECK_IDLE_DARK =
+      DeckIdle._(1, _omitEnumNames ? '' : 'DECK_IDLE_DARK');
+  static const DeckIdle DECK_IDLE_DIM =
+      DeckIdle._(2, _omitEnumNames ? '' : 'DECK_IDLE_DIM');
+  static const DeckIdle DECK_IDLE_BRIGHT =
+      DeckIdle._(3, _omitEnumNames ? '' : 'DECK_IDLE_BRIGHT');
+
+  static const $core.List<DeckIdle> values = <DeckIdle>[
+    DECK_IDLE_UNSPECIFIED,
+    DECK_IDLE_DARK,
+    DECK_IDLE_DIM,
+    DECK_IDLE_BRIGHT,
+  ];
+
+  static final $core.List<DeckIdle?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 3);
+  static DeckIdle? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const DeckIdle._(super.value, super.name);
+}
+
 class LinkRoute extends $pb.ProtobufEnum {
   static const LinkRoute LINK_ROUTE_UNSPECIFIED =
       LinkRoute._(0, _omitEnumNames ? '' : 'LINK_ROUTE_UNSPECIFIED');

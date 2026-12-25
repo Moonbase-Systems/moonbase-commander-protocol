@@ -6,6 +6,7 @@ import {
   ChargeSpeed,
   CommanderMessageSchema,
   ControlKind,
+  DeckIdle,
   Curve,
   DirectorMode,
   Edge,
@@ -385,6 +386,13 @@ const bodies: Array<[string, Body]> = [
         crcErrors: 1,
         modules: [{ moduleUid: strip, frames: 90000, crcErrors: 2, retries: 2 }],
       },
+    },
+  ],
+  [
+    "settings_deck",
+    {
+      case: "settings",
+      value: { deckIdle: DeckIdle.DIM, deckIdleMinutes: 0, deckShowsPercent: true, deckShowsTime: false, deckShowsSpeed: true },
     },
   ],
 ];

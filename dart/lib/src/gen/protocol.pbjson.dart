@@ -607,6 +607,22 @@ final $typed_data.Uint8List languageDescriptor = $convert.base64Decode(
     'CghMYW5ndWFnZRIYChRMQU5HVUFHRV9VTlNQRUNJRklFRBAAEhMKD0xBTkdVQUdFX1BPTElTSB'
     'ABEhQKEExBTkdVQUdFX0VOR0xJU0gQAg==');
 
+@$core.Deprecated('Use deckIdleDescriptor instead')
+const DeckIdle$json = {
+  '1': 'DeckIdle',
+  '2': [
+    {'1': 'DECK_IDLE_UNSPECIFIED', '2': 0},
+    {'1': 'DECK_IDLE_DARK', '2': 1},
+    {'1': 'DECK_IDLE_DIM', '2': 2},
+    {'1': 'DECK_IDLE_BRIGHT', '2': 3},
+  ],
+};
+
+/// Descriptor for `DeckIdle`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List deckIdleDescriptor = $convert.base64Decode(
+    'CghEZWNrSWRsZRIZChVERUNLX0lETEVfVU5TUEVDSUZJRUQQABISCg5ERUNLX0lETEVfREFSSx'
+    'ABEhEKDURFQ0tfSURMRV9ESU0QAhIUChBERUNLX0lETEVfQlJJR0hUEAM=');
+
 @$core.Deprecated('Use linkRouteDescriptor instead')
 const LinkRoute$json = {
   '1': 'LinkRoute',
@@ -2000,6 +2016,52 @@ const Settings$json = {
       '10': 'theme',
       '17': true
     },
+    {
+      '1': 'deck_idle',
+      '3': 10,
+      '4': 1,
+      '5': 14,
+      '6': '.moonbase.commander.v1.DeckIdle',
+      '9': 9,
+      '10': 'deckIdle',
+      '17': true
+    },
+    {
+      '1': 'deck_idle_minutes',
+      '3': 11,
+      '4': 1,
+      '5': 13,
+      '9': 10,
+      '10': 'deckIdleMinutes',
+      '17': true
+    },
+    {
+      '1': 'deck_shows_percent',
+      '3': 12,
+      '4': 1,
+      '5': 8,
+      '9': 11,
+      '10': 'deckShowsPercent',
+      '17': true
+    },
+    {
+      '1': 'deck_shows_time',
+      '3': 13,
+      '4': 1,
+      '5': 8,
+      '9': 12,
+      '10': 'deckShowsTime',
+      '17': true
+    },
+    {
+      '1': 'deck_shows_speed',
+      '3': 14,
+      '4': 1,
+      '5': 8,
+      '9': 13,
+      '10': 'deckShowsSpeed',
+      '17': true
+    },
   ],
   '8': [
     {'1': '_brightness_percent'},
@@ -2011,6 +2073,11 @@ const Settings$json = {
     {'1': '_raw_measurements'},
     {'1': '_device_name'},
     {'1': '_theme'},
+    {'1': '_deck_idle'},
+    {'1': '_deck_idle_minutes'},
+    {'1': '_deck_shows_percent'},
+    {'1': '_deck_shows_time'},
+    {'1': '_deck_shows_speed'},
   ],
 };
 
@@ -2024,9 +2091,16 @@ final $typed_data.Uint8List settingsDescriptor = $convert.base64Decode(
     '1IBVIQZGVja1NsZWVwTWludXRlc4gBARIuChByYXdfbWVhc3VyZW1lbnRzGAcgASgISAZSD3Jh'
     'd01lYXN1cmVtZW50c4gBARIkCgtkZXZpY2VfbmFtZRgIIAEoCUgHUgpkZXZpY2VOYW1liAEBEj'
     'cKBXRoZW1lGAkgASgOMhwubW9vbmJhc2UuY29tbWFuZGVyLnYxLlRoZW1lSAhSBXRoZW1liAEB'
-    'QhUKE19icmlnaHRuZXNzX3BlcmNlbnRCEgoQX2JyaWdodG5lc3NfYXV0b0IJCgdfc291bmRzQg'
-    'sKCV9sYW5ndWFnZUITChFfZGVja19mdWxsX2NoYXJnZUIVChNfZGVja19zbGVlcF9taW51dGVz'
-    'QhMKEV9yYXdfbWVhc3VyZW1lbnRzQg4KDF9kZXZpY2VfbmFtZUIICgZfdGhlbWU=');
+    'EkEKCWRlY2tfaWRsZRgKIAEoDjIfLm1vb25iYXNlLmNvbW1hbmRlci52MS5EZWNrSWRsZUgJUg'
+    'hkZWNrSWRsZYgBARIvChFkZWNrX2lkbGVfbWludXRlcxgLIAEoDUgKUg9kZWNrSWRsZU1pbnV0'
+    'ZXOIAQESMQoSZGVja19zaG93c19wZXJjZW50GAwgASgISAtSEGRlY2tTaG93c1BlcmNlbnSIAQ'
+    'ESKwoPZGVja19zaG93c190aW1lGA0gASgISAxSDWRlY2tTaG93c1RpbWWIAQESLQoQZGVja19z'
+    'aG93c19zcGVlZBgOIAEoCEgNUg5kZWNrU2hvd3NTcGVlZIgBAUIVChNfYnJpZ2h0bmVzc19wZX'
+    'JjZW50QhIKEF9icmlnaHRuZXNzX2F1dG9CCQoHX3NvdW5kc0ILCglfbGFuZ3VhZ2VCEwoRX2Rl'
+    'Y2tfZnVsbF9jaGFyZ2VCFQoTX2RlY2tfc2xlZXBfbWludXRlc0ITChFfcmF3X21lYXN1cmVtZW'
+    '50c0IOCgxfZGV2aWNlX25hbWVCCAoGX3RoZW1lQgwKCl9kZWNrX2lkbGVCFAoSX2RlY2tfaWRs'
+    'ZV9taW51dGVzQhUKE19kZWNrX3Nob3dzX3BlcmNlbnRCEgoQX2RlY2tfc2hvd3NfdGltZUITCh'
+    'FfZGVja19zaG93c19zcGVlZA==');
 
 @$core.Deprecated('Use faderCalibrateDescriptor instead')
 const FaderCalibrate$json = {

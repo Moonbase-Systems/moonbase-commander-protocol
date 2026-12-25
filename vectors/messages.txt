@@ -43,3 +43,4 @@ pairing_status
 pairing_list
 pairing_remove
 diagnostics
+settings_deck
