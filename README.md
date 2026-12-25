@@ -14,10 +14,11 @@ Dokumenty:
 - [docs/messages.md](docs/messages.md) — katalog wiadomości
 - [docs/modes.md](docs/modes.md) — Serial, MIDI, Wi-Fi
 - [docs/session.md](docs/session.md) — sesja szyfrowana na drogach Wi-Fi i po Bluetooth
+- [docs/fader-buddy.md](docs/fader-buddy.md) — ramka I2C płytki FaderBuddy
 
 MIDI Class-Compliant nie używa tego schematu. Tablica projekcji jest w dokumencie trybów.
 
-Poza repozytorium zostają magistrala I2C na pogo, protokół FaderBuddy i NDEF.
+Poza repozytorium zostają magistrala I2C na pogo i NDEF. Kod ramki FaderBuddy jest w repozytorium jej firmware, tu jest sam opis.
 
 ## Układ
 

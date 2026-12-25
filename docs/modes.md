@@ -44,7 +44,7 @@ Ta droga świadomie nie niesie żadnej innej wiadomości z katalogu. Brak mapowa
 ## Poza tym repozytorium
 
 - Magistrala I2C na pogo między ESP32-P4 a RP2040, razem z CRC tej magistrali (ten sam CRC-16/CCITT-FALSE co koperta, liczony też z adresu I2C).
-- Lokalny I2C płytki FaderBuddy, protokół v5, adres `0x20`, z tym samym CRC-16.
+- Kod lokalnego I2C płytki FaderBuddy. Ramkę opisuje [fader-buddy.md](./fader-buddy.md).
 - Wiadomość NDEF i token parowania (128 bitów, ważny 10 s).
 - Drogi Wi-Fi i wybór drogi: certyfikat WSS urządzenia, sygnalizacja WebRTC, przekaźnik, tryb Bridge.
 - Parowanie Studio kodem na ekranie i kodem QR przez telefon.
