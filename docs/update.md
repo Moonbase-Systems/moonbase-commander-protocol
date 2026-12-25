@@ -17,6 +17,8 @@ Plik `.mbfw` zawiera jeden albo więcej obrazów, jeden za drugim, każdy dla in
 | 16 | podpis | 64 |
 | 80 | obraz | długość |
 
+Obraz modułu z RP2040 (strip, encoder-deck, `bay`) ma w środku obie kopie programu. Host ich nie rozróżnia i wysyła całość.
+
 Liczby są little-endian. Podpis to ECDSA P-256 z SHA-256, `r` i `s` po 32 bajty big-endian, liczony z pierwszych 16 bajtów i całego obrazu. Obrazu dla jednego typu nie da się więc wgrać do innego ani podać za inną wersję.
 
 Host czyta plik (`readUpdateFile` w TypeScript i w Darcie) i wysyła każdy obraz osobno. `TransferBegin` niesie typ, wersję i podpis, a treścią transferu jest sam obraz. Urządzenie samo odtwarza podpisany nagłówek (`mb_update_header` w C). Klucz publiczny jest w firmware. Prywatnego nie ma w żadnym repozytorium.
@@ -25,7 +27,7 @@ Wektory: `vectors/update/set.bin` (dwa obrazy) i `public_key.bin`. Klucz tych po
 
 ## Przebieg
 
-1. Host wysyła obrazy potrzebnych typów. `OK` na końcu transferu znaczy, że podpis jest dobry i obraz czeka w urządzeniu. Zły podpis to `BAD_VALUE`, a trwająca już aktualizacja `BUSY`.
+1. Host wysyła obrazy potrzebnych typów. `OK` na końcu transferu znaczy, że podpis jest dobry i obraz czeka w urządzeniu. Zły podpis to `BAD_VALUE`, a trwająca już aktualizacja `BUSY`. `BUSY` przychodzi też przez pierwsze 10 s po starcie urządzenia, gdy nowa wersja jest jeszcze na próbie. Host ponawia wtedy próbę.
 2. Host wysyła `FirmwareInstall` dla każdego modułu. Cztery stripy `channel` korzystają z jednego obrazu.
 3. Urządzenie odpowiada `OK` i ustawia moduł w kolejce: `FirmwareStatus` ze stanem `WAITING`. Moduły idą po jednym, a to, z czym host rozmawia, na końcu, bo jego restart zrywa łącze.
 4. Każdy moduł przechodzi `WRITING` z procentem, `RESTARTING` i `DONE`, `ROLLED_BACK` albo `FAILED`. `core` i deck podłączony wprost do komputera wysyłają swój wynik po ponownym `Hello`.
