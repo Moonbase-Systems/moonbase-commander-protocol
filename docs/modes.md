@@ -20,18 +20,24 @@ Te same bajty koperty, w środku już zestawionej sesji. Transportem z przegląd
 
 Osobny interfejs USB Class-Compliant. Nie używa Protobufa i nie używa tej koperty.
 
-Numer `n` liczy się w całym rzędzie od lewej do prawej, osobno dla enkoderów i faderów, w kolejności ze spisu zestawu. Klawisze to klawisze decka na bieżącej stronie.
+Numer `n` liczy się w całym rzędzie od lewej do prawej, osobno dla enkoderów i faderów, w kolejności ze spisu zestawu. Klawisze decka to klawisze na bieżącej stronie. Klawisze modułu głównego idą kolejno: sześć nad ekranem od lewej, potem boczny lewy i boczny prawy.
 
 Projekcja jest stratna i dotyczy tylko trzech zdarzeń. Kanał MIDI to 0 (kanał 1 w numeracji od jeden).
 
 | Zdarzenie | Komunikat | Numer | Wartość |
 |---|---|---|---|
-| klawisz `n` w dół, `n` = 0..8 | Note On | 36 + `n` | 127 |
-| klawisz `n` w górę | Note Off | 36 + `n` | 0 |
+| klawisz decka `n` w dół, `n` = 0..8 | Note On | 36 + `n` | 127 |
+| klawisz decka `n` w górę | Note Off | 36 + `n` | 0 |
+| klawisz modułu głównego `n` w dół, `n` = 0..7 | Note On | 45 + `n` | 127 |
+| klawisz modułu głównego `n` w górę | Note Off | 45 + `n` | 0 |
 | enkoder `n`, `n` = 0..15 | CC | 16 + `n` | wartość 0..127, liczona z `delta` w urządzeniu |
 | fader `n`, `n` = 0..7 | CC | 32 + `n` | `position >> 7` |
 
 Pozycja fadera na łączu szeregowym ma zakres 0..16383. MIDI zostawia z niej siedem najstarszych bitów. Indeks poza zakresem nie dostaje komunikatu.
+
+MIDI idzie zawsze, także przy otwartym Studio. Klawisz, który na wciśnięcie albo przytrzymanie ma akcję samego urządzenia (`PROFILE` i dalsze w `ActionKind`: profil, strona klawiszy, bank enkoderów, układ sesji, widok ekranu, jasność), nie wysyła MIDI. Note Off dostaje każdy klawisz, który wysłał Note On, także gdy profil zmienił się w trakcie wciśnięcia. Klawisze encoder-decka nie mają numerów.
+
+Projekcja działa w jedną stronę. Urządzenie nie czyta MIDI, więc inny program nie zmieni ekranów, diod ani fadera.
 
 Ta droga świadomie nie niesie żadnej innej wiadomości z katalogu. Brak mapowania nie zamienia się w cichy CC.
 

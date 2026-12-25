@@ -25,6 +25,10 @@ test("controls of the device reach the host", async ({ page }) => {
   await page.getByTestId("DECK-1-key-0").click();
   await expect(page.getByTestId("log")).toContainText("keyEvent");
   await expect(page.getByTestId("midi-line")).toHaveText("Note 36");
+  await page.getByTestId("CORE-0-key-6").click();
+  await expect(page.getByTestId("midi-line")).toHaveText("Note 51");
+  await page.getByTestId("CORE-0-key-7").click(); // another view of its own screen
+  await expect(page.getByTestId("midi-line")).toHaveText("Ten klawisz nie idzie przez MIDI.");
   await page.getByTestId("STRIP_MASTER-1-encoder-0").click();
   await expect(page.getByTestId("log")).toContainText("encoderEvent");
   await expect(page.getByTestId("midi-line")).toHaveText("CC 20");
