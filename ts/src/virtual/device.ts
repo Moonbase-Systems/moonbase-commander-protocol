@@ -556,7 +556,10 @@ export class VirtualCommander {
       case "still":
         return this.deck === undefined ? ResultCode.NOT_FOUND : ResultCode.OK;
       case "firmware":
-        return this.onAir ? ResultCode.ON_AIR : ResultCode.OK;
+        if (this.onAir) {
+          return ResultCode.ON_AIR;
+        }
+        return this.updates.length === 0 ? ResultCode.OK : ResultCode.BUSY;
       default:
         return ResultCode.BAD_VALUE;
     }
@@ -647,6 +650,11 @@ export class VirtualCommander {
     const update =
       this.updates.find(({ uid }) => this.module(uid)?.type !== ModuleType.CORE) ?? this.updates[0];
     if (update === undefined) {
+      this.images.clear();
+      return;
+    }
+    if (this.onAir) {
+      setTimeout(() => this.nextUpdate(), this.updateStepMs);
       return;
     }
     const { uid, fwVersion } = update;
