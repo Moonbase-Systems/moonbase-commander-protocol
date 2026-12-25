@@ -317,4 +317,19 @@ describe("settings, pairing and firmware", () => {
       state: ModuleState.READY,
     });
   });
+
+  it("go on with an update when a waiting module is taken out", async () => {
+    const { host, device, all } = await connected();
+    const image = { case: "firmware" as const, value: { moduleType: ModuleType.STRIP_CHANNEL, fwVersion: 0x000300 } };
+    expect(await code(host.transfer(image, new Uint8Array(5000)).done)).toBe(ResultCode.OK);
+    const channels = device.inventory.filter((module) => module.type === ModuleType.STRIP_CHANNEL).map((module) => module.uid);
+    for (const moduleUid of channels) {
+      expect(await code(host.command({ case: "firmwareInstall", value: { moduleUid, fwVersion: 0x000300 } }))).toBe(ResultCode.OK);
+    }
+    device.detach(channels[1]!);
+    const lastOf = (uid?: Uint8Array) => all("firmwareStatus").filter(({ moduleUid }) => String(moduleUid) === String(uid)).at(-1)?.state;
+    await later(8000);
+    expect(lastOf(channels[1])).toBe(UpdateState.FAILED);
+    expect(lastOf(channels[2])).toBe(UpdateState.DONE);
+  });
 });

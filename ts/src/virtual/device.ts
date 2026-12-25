@@ -678,7 +678,9 @@ export class VirtualCommander {
       this.changed();
       end(UpdateState.DONE, 100);
     };
-    this.changeModule(uid, { state: ModuleState.UPDATING });
+    if (this.module(uid) !== undefined) {
+      this.changeModule(uid, { state: ModuleState.UPDATING });
+    }
     step(0);
   }
 
