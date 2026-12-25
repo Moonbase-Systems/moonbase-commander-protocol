@@ -42,6 +42,7 @@ odczyt  9e 0e 01 c8 be 84
 |---|---|
 | `1` | nieznane żądanie |
 | `2` | zła długość `data` |
+| `4` | teraz nie można: fader jest w ręce użytkownika albo ma błąd |
 | `5` | wartość poza zakresem, na przykład warstwa większa niż 7 |
 
 ## Powtórzenia
@@ -84,7 +85,16 @@ Pozostałe typy to rejestry: `type` = numer rejestru + `0x10`.
 | `0x21` | `FW_VERSION` | brak | u16, `major << 8 \| minor` | |
 | `0x22` | `MOTOR_CAL` | brak | 12 bajtów | |
 
-Odpowiedź na zapis jest pusta. Potwierdza przyjęcie polecenia, a nie koniec ruchu, ten widać w `STATE`. Typy `0x70`–`0x72` to rejestry pomiarowe, których firmware produkcyjny nie ma.
+Odpowiedź na zapis jest pusta. Potwierdza przyjęcie polecenia, a nie koniec ruchu, ten widać w `STATE`. Zapisy mogą iść jeden po drugim bez przerwy: każda warstwa ma własne miejsce na pozycję, prędkość i haptykę, a dla tej samej warstwy liczy się ostatni zapis.
+
+Z powodem `4` płytka odmawia:
+
+- zapisu `LAYER_TARGET` dla aktywnej warstwy, gdy użytkownik trzyma fader,
+- zapisu `LAYER_TARGET` dla aktywnej warstwy, zmiany warstwy i `SELF_CAL`, gdy `STATE` pokazuje błąd, aż do `CLEAR_ERROR`.
+
+Odmowa jest odpowiedzią na dany `seq`. Kolejna próba to nowe żądanie z następnym `seq`.
+
+Typy `0x70`–`0x72` to rejestry pomiarowe, których firmware produkcyjny nie ma.
 
 ## Dostęp bez ramki
 
