@@ -5,8 +5,8 @@ import { fromBinary, toBinary } from "@bufbuild/protobuf";
 import { describe, expect, it } from "vitest";
 import { encodeCase, helloFrame, profileContent, protoCases, streamBytes, vectorFiles } from "./cases.js";
 import { crc16Ccitt, decodeEnvelope, decodeRawBody, encodeRawBody, FLAG_RAW, type Envelope } from "./envelope.js";
-import { CommanderMessageSchema, FaceKind, ProfileSchema } from "./gen/protocol_pb.js";
-import { mapEncoder, mapFader, mapKey, projectsToMidi } from "./midi.js";
+import { ActionKind, ActionKindSchema, CommanderMessageSchema, FaceKind, ProfileSchema } from "./gen/protocol_pb.js";
+import { isDeviceAction, mapCoreKey, mapEncoder, mapFader, mapKey, projectsToMidi } from "./midi.js";
 import { FrameStream } from "./stream.js";
 import { crc32, TransferReceiver } from "./transfer.js";
 
@@ -163,6 +163,11 @@ describe("midi projection", () => {
       expect(mapKey(index, false)?.kind).toBe("note_off");
     }
     expect(mapKey(9, true)).toBeNull();
+    for (let index = 0; index <= 7; index++) {
+      expect(mapCoreKey(index, true)).toEqual({ kind: "note_on", channel: 0, number: 45 + index, value: 127 });
+      expect(mapCoreKey(index, false)).toEqual({ kind: "note_off", channel: 0, number: 45 + index, value: 0 });
+    }
+    expect(mapCoreKey(8, true)).toBeNull();
     for (let index = 0; index <= 15; index++) {
       expect(mapEncoder(index, 10)?.number).toBe(16 + index);
     }
@@ -175,5 +180,11 @@ describe("midi projection", () => {
     expect(mapFader(8, 0)).toBeNull();
     const projected = CommanderMessageSchema.fields.map((field) => field.localName).filter(projectsToMidi);
     expect(projected).toEqual(["keyEvent", "encoderEvent", "faderEvent"]);
+  });
+
+  it("knows every action that the device does itself", () => {
+    for (const { number } of ActionKindSchema.values) {
+      expect(isDeviceAction(number)).toBe(number >= ActionKind.PROFILE);
+    }
   });
 });

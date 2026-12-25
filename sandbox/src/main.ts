@@ -4,7 +4,9 @@ import {
   ControlKind,
   FileFormat,
   Gesture,
+  isDeviceAction,
   Link,
+  mapCoreKey,
   mapEncoder,
   mapFader,
   mapKey,
@@ -51,6 +53,20 @@ function rowNumber(module: Module, count: "encoderCount" | "faderCount", index: 
   return before.reduce((sum, other) => sum + other[count], index);
 }
 
+function keyMidi(module: Module, index: number): string {
+  const silent = device.profiles
+    .get(host.profiles?.activeId ?? 0)
+    ?.mappings.some(
+      ({ control, action }) =>
+        String(control?.moduleUid) === String(module.uid) &&
+        control?.kind === ControlKind.KEY &&
+        control.index === index &&
+        isDeviceAction(action?.kind ?? ActionKind.UNSPECIFIED),
+    );
+  const map = module.type === ModuleType.DECK ? mapKey : module.type === ModuleType.CORE ? mapCoreKey : undefined;
+  return map === undefined || silent ? "Ten klawisz nie idzie przez MIDI." : `Note ${map(index, true)?.number}`;
+}
+
 function drawDevice(): void {
   const rows = device.inventory.map((module) => {
     const row = document.createElement("div");
@@ -65,7 +81,7 @@ function drawDevice(): void {
           const key = control(ControlKind.KEY, index);
           device.pressKey(key);
           device.releaseKey(key);
-          midiText = module.type === ModuleType.DECK ? `Note ${mapKey(index, true)?.number}` : "Ten klawisz nie idzie przez MIDI.";
+          midiText = keyMidi(module, index);
           draw();
         }),
       );
