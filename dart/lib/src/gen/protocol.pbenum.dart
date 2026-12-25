@@ -168,6 +168,10 @@ class ModuleFault extends $pb.ProtobufEnum {
       ModuleFault._(5, _omitEnumNames ? '' : 'MODULE_FAULT_EDGE_BUS_STUCK');
   static const ModuleFault MODULE_FAULT_ADDRESS_CONFLICT =
       ModuleFault._(6, _omitEnumNames ? '' : 'MODULE_FAULT_ADDRESS_CONFLICT');
+  static const ModuleFault MODULE_FAULT_FADER_MISSING =
+      ModuleFault._(7, _omitEnumNames ? '' : 'MODULE_FAULT_FADER_MISSING');
+  static const ModuleFault MODULE_FAULT_FADER_VERSION =
+      ModuleFault._(8, _omitEnumNames ? '' : 'MODULE_FAULT_FADER_VERSION');
 
   static const $core.List<ModuleFault> values = <ModuleFault>[
     MODULE_FAULT_UNSPECIFIED,
@@ -177,10 +181,12 @@ class ModuleFault extends $pb.ProtobufEnum {
     MODULE_FAULT_EDGE_OVERCURRENT,
     MODULE_FAULT_EDGE_BUS_STUCK,
     MODULE_FAULT_ADDRESS_CONFLICT,
+    MODULE_FAULT_FADER_MISSING,
+    MODULE_FAULT_FADER_VERSION,
   ];
 
   static final $core.List<ModuleFault?> _byValue =
-      $pb.ProtobufEnum.$_initByValueList(values, 6);
+      $pb.ProtobufEnum.$_initByValueList(values, 8);
   static ModuleFault? valueOf($core.int value) =>
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 
