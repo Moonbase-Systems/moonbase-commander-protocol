@@ -1,6 +1,7 @@
 {
   "name": "@moonbase/commander-protocol",
   "version": "0.2.3",
+  "license": "UNLICENSED",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
