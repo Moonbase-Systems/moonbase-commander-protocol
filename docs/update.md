@@ -17,6 +17,8 @@ Plik `.mbfw` zawiera jeden albo więcej obrazów, jeden za drugim, każdy dla in
 | 16 | podpis | 64 |
 | 80 | obraz | długość |
 
+Obraz `core` i decka to program spakowany jako strumień zlib (RFC 1950), pierwszy bajt `0x78`. Urządzenie rozpakowuje go w trakcie zapisu. Program bez kompresji (pierwszy bajt `0xE9`) też przyjmuje. Długość i podpis dotyczą bajtów spakowanych, więc host niczego nie rozpakowuje.
+
 Obraz modułu z RP2040 (strip, encoder-deck, `bay`) ma w środku obie kopie programu. Host ich nie rozróżnia i wysyła całość.
 
 Liczby są little-endian. Podpis to ECDSA P-256 z SHA-256, `r` i `s` po 32 bajty big-endian, liczony z pierwszych 16 bajtów i całego obrazu. Obrazu dla jednego typu nie da się więc wgrać do innego ani podać za inną wersję.
