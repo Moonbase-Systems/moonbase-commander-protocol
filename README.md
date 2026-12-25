@@ -13,6 +13,7 @@ Dokumenty:
 - [docs/envelope.md](docs/envelope.md) — układ koperty, strumień i transfery
 - [docs/messages.md](docs/messages.md) — katalog wiadomości
 - [docs/modes.md](docs/modes.md) — Serial, MIDI, Wi-Fi
+- [docs/session.md](docs/session.md) — sesja szyfrowana na drogach Wi-Fi i po Bluetooth
 
 MIDI Class-Compliant nie używa tego schematu. Tablica projekcji jest w dokumencie trybów.
 
@@ -22,6 +23,7 @@ Poza repozytorium zostają magistrala I2C na pogo, protokół FaderBuddy i NDEF.
 
 - `proto/moonbase/commander/v1/protocol.proto` — źródło wiadomości
 - `c/` — komponent ESP-IDF `mb_commander_protocol`, razem z nanopb 0.4.9.1
+- `c-session/` — osobny komponent ESP-IDF z sesją szyfrowaną, potrzebuje PSA Crypto
 - `ts/` — paczka `@moonbase/commander-protocol`: ramki, łącze z odpowiedziami i transferami (`Link`), limity, a w `@moonbase/commander-protocol/virtual` wirtualny Commander
 - `dart/` — paczka `moonbase_commander_protocol`
 - `sandbox/` — strona Vite: mały host połączony z wirtualnym Commanderem albo z płytką przez Web Serial
@@ -54,7 +56,7 @@ pnpm e2e
 
 Sandbox bez płytki: `pnpm dev`, potem http://127.0.0.1:4173.
 
-`pnpm test` puszcza vitest (`ts/`) i test C (gcc, nanopb), a `dart test` paczkę Dart, na tych samych plikach z `vectors/`. Nowa wiadomość bez wektora nie przechodzi testu. Playwright w `pnpm e2e` rozmawia z wirtualnym urządzeniem w przeglądarce, bez płytki.
+`pnpm test` puszcza vitest (`ts/`) i testy C (gcc, nanopb, a dla sesji PSA Crypto pobierane przy pierwszym budowaniu), a `dart test` paczkę Dart, na tych samych plikach z `vectors/`. Wszystko naraz: `tools/check-vectors.sh`. Pierwszy `dart test` buduje BoringSSL i trwa około dwóch minut. Potrzebuje CMake i kompilatora C++. Nowa wiadomość bez wektora nie przechodzi testu. Playwright w `pnpm e2e` rozmawia z wirtualnym urządzeniem w przeglądarce, bez płytki.
 
 ## Wirtualny Commander
 
@@ -88,7 +90,7 @@ Paczka zawiera źródła `.ts`, więc projekt musi je sam kompilować: w Nuxt `b
 
 ## Vendoring do firmware
 
-Skopiować katalog `c/` jako komponent ESP-IDF albo dodać to repozytorium submodule i wskazać `c/` w `EXTRA_COMPONENT_DIRS`. Pinout S3 i P4 zostaje w repozytoriach firmware. Aplikacji do flashowania tu nie ma.
+Skopiować katalog `c/` jako komponent ESP-IDF albo dodać to repozytorium submodule i wskazać `c/` w `EXTRA_COMPONENT_DIRS`. Pinout S3 i P4 zostaje w repozytoriach firmware. Aplikacji do flashowania tu nie ma. Sesja szyfrowana jest osobno w `c-session/` i dodaje się ją tak samo, dopiero gdy jest potrzebna: sam `c/` nie zależy od PSA Crypto. `tests/idf` pokazuje oba komponenty w jednym projekcie i służy do sprawdzenia budowania.
 
 Nanopb jest w `c/third_party/nanopb` (licencja zlib, `LICENSE.txt`). `CommanderMessage` zajmuje około 2,5 KB, a `Profile` około 32 KB. We firmware trzymać je statycznie albo w PSRAM, nie na stosie zadania.
 

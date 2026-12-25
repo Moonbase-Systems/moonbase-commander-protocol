@@ -1,0 +1,4 @@
+version: "0.2.2"
+description: Encrypted session of the Moonbase Commander protocol (opt-in, needs PSA Crypto)
+dependencies:
+  idf: ">=6.0"
