@@ -5,6 +5,7 @@ export * from "./midi.js";
 export * from "./secure.js";
 export * from "./stream.js";
 export * from "./transfer.js";
+export * from "./update.js";
 export * from "./gen/protocol_pb.js";
 
 /** Value of Hello.protocol_version for this catalogue. */

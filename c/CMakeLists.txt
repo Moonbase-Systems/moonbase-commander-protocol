@@ -5,6 +5,7 @@ set(MB_SRCS
     src/midi.c
     src/stream.c
     src/transfer.c
+    src/update.c
     generated/moonbase/commander/v1/protocol.pb.c
     third_party/nanopb/pb_common.c
     third_party/nanopb/pb_encode.c

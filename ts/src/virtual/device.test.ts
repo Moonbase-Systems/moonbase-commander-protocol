@@ -13,6 +13,7 @@ import {
   ProfileSchema,
   RequestKind,
   ResultCode,
+  UpdateState,
   PROTOCOL_VERSION,
   Theme,
   type CommanderMessage,
@@ -308,8 +309,9 @@ describe("settings, pairing and firmware", () => {
     expect(await install()).toBe(ResultCode.ON_AIR);
     host.send({ case: "sessionState", value: {} });
     expect(await install()).toBe(ResultCode.OK);
+    expect(await install()).toBe(ResultCode.BUSY);
     await later(2000);
-    expect(last("firmwareStatus")).toMatchObject({ percent: 100 });
+    expect(last("firmwareStatus")).toMatchObject({ percent: 100, state: UpdateState.DONE });
     expect(device.inventory.find((module) => module.type === ModuleType.STRIP_MASTER)).toMatchObject({
       fwVersion: 0x000300,
       state: ModuleState.READY,
