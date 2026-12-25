@@ -128,6 +128,7 @@ export class VirtualCommander {
   private readonly holds = new Map<string, ReturnType<typeof setTimeout>>();
   private readonly faders = new Map<string, { position: number; touch: boolean }>();
   private readonly images = new Map<string, Uint8Array>();
+  private updates: { uid: Uint8Array; fwVersion: number }[] = [];
   private readonly storageBytes: number;
   private readonly updateStepMs: number;
   private readonly startedAt = Date.now();
@@ -625,29 +626,51 @@ export class VirtualCommander {
     if (module === undefined || !this.images.has(`${module.type}/${fwVersion}`)) {
       return answer(ResultCode.NOT_FOUND);
     }
-    if (this.modules.some((other) => other.state === ModuleState.UPDATING)) {
+    if (this.updates.some((update) => uidText(update.uid) === uidText(uid))) {
       return answer(ResultCode.BUSY);
     }
     answer(ResultCode.OK);
-    this.changeModule(uid, { state: ModuleState.UPDATING });
-    const report = (state: UpdateState, percent: number) =>
-      this.emit({ case: "firmwareStatus", value: { moduleUid: uid, state, percent, fwVersion } });
+    this.updates.push({ uid, fwVersion });
+    this.reportUpdate(uid, fwVersion, UpdateState.WAITING, 0);
+    if (this.updates.length === 1) {
+      // The others of the same set come right behind.
+      setTimeout(() => this.nextUpdate(), this.updateStepMs);
+    }
+  }
+
+  private reportUpdate(moduleUid: Uint8Array, fwVersion: number, state: UpdateState, percent: number): void {
+    this.emit({ case: "firmwareStatus", value: { moduleUid, state, percent, fwVersion } });
+  }
+
+  /** One module after another. The core goes last, because its restart ends the link. */
+  private nextUpdate(): void {
+    const update =
+      this.updates.find(({ uid }) => this.module(uid)?.type !== ModuleType.CORE) ?? this.updates[0];
+    if (update === undefined) {
+      return;
+    }
+    const { uid, fwVersion } = update;
+    const end = (state: UpdateState, percent: number) => {
+      this.reportUpdate(uid, fwVersion, state, percent);
+      this.updates = this.updates.filter((other) => other !== update);
+      this.nextUpdate();
+    };
     const step = (percent: number) => {
       if (this.module(uid) === undefined) {
-        report(UpdateState.FAILED, percent);
-        return;
+        return end(UpdateState.FAILED, percent);
       }
       if (percent < 100) {
-        report(UpdateState.WRITING, percent);
+        this.reportUpdate(uid, fwVersion, UpdateState.WRITING, percent);
         setTimeout(() => step(percent + 10), this.updateStepMs);
         return;
       }
-      report(UpdateState.RESTARTING, 100);
+      this.reportUpdate(uid, fwVersion, UpdateState.RESTARTING, 100);
       const updated = this.changeModule(uid, { state: ModuleState.READY, fwVersion });
       this.emit({ case: "moduleEvent", value: { module: updated } });
-      report(UpdateState.DONE, 100);
       this.changed();
+      end(UpdateState.DONE, 100);
     };
+    this.changeModule(uid, { state: ModuleState.UPDATING });
     step(0);
   }
 

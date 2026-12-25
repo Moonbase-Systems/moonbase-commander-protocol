@@ -79,7 +79,7 @@ Obraz z kamery jest stratny. Nowszy `number` z tego samego `source_id` zastępuj
 
 ## Aktualizacja firmware
 
-Obraz idzie transferem z `FirmwareImage`. `FirmwareInstall` wgrywa go do wskazanego modułu, a `FirmwareStatus` podaje postęp, wynik albo powrót do poprzedniej wersji. Podczas transmisji i nagrania urządzenie odpowiada `ON_AIR`.
+Obraz idzie transferem z `FirmwareImage`. `FirmwareInstall` wgrywa go do wskazanego modułu, a `FirmwareStatus` podaje postęp, wynik albo powrót do poprzedniej wersji. Podczas transmisji i nagrania urządzenie odpowiada `ON_AIR`. Plik, podpis i kolejność opisuje [update.md](./update.md).
 
 ## Zasilanie
 

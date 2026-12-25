@@ -3,6 +3,7 @@
 #include "mb_commander_protocol/protocol.h"
 #include "mb_commander_protocol/stream.h"
 #include "mb_commander_protocol/transfer.h"
+#include "mb_commander_protocol/update.h"
 
 #include <pb_decode.h>
 #include <pb_encode.h>
@@ -359,6 +360,25 @@ static void check_midi(void) {
     }
 }
 
+static void check_update(void) {
+    size_t length;
+    uint8_t *set = read_file("update/set", &length), header[MB_UPDATE_HEADER_SIZE];
+    if (set == NULL) {
+        fail("update file");
+        return;
+    }
+    mb_update_header(header, moonbase_commander_v1_ModuleType_MODULE_TYPE_STRIP_MASTER, 0x000300, 300);
+    const size_t second = MB_UPDATE_HEADER_SIZE + MB_UPDATE_SIGNATURE_SIZE + 300;
+    if (length != second + MB_UPDATE_HEADER_SIZE + MB_UPDATE_SIGNATURE_SIZE + 1000 || memcmp(set, header, sizeof header) != 0) {
+        fail("update header");
+    }
+    mb_update_header(header, moonbase_commander_v1_ModuleType_MODULE_TYPE_CORE, 0x010200, 1000);
+    if (memcmp(set + second, header, sizeof header) != 0) {
+        fail("second update header");
+    }
+    free(set);
+}
+
 int main(void) {
     check_crc();
     check_messages();
@@ -368,6 +388,7 @@ int main(void) {
     check_stream();
     check_transfer();
     check_midi();
+    check_update();
     if (g_failures != 0) {
         fprintf(stderr, "%d failure(s)\n", g_failures);
         return 1;

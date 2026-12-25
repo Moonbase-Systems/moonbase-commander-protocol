@@ -1,7 +1,7 @@
 {
   "name": "moonbase-commander-protocol",
   "private": true,
-  "version": "0.2.5",
+  "version": "0.2.6",
   "license": "UNLICENSED",
   "packageManager": "pnpm@10.33.0",
   "scripts": {
