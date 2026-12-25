@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { encodeCase, helloFrame, profileContent, protoCases, streamBytes, vectorFiles } from "./cases.js";
 import { crc16Ccitt, decodeEnvelope, decodeRawBody, encodeRawBody, FLAG_RAW, type Envelope } from "./envelope.js";
 import { ActionKind, ActionKindSchema, CommanderMessageSchema, FaceKind, ProfileSchema } from "./gen/protocol_pb.js";
-import { isDeviceAction, mapCoreKey, mapEncoder, mapFader, mapKey, projectsToMidi } from "./midi.js";
+import { isDeviceAction, mapCoreKey, mapEncoder, mapEncoderDeckKey, mapFader, mapKey, projectsToMidi } from "./midi.js";
 import { FrameStream } from "./stream.js";
 import { crc32, TransferReceiver } from "./transfer.js";
 
@@ -168,6 +168,11 @@ describe("midi projection", () => {
       expect(mapCoreKey(index, false)).toEqual({ kind: "note_off", channel: 0, number: 45 + index, value: 0 });
     }
     expect(mapCoreKey(8, true)).toBeNull();
+    for (let index = 0; index <= 2; index++) {
+      expect(mapEncoderDeckKey(index, true)).toEqual({ kind: "note_on", channel: 0, number: 53 + index, value: 127 });
+      expect(mapEncoderDeckKey(index, false)).toEqual({ kind: "note_off", channel: 0, number: 53 + index, value: 0 });
+    }
+    expect(mapEncoderDeckKey(3, true)).toBeNull();
     for (let index = 0; index <= 15; index++) {
       expect(mapEncoder(index, 10)?.number).toBe(16 + index);
     }

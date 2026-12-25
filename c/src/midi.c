@@ -27,6 +27,10 @@ bool mb_midi_map_core_key(uint8_t index, bool down, mb_midi_event_t *out) {
     return index <= MB_MIDI_CORE_KEY_MAX && fill_note(out, (uint8_t)(MB_MIDI_CORE_KEY_NOTE_BASE + index), down);
 }
 
+bool mb_midi_map_encoder_deck_key(uint8_t index, bool down, mb_midi_event_t *out) {
+    return index <= MB_MIDI_ENCODER_DECK_KEY_MAX && fill_note(out, (uint8_t)(MB_MIDI_ENCODER_DECK_KEY_NOTE_BASE + index), down);
+}
+
 bool mb_midi_is_device_action(int action_kind) {
     switch (action_kind) {
     case moonbase_commander_v1_ActionKind_ACTION_KIND_PROFILE:

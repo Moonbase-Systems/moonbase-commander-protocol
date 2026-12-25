@@ -84,7 +84,7 @@ Nie udaje sesji szyfrowanej, dróg Wi-Fi, bezprzewodowego decka ani obrazu na ek
 Bez kopiowania, przypięta do wydania:
 
 ```bash
-pnpm add "github:Moonbase-Systems/moonbase-commander-protocol#v0.2.3&path:/ts"
+pnpm add "github:Moonbase-Systems/moonbase-commander-protocol#v0.2.4&path:/ts"
 ```
 
 Paczka zawiera źródła `.ts`, więc projekt musi je sam kompilować: w Nuxt `build.transpile`, w Vitest `server.deps.inline`.

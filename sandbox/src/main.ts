@@ -7,6 +7,7 @@ import {
   isDeviceAction,
   Link,
   mapCoreKey,
+  mapEncoderDeckKey,
   mapEncoder,
   mapFader,
   mapKey,
@@ -63,7 +64,11 @@ function keyMidi(module: Module, index: number): string {
         control.index === index &&
         isDeviceAction(action?.kind ?? ActionKind.UNSPECIFIED),
     );
-  const map = module.type === ModuleType.DECK ? mapKey : module.type === ModuleType.CORE ? mapCoreKey : undefined;
+  const map = {
+    [ModuleType.DECK]: mapKey,
+    [ModuleType.CORE]: mapCoreKey,
+    [ModuleType.ENCODER_DECK]: mapEncoderDeckKey,
+  }[module.type as number];
   return map === undefined || silent ? "Ten klawisz nie idzie przez MIDI." : `Note ${map(index, true)?.number}`;
 }
 
