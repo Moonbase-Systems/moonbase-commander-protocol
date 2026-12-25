@@ -25,12 +25,12 @@ Wektory: `vectors/update/set.bin` (dwa obrazy) i `public_key.bin`. Klucz tych po
 
 ## Przebieg
 
-1. Host wysyła obrazy potrzebnych typów. `OK` na końcu transferu znaczy, że podpis jest dobry i obraz czeka w urządzeniu. Zły podpis to `BAD_VALUE`.
+1. Host wysyła obrazy potrzebnych typów. `OK` na końcu transferu znaczy, że podpis jest dobry i obraz czeka w urządzeniu. Zły podpis to `BAD_VALUE`, a trwająca już aktualizacja `BUSY`.
 2. Host wysyła `FirmwareInstall` dla każdego modułu. Cztery stripy `channel` korzystają z jednego obrazu.
 3. Urządzenie odpowiada `OK` i ustawia moduł w kolejce: `FirmwareStatus` ze stanem `WAITING`. Moduły idą po jednym, a to, z czym host rozmawia, na końcu, bo jego restart zrywa łącze.
 4. Każdy moduł przechodzi `WRITING` z procentem, `RESTARTING` i `DONE`, `ROLLED_BACK` albo `FAILED`. `core` i deck podłączony wprost do komputera wysyłają swój wynik po ponownym `Hello`.
 
-Host może zniknąć po kroku 2. Kolejka idzie dalej. Błąd jednego modułu nie zatrzymuje pozostałych.
+Host może zniknąć po kroku 2. Kolejka idzie dalej. Błąd jednego modułu nie zatrzymuje pozostałych. Gdy w trakcie ruszy transmisja albo nagranie, moduł już zapisywany kończy, a następne i restart `core` czekają do końca. Po zakończeniu kolejki urządzenie usuwa obrazy, więc do ponowienia host wysyła je jeszcze raz.
 
 | Odpowiedź na `FirmwareInstall` | Kiedy |
 |---|---|
@@ -40,6 +40,6 @@ Host może zniknąć po kroku 2. Kolejka idzie dalej. Błąd jednego modułu nie
 
 Starsza wersja z dobrym podpisem też jest przyjmowana, bo powrót do niej jest czasem potrzebny. O tym, że to starsza wersja, mówi host.
 
-Każdy moduł ma dwie kopie programu. Nowa, która nie wystartuje albo nie porozumie się z `core`, ustępuje poprzedniej: `ROLLED_BACK`.
+Każdy moduł ma dwie kopie programu. Nowa, która nie wystartuje albo nie porozumie się z `core`, ustępuje poprzedniej: `ROLLED_BACK`. `core` i deck zatwierdzają nową kopię po 10 s pracy, więc `DONE` przychodzi dopiero wtedy.
 
 Strip niesie w swoim obrazie także firmware fadera i sam go aktualizuje.
