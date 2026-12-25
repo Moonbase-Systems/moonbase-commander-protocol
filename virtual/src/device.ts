@@ -178,9 +178,9 @@ export class VirtualCommander {
         case: "hello",
         value: {
           role: Role.CORE,
-          deviceUid: this.modules[0].uid,
+          deviceUid: this.core.uid,
           name: this.settings.deviceName,
-          fwVersion: this.modules[0].fwVersion,
+          fwVersion: this.core.fwVersion,
           linkMode: LinkMode.USB_SERIAL,
           protocolVersion: PROTOCOL_VERSION,
         },
@@ -657,7 +657,7 @@ export class VirtualCommander {
         return;
       case ActionKind.PROFILE_NEXT: {
         const ids = [...this.profiles.keys()].sort((left, right) => left - right);
-        this.activate(ids[(ids.indexOf(this.activeProfile) + 1) % ids.length]);
+        this.activate(ids[ids.indexOf(this.activeProfile) + 1] ?? ids[0] ?? this.activeProfile);
         return;
       }
       case ActionKind.KEY_PAGE:
@@ -775,6 +775,14 @@ export class VirtualCommander {
   }
 
   // ---- the set ----
+
+  private get core(): Module {
+    const core = this.modules.find((module) => module.type === ModuleType.CORE);
+    if (core === undefined) {
+      throw new Error("A set has a core.");
+    }
+    return core;
+  }
 
   private get deck(): Module | undefined {
     return this.modules.find((module) => module.type === ModuleType.DECK);

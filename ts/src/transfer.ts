@@ -10,7 +10,7 @@ const TABLE = Uint32Array.from({ length: 256 }, (_, index) => {
 export function crc32(data: Uint8Array, start = 0): number {
   let crc = ~start >>> 0;
   for (const byte of data) {
-    crc = (TABLE[(crc ^ byte) & 0xff] ^ (crc >>> 8)) >>> 0;
+    crc = ((TABLE[(crc ^ byte) & 0xff] ?? 0) ^ (crc >>> 8)) >>> 0;
   }
   return ~crc >>> 0;
 }

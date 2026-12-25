@@ -3,7 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fromBinary, toBinary } from "@bufbuild/protobuf";
 import { describe, expect, it } from "vitest";
-import { encodeCase, profileContent, protoCases, streamBytes, vectorFiles } from "./cases.js";
+import { encodeCase, helloFrame, profileContent, protoCases, streamBytes, vectorFiles } from "./cases.js";
 import { crc16Ccitt, decodeEnvelope, decodeRawBody, encodeRawBody, FLAG_RAW, type Envelope } from "./envelope.js";
 import { CommanderMessageSchema, FaceKind, ProfileSchema } from "./gen/protocol_pb.js";
 import { mapEncoder, mapFader, mapKey, projectsToMidi } from "./midi.js";
@@ -30,7 +30,7 @@ describe("envelope", () => {
   });
 
   it("rejects a short buffer, a reserved flag, a bad crc and extra bytes", () => {
-    const frame = encodeCase(protoCases[0]);
+    const frame = helloFrame();
     const reserved = new Uint8Array(frame);
     reserved[1] = 0x02;
     const longer = new Uint8Array(frame.length + 1);
@@ -103,7 +103,7 @@ describe("stream", () => {
       seqs.push(...stream.idle().map((frame) => frame.seq));
       expect(seqs, `chunks of ${size}`).toEqual([4, 6]);
       expect(stream.badCrc).toBeGreaterThan(0);
-      expect(stream.push(encodeCase(protoCases[0])).map((frame) => frame.seq)).toEqual([1]);
+      expect(stream.push(helloFrame()).map((frame) => frame.seq)).toEqual([1]);
     }
   });
 });
@@ -138,7 +138,7 @@ describe("transfer", () => {
     if (result.ok) {
       const profile = fromBinary(ProfileSchema, result.content);
       expect(profile.mappings).toHaveLength(4);
-      expect(profile.faces[0].kind).toBe(FaceKind.CAMERA);
+      expect(profile.faces[0]?.kind).toBe(FaceKind.CAMERA);
     }
   });
 

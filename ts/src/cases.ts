@@ -391,8 +391,22 @@ const bodies: Array<[string, Body]> = [
 
 export const protoCases: ProtoCase[] = bodies.map(([name, body], index) => ({ name, seq: index + 1, body }));
 
+/** The case at `index`: a wrong number is an error here and not an empty frame later. */
+function protoCase(index: number): ProtoCase {
+  const entry = protoCases[index];
+  if (entry === undefined) {
+    throw new Error(`no case ${index}`);
+  }
+  return entry;
+}
+
 export function encodeCase(entry: ProtoCase): Uint8Array {
   return encodeEnvelope(0, entry.seq, toBinary(CommanderMessageSchema, create(CommanderMessageSchema, { body: entry.body })));
+}
+
+/** The first case: `Hello` of the core. */
+export function helloFrame(): Uint8Array {
+  return encodeCase(protoCase(0));
 }
 
 export function rawChunkFrame(): Uint8Array {
@@ -403,7 +417,7 @@ export function rawChunkFrame(): Uint8Array {
 const UNKNOWN_FIELD = new Uint8Array([0xc0, 0x3e, 0x01]);
 
 export function unknownFieldFrame(): Uint8Array {
-  const hello = encodeCase(protoCases[0]).slice(8);
+  const hello = helloFrame().slice(8);
   const body = new Uint8Array(hello.length + UNKNOWN_FIELD.length);
   body.set(hello);
   body.set(UNKNOWN_FIELD, hello.length);
@@ -415,18 +429,18 @@ export function unknownOneofFrame(): Uint8Array {
 }
 
 export function badCrcFrame(): Uint8Array {
-  const frame = encodeCase(protoCases[0]);
-  frame[6] ^= 0xff;
+  const frame = helloFrame();
+  frame.set([(frame[6] ?? 0) ^ 0xff], 6);
   return frame;
 }
 
 export function truncatedFrame(): Uint8Array {
-  return encodeCase(protoCases[0]).slice(0, 4);
+  return helloFrame().slice(0, 4);
 }
 
 /** Noise, a frame, a damaged frame, half a frame and again a whole one: what a receiver on USB has to survive. */
 export function streamBytes(): Uint8Array {
-  const [first, second, third] = protoCases.slice(3, 6).map(encodeCase);
+  const [first, second, third] = [encodeCase(protoCase(3)), encodeCase(protoCase(4)), encodeCase(protoCase(5))];
   const parts = [new Uint8Array([0x00, 0xff, 0x01]), first, badCrcFrame(), second.slice(0, 9), third];
   const out = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
   let at = 0;
