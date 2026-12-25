@@ -86,7 +86,7 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           . "$IDF_PATH/export.sh" >/dev/null
           set -o pipefail
-          idf.py -C tests/idf -B build/idf -DIDF_TARGET=${{ matrix.target }} -DSDKCONFIG=build/idf/sdkconfig build 2>&1 | tee /tmp/build.log
+          idf.py -C tests/idf -B build/idf -DIDF_TARGET=${{ matrix.target }} -DSDKCONFIG="$PWD/build/idf/sdkconfig" build 2>&1 | tee /tmp/build.log
           ! grep -E "warning:" /tmp/build.log
       # The container runs as root. Its files would break the checkout of the next job on a self-hosted runner.
       - name: Empty the workspace
