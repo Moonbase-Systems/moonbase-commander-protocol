@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RequestKind, ResultCode, type CommanderMessage, type TransferBegin } from "./gen/protocol_pb.js";
 import { fitText, LIMITS, textBytes } from "./limits.js";
 import { Link, LinkError, type LinkOptions, type TransferContent } from "./link.js";
+import { crc32 } from "./transfer.js";
 
 const file = (length: number): TransferContent => ({ case: "keyFile", value: { id: new Uint8Array(8), name: "a.gif", length } });
 
@@ -115,6 +116,19 @@ describe("transfers", () => {
     expect(await settled(host.transfer(file(content.length), content).done)).toBe(ResultCode.OK);
     expect(got).toHaveLength(1);
     expect(got[0]).toEqual(content);
+  });
+
+  it("come through the loss of any single frame", async () => {
+    const content = bytes(70_000);
+    for (const toDevice of [true, false]) {
+      for (let lost = 1; lost <= 24; lost++) {
+        const { got, onTransfer } = collect();
+        let count = 0;
+        const { host } = pair({ onTransfer }, (frame, direction) => (direction === toDevice && ++count === lost ? null : frame));
+        expect(await settled(host.transfer(file(70_000), content).done), `${toDevice} ${lost}`).toBe(ResultCode.OK);
+        expect(got.map((received) => crc32(received))).toEqual([crc32(content)]); // comparing the arrays takes seconds
+      }
+    }
   });
 
   it("are refused before the content and stopped by the sender", async () => {
