@@ -85,6 +85,8 @@ enum ModuleFault {
   MODULE_FAULT_EDGE_OVERCURRENT = 4;
   MODULE_FAULT_EDGE_BUS_STUCK = 5;
   MODULE_FAULT_ADDRESS_CONFLICT = 6;
+  MODULE_FAULT_FADER_MISSING = 7; // nothing answers in the place of the motor fader
+  MODULE_FAULT_FADER_VERSION = 8; // the motor fader has a firmware that the module does not know
 }
 
 // A module was attached, detached, changed its state or failed.

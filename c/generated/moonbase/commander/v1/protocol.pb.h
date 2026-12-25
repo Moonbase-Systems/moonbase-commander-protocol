@@ -58,7 +58,9 @@ typedef enum _moonbase_commander_v1_ModuleFault {
     moonbase_commander_v1_ModuleFault_MODULE_FAULT_BAY_FUSE = 3,
     moonbase_commander_v1_ModuleFault_MODULE_FAULT_EDGE_OVERCURRENT = 4,
     moonbase_commander_v1_ModuleFault_MODULE_FAULT_EDGE_BUS_STUCK = 5,
-    moonbase_commander_v1_ModuleFault_MODULE_FAULT_ADDRESS_CONFLICT = 6
+    moonbase_commander_v1_ModuleFault_MODULE_FAULT_ADDRESS_CONFLICT = 6,
+    moonbase_commander_v1_ModuleFault_MODULE_FAULT_FADER_MISSING = 7, /* nothing answers in the place of the motor fader */
+    moonbase_commander_v1_ModuleFault_MODULE_FAULT_FADER_VERSION = 8 /* the motor fader has a firmware that the module does not know */
 } moonbase_commander_v1_ModuleFault;
 
 typedef enum _moonbase_commander_v1_LinkMode {
@@ -927,8 +929,8 @@ extern "C" {
 #define _moonbase_commander_v1_ControlKind_ARRAYSIZE ((moonbase_commander_v1_ControlKind)(moonbase_commander_v1_ControlKind_CONTROL_KIND_FADER+1))
 
 #define _moonbase_commander_v1_ModuleFault_MIN moonbase_commander_v1_ModuleFault_MODULE_FAULT_UNSPECIFIED
-#define _moonbase_commander_v1_ModuleFault_MAX moonbase_commander_v1_ModuleFault_MODULE_FAULT_ADDRESS_CONFLICT
-#define _moonbase_commander_v1_ModuleFault_ARRAYSIZE ((moonbase_commander_v1_ModuleFault)(moonbase_commander_v1_ModuleFault_MODULE_FAULT_ADDRESS_CONFLICT+1))
+#define _moonbase_commander_v1_ModuleFault_MAX moonbase_commander_v1_ModuleFault_MODULE_FAULT_FADER_VERSION
+#define _moonbase_commander_v1_ModuleFault_ARRAYSIZE ((moonbase_commander_v1_ModuleFault)(moonbase_commander_v1_ModuleFault_MODULE_FAULT_FADER_VERSION+1))
 
 #define _moonbase_commander_v1_LinkMode_MIN moonbase_commander_v1_LinkMode_LINK_MODE_UNSPECIFIED
 #define _moonbase_commander_v1_LinkMode_MAX moonbase_commander_v1_LinkMode_LINK_MODE_BLUETOOTH
