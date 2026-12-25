@@ -19,7 +19,7 @@ import {
   type MessageCase,
   type MessageValue,
   type Profile,
-} from "@moonbase/commander-protocol";
+} from "../index.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { controlKey, VirtualCommander, type VirtualOptions } from "./device.js";
 import { virtualModule, virtualUid } from "./kit.js";

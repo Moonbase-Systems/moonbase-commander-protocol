@@ -10,7 +10,7 @@ import {
   textBytes,
   type Module,
   type Profile,
-} from "@moonbase/commander-protocol";
+} from "../index.js";
 
 const HOLD_MS = 1000;
 

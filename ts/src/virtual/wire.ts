@@ -1,4 +1,4 @@
-import { Link, type LinkOptions } from "@moonbase/commander-protocol";
+import { Link, type LinkOptions } from "../index.js";
 import type { VirtualCommander } from "./device.js";
 
 export type WireFault = "damage" | "lose";

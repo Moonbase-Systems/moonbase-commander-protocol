@@ -1,5 +1,5 @@
 import { create, type MessageInitShape } from "@bufbuild/protobuf";
-import { Edge, ModuleSchema, ModuleState, ModuleType, type Module } from "@moonbase/commander-protocol";
+import { Edge, ModuleSchema, ModuleState, ModuleType, type Module } from "../index.js";
 
 /** Firmware 0.2.0 in every virtual module. */
 export const VIRTUAL_FIRMWARE = 0x000200;

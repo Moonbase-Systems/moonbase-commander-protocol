@@ -22,8 +22,7 @@ Poza repozytorium zostają magistrala I2C na pogo, protokół FaderBuddy i NDEF.
 
 - `proto/moonbase/commander/v1/protocol.proto` — źródło wiadomości
 - `c/` — komponent ESP-IDF `mb_commander_protocol`, razem z nanopb 0.4.9.1
-- `ts/` — paczka `@moonbase/commander-protocol`: ramki, łącze z odpowiedziami i transferami (`Link`), limity
-- `virtual/` — paczka `@moonbase/commander-virtual`: wirtualny Commander
+- `ts/` — paczka `@moonbase/commander-protocol`: ramki, łącze z odpowiedziami i transferami (`Link`), limity, a w `@moonbase/commander-protocol/virtual` wirtualny Commander
 - `dart/` — paczka `moonbase_commander_protocol`
 - `sandbox/` — strona Vite: mały host połączony z wirtualnym Commanderem albo z płytką przez Web Serial
 - `vectors/` — wspólne ramki, które C, TypeScript i Dart muszą odtworzyć
@@ -55,13 +54,15 @@ pnpm e2e
 
 Sandbox bez płytki: `pnpm dev`, potem http://127.0.0.1:4173.
 
-`pnpm test` puszcza vitest (`ts/` i `virtual/`) i test C (gcc, nanopb), a `dart test` paczkę Dart, na tych samych plikach z `vectors/`. Nowa wiadomość bez wektora nie przechodzi testu. Playwright w `pnpm e2e` rozmawia z wirtualnym urządzeniem w przeglądarce, bez płytki.
+`pnpm test` puszcza vitest (`ts/`) i test C (gcc, nanopb), a `dart test` paczkę Dart, na tych samych plikach z `vectors/`. Nowa wiadomość bez wektora nie przechodzi testu. Playwright w `pnpm e2e` rozmawia z wirtualnym urządzeniem w przeglądarce, bez płytki.
 
 ## Wirtualny Commander
 
 Pełny zestaw bez płytki: `core`, `bay` z deckiem i encoder-deckiem, `master` i cztery stripy `channel`. Trzyma profile, ustawienia i pliki klawiszy oraz odmawia tak jak urządzenie. Działa w przeglądarce i w Node.
 
 ```ts
+import { VirtualCommander, VirtualWire } from "@moonbase/commander-protocol/virtual";
+
 const device = new VirtualCommander();
 const wire = new VirtualWire(device, { onMessage, onTransfer });
 wire.host.send({ case: "helloAck", value: { protocolVersion: PROTOCOL_VERSION, accepted: true } }); // po Hello
@@ -74,6 +75,16 @@ wire.unplug();                         // wyjęty kabel
 ```
 
 Nie udaje sesji szyfrowanej, dróg Wi-Fi, bezprzewodowego decka ani obrazu na ekranach. Bateria, sieci Wi-Fi i diagnostyka mają stałe wartości.
+
+## Paczka TypeScript w innym projekcie
+
+Bez kopiowania, przypięta do wydania:
+
+```bash
+pnpm add "github:Moonbase-Systems/moonbase-commander-protocol#v0.2.1&path:/ts"
+```
+
+Paczka zawiera źródła `.ts`, więc projekt musi je sam kompilować: w Nuxt `build.transpile`, w Vitest `server.deps.inline`.
 
 ## Vendoring do firmware
 

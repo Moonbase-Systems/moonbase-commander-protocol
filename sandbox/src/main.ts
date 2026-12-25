@@ -15,7 +15,7 @@ import {
   RequestKind,
   type Module,
 } from "@moonbase/commander-protocol";
-import { VirtualCommander, VirtualWire, type Control } from "@moonbase/commander-virtual";
+import { VirtualCommander, VirtualWire, type Control } from "@moonbase/commander-protocol/virtual";
 import { Host } from "./host";
 import { openSerial, type SerialSession } from "./serial";
 
