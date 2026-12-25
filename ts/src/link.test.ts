@@ -108,7 +108,8 @@ describe("transfers", () => {
         return null;
       }
       if (roll < 0.1) {
-        frame[Math.floor(random() * frame.length)] ^= 0x10;
+        const at = Math.floor(random() * frame.length);
+        frame.set([(frame[at] ?? 0) ^ 0x10], at);
       }
       return frame;
     });
@@ -134,7 +135,7 @@ describe("transfers", () => {
   it("are refused before the content and stopped by the sender", async () => {
     let raw = 0;
     const { host } = pair({ onTransferBegin: () => ResultCode.NO_SPACE, onTransfer: () => ResultCode.OK }, (frame) => {
-      raw += frame[1];
+      raw += frame[1] ?? 0;
       return frame;
     });
     expect(await settled(host.transfer(file(9000), bytes(9000)).done)).toBe(ResultCode.NO_SPACE);

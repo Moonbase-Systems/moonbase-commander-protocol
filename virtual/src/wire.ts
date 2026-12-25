@@ -34,7 +34,7 @@ export class VirtualWire {
     }
     const sent = frame.slice();
     if (fault === "damage") {
-      sent[sent.length - 1] ^= 0xff;
+      sent.set([(sent.at(-1) ?? 0) ^ 0xff], sent.length - 1);
     }
     // Later, as on a real cable: an answer never comes inside the call that sends the question.
     queueMicrotask(() => {

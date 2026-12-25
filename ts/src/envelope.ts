@@ -33,8 +33,8 @@ function writeU16(out: Uint8Array, offset: number, value: number): void {
   out[offset + 1] = (value >> 8) & 0xff;
 }
 
-function readU16(data: Uint8Array, offset: number): number {
-  return data[offset] | (data[offset + 1] << 8);
+export function readU16(data: Uint8Array, offset: number): number {
+  return new DataView(data.buffer, data.byteOffset, data.byteLength).getUint16(offset, true);
 }
 
 export function encodeEnvelope(flags: number, seq: number, body: Uint8Array): Uint8Array {
@@ -57,8 +57,7 @@ export function decodeEnvelope(input: Uint8Array): { ok: true; envelope: Envelop
   if (input.length < HEADER_SIZE) {
     return { ok: false, error: "truncated" };
   }
-  const version = input[0];
-  const flags = input[1];
+  const [version = 0, flags = 0] = input;
   const length = readU16(input, 4);
   if (version !== ENVELOPE_VERSION || (flags & ~FLAG_RAW) !== 0) {
     return { ok: false, error: "bad_version" };

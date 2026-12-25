@@ -104,6 +104,9 @@ describe("the whole way of a host", () => {
 
     expect(await code(host.command({ case: "profileRead", value: { id: 1 } }))).toBe(ResultCode.OK);
     const profile = profiles[0];
+    if (profile === undefined) {
+      throw new Error("the device sent no profile");
+    }
     expect(profile).toMatchObject({ name: "Fabryczny", revision: 1 });
 
     const picture = Uint8Array.from({ length: 700_000 }, (_, index) => index & 0xff);
@@ -115,12 +118,12 @@ describe("the whole way of a host", () => {
 
     profile.keyPages = 2;
     profile.mappings.push(
-      create(ProfileSchema, {
+      ...create(ProfileSchema, {
         mappings: [
           { control: deckKey(0), gesture: Gesture.PRESS, action: { kind: ActionKind.KEY_PAGE_NEXT }, label: "Dalej" },
           { control: deckKey(1), page: 1, gesture: Gesture.HOLD, action: { kind: ActionKind.STREAM_STOP }, holdMs: 1000 },
         ],
-      }).mappings[0],
+      }).mappings,
     );
     const write = { case: "profile" as const, value: { id: 1, baseRevision: 1 } };
     expect(await code(host.transfer(write, toBinary(ProfileSchema, profile)).done)).toBe(ResultCode.OK);

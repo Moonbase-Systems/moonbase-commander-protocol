@@ -1,4 +1,4 @@
-import { decodeEnvelope, ENVELOPE_VERSION, FLAG_RAW, HEADER_SIZE, MAX_BODY, type Envelope } from "./envelope.js";
+import { decodeEnvelope, ENVELOPE_VERSION, FLAG_RAW, HEADER_SIZE, MAX_BODY, readU16, type Envelope } from "./envelope.js";
 
 /** Silence after which the receiver calls idle(). */
 export const STREAM_IDLE_MS = 200;
@@ -31,8 +31,9 @@ export class FrameStream {
     const frames: Envelope[] = [];
     let at = 0;
     while (data.length - at >= HEADER_SIZE) {
-      const length = data[at + 4] | (data[at + 5] << 8);
-      if (data[at] !== ENVELOPE_VERSION || (data[at + 1] & ~FLAG_RAW) !== 0 || length > MAX_BODY) {
+      const length = readU16(data, at + 4);
+      const [version = 0, flags = 0] = data.subarray(at, at + 2);
+      if (version !== ENVELOPE_VERSION || (flags & ~FLAG_RAW) !== 0 || length > MAX_BODY) {
         at++;
         this.skipped++;
         continue;
