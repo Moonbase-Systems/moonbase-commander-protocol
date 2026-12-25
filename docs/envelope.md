@@ -46,7 +46,7 @@ Numer transferu pozwala przeplatać kilka treści: obraz z kamery nie czeka na k
 
 1. Nadawca wysyła `TransferBegin` z długością, CRC-32 (ISO-HDLC, jak w zlib) i opisem treści. Odbiorca odpowiada `TransferProgress` z oknem albo `Result` z odmową.
 2. Nadawca wysyła kawałki po kolei. Bez potwierdzenia może być w drodze najwyżej jedno okno.
-3. Odbiorca wysyła `TransferProgress` z liczbą bajtów odebranych bez luki. Po luce nadawca wraca do tego miejsca. Powtórzony kawałek odbiorca pomija.
+3. Odbiorca wysyła `TransferProgress` z liczbą bajtów odebranych bez luki. Po luce nadawca wraca do tego miejsca. Powtórzony kawałek odbiorca pomija, ale gdy sięga on do końca odebranych bajtów, wysyła `TransferProgress` jeszcze raz: poprzedni zginął.
 4. Po ostatnim bajcie odbiorca sprawdza CRC-32, zapisuje treść i wysyła `TransferEnd` z wynikiem. Każda strona może przerwać transfer przez `TransferEnd` z `ABORTED`.
 
 Długość, kolejność i CRC-32 sprawdza `mb_transfer_t` w C i `TransferReceiver` w TypeScript i w Darcie.

@@ -20,6 +20,8 @@ Nowe pole i nowa gałąź `oneof` nie zmieniają wersji, stary odbiorca je pomij
 
 `Hello` wysyła urządzenie: rola, UID, nazwa, wersja, łącze, wersja protokołu. Host odpowiada `HelloAck` z czasem. Potem urządzenie wysyła `Inventory`, `ProfileList`, `PowerStatus` i `KeyPage`, a host pełny stan.
 
+Urządzenie powtarza `Hello` co sekundę, aż host odpowie. Host wysyła `Ping` co 2 s. Po 5 s bez żadnej ramki urządzenie uznaje, że hosta nie ma, i zaczyna od `Hello`.
+
 `Ping` mierzy opóźnienie łącza. Odbiorca odsyła ten sam numer z `reply = true`.
 
 ## Spis zestawu

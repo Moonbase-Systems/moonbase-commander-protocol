@@ -399,6 +399,12 @@ export class Link {
           this.progress(entry);
         }
         return;
+      case "duplicate":
+        // The confirmation was lost and the sender starts again from the old place: tell it once per repeat.
+        if (part.offset + part.data.length >= entry.receiver.received) {
+          this.progress(entry);
+        }
+        return;
       case "gap":
         if (!entry.gap) {
           entry.gap = true; // once, or every part on the way would ask for the same repeat
