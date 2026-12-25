@@ -395,6 +395,46 @@ static void check_channel(void) {
 }
 
 /* Every session gives its keys back, also after an error. */
+/* Both sides get the key of the vectors, a bad key of the other side gives nothing. */
+static void check_cable(void) {
+    const char *const sides[] = {"app", "device"};
+    const blob_t app_public = load("session/cable_app_public");
+    const blob_t device_public = load("session/cable_device_public");
+    const blob_t expected_key = load("session/cable_long_term_key");
+    const blob_t expected_id = load("session/cable_long_term_id");
+    uint8_t own[MB_SECURE_PUBLIC_KEY_SIZE];
+    uint8_t id[MB_SECURE_KEY_ID_SIZE];
+    uint8_t key[MB_SECURE_LONG_TERM_SIZE];
+    for (size_t i = 0; i < 2; i++) {
+        const blob_t *const mine = i == 0 ? &app_public : &device_public;
+        mb_secure_t session;
+        mb_secure_init(&session);
+        use_private_key(&session, "cable", i == 0 ? "app_private" : "device_private");
+        uint32_t private_key = session.private_key;
+        CHECK(mb_secure_cable_start(&private_key, own) == MB_SECURE_OK, sides[i]);
+        CHECK(memcmp(own, mine->bytes, sizeof own) == 0, sides[i]);
+        CHECK(mb_secure_cable_finish(&private_key, i == 1, app_public.bytes, device_public.bytes, id, key) ==
+                  MB_SECURE_OK,
+              sides[i]);
+        CHECK(memcmp(key, expected_key.bytes, sizeof key) == 0 && memcmp(id, expected_id.bytes, sizeof id) == 0,
+              sides[i]);
+        CHECK(private_key == 0, "private key gone");
+        CHECK(mb_secure_cable_finish(&private_key, i == 1, app_public.bytes, device_public.bytes, id, key) ==
+                  MB_SECURE_ERR_STATE,
+              "pairing only once");
+    }
+    uint32_t private_key = 0;
+    blob_t bad = app_public;
+    bad.bytes[40] ^= 1;
+    CHECK(mb_secure_cable_start(&private_key, own) == MB_SECURE_OK, "fresh key");
+    CHECK(mb_secure_cable_finish(&private_key, true, bad.bytes, own, id, key) == MB_SECURE_ERR_FORMAT,
+          "key off the curve");
+    CHECK(private_key == 0, "private key gone after an error");
+    CHECK(mb_secure_cable_start(&private_key, own) == MB_SECURE_OK, "fresh key");
+    mb_secure_cable_cancel(&private_key);
+    CHECK(private_key == 0, "cancelled");
+}
+
 static void check_no_key_left(void) {
     mbedtls_psa_stats_t stats;
     mbedtls_psa_get_stats(&stats);
@@ -405,6 +445,7 @@ int main(void) {
     CHECK(psa_crypto_init() == PSA_SUCCESS, "psa_crypto_init");
     check_handshakes();
     check_frames();
+    check_cable();
     check_wrong_secrets();
     check_bad_messages();
     check_channel();

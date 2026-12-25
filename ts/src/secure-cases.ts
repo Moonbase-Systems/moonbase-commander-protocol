@@ -3,6 +3,7 @@ import { protoCases, encodeCase } from "./cases.js";
 import { encodeEnvelope, FLAG_RAW, MAX_BODY } from "./envelope.js";
 import {
   AppHandshake,
+  CablePairing,
   DeviceHandshake,
   importLongTermKey,
   SecureChannel,
@@ -25,6 +26,8 @@ const PRIVATE_KEYS = {
   long_term: { app: label("test key long_term app"), device: label("test key long_term device") },
   qr: { app: label("test key qr app"), device: label("test key qr device") },
 } as const;
+
+const CABLE_KEYS = { app: label("test key cable app"), device: label("test key cable device") };
 
 export type HandshakeName = keyof typeof PRIVATE_KEYS;
 export const HANDSHAKES = Object.keys(PRIVATE_KEYS) as HandshakeName[];
@@ -81,6 +84,27 @@ function longTermBytes(run: Run, privateBytes: Uint8Array, secret: Uint8Array): 
   const shared = curve.computeSecret(run.deviceHello.subarray(2));
   const info = Buffer.concat([Buffer.from("MBS1 LT"), run.appHello, run.deviceHello]);
   return new Uint8Array(hkdfSync("sha256", shared, secret, info, 32));
+}
+
+/** One side of the pairing on the cable with its fixed key. */
+export async function cableSide(side: "app" | "device"): Promise<CablePairing> {
+  return CablePairing.start(side, await ephemeral(CABLE_KEYS[side]));
+}
+
+async function cableVectors(): Promise<Record<string, Uint8Array>> {
+  const publicKeys = { app: (await cableSide("app")).publicKey, device: (await cableSide("device")).publicKey };
+  const curve = createECDH("prime256v1");
+  curve.setPrivateKey(CABLE_KEYS.app);
+  const info = Buffer.concat([Buffer.from("MBS1 CABLE"), publicKeys.app, publicKeys.device]);
+  const key = new Uint8Array(hkdfSync("sha256", curve.computeSecret(publicKeys.device), new Uint8Array(0), info, 32));
+  return {
+    cable_app_private: CABLE_KEYS.app,
+    cable_device_private: CABLE_KEYS.device,
+    cable_app_public: publicKeys.app,
+    cable_device_public: publicKeys.device,
+    cable_long_term_key: key,
+    cable_long_term_id: (await importLongTermKey(key)).id,
+  };
 }
 
 /** One line of frames.txt: a frame that comes to `to`, and what has to happen. */
@@ -150,6 +174,7 @@ export async function secureVectorFiles(): Promise<Record<string, Uint8Array>> {
     long_term_secret: longTerm,
     qr_secret: QR_SECRET,
     token_app_confirm_wrong_token: await wrong.answer(token.deviceHello),
+    ...(await cableVectors()),
   };
   for (const [name, run] of Object.entries({ token, long_term: again, qr }) as [HandshakeName, Run][]) {
     files[`${name}_app_private`] = PRIVATE_KEYS[name].app;

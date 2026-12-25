@@ -166,6 +166,52 @@ Uint8List _join(List<List<int>> parts) {
 
 void _wipe(Uint8List bytes) => bytes.fillRange(0, bytes.length, 0);
 
+/// ECDH. The import refuses a point that is not on the curve. The caller wipes the result.
+Future<Uint8List> _agree(EcdhPrivateKey privateKey, Uint8List peerPublicKey) async {
+  try {
+    return await privateKey.deriveBits(256, await EcdhPublicKey.importRawKey(peerPublicKey, EllipticCurve.p256));
+  } catch (_) {
+    throw const SecureException(SecureErrorReason.format);
+  }
+}
+
+/// The pairing on the cable, on either side: [publicKey] goes to the other one in `PairingOffer`, and [finish] with the
+/// key of the other side gives both the same long-term key. The cable is the proof, so there is no secret.
+final class CablePairing {
+  CablePairing._(this._isDevice, this.publicKey, this._privateKey);
+
+  /// [ephemeral] is only for the tests of this package.
+  static Future<CablePairing> start({required bool isDevice, @visibleForTesting EphemeralKey? ephemeral}) async {
+    final own = ephemeral ?? await _makeEphemeral();
+    return CablePairing._(isDevice, own.publicKey, own.privateKey);
+  }
+
+  final bool _isDevice;
+  final Uint8List publicKey;
+  EcdhPrivateKey? _privateKey;
+
+  /// Once: the private key is gone afterwards.
+  Future<LongTermKey> finish(Uint8List peerPublicKey) async {
+    final privateKey = _privateKey;
+    _privateKey = null;
+    if (privateKey == null) {
+      throw const SecureException(SecureErrorReason.state);
+    }
+    final peer = Uint8List.fromList(peerPublicKey);
+    if (peer.length != _publicKeySize || peer[0] != 0x04) {
+      throw const SecureException(SecureErrorReason.format);
+    }
+    final shared = await _agree(privateKey, peer);
+    final hkdf = await HkdfSecretKey.importRawKey(shared);
+    _wipe(shared);
+    final info = _join([ascii.encode('MBS1 CABLE'), if (_isDevice) peer, publicKey, if (!_isDevice) peer]);
+    final bytes = await hkdf.deriveBits(8 * secureLongTermSize, Hash.sha256, Uint8List(0), info);
+    final key = await LongTermKey.fromBytes(bytes);
+    _wipe(bytes);
+    return key;
+  }
+}
+
 /// ECDH, then HKDF-SHA-256 with the secret as salt.
 Future<_Keys> _deriveKeys({
   required bool isDevice,
@@ -175,14 +221,7 @@ Future<_Keys> _deriveKeys({
   required Uint8List transcript,
   required bool pairing,
 }) async {
-  final Uint8List shared;
-  try {
-    // The import refuses a point that is not on the curve.
-    final peer = await EcdhPublicKey.importRawKey(peerPublicKey, EllipticCurve.p256);
-    shared = await privateKey.deriveBits(256, peer);
-  } catch (_) {
-    throw const SecureException(SecureErrorReason.format);
-  }
+  final shared = await _agree(privateKey, peerPublicKey);
   final hkdf = await HkdfSecretKey.importRawKey(shared);
   _wipe(shared);
   final keys = await hkdf.deriveBits(512, Hash.sha256, secret, _join([ascii.encode('MBS1 KEYS'), transcript]));

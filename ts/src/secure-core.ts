@@ -144,6 +144,57 @@ export async function makeEphemeral(): Promise<Ephemeral> {
   return { privateKey: pair.privateKey, publicKey: new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey)) };
 }
 
+/** ECDH. The import refuses a point that is not on the curve. The caller wipes the result. */
+async function agree(privateKey: CryptoKey, peerPublicKey: Uint8Array): Promise<Bytes> {
+  try {
+    const peer = await crypto.subtle.importKey("raw", copy(peerPublicKey), { name: "ECDH", namedCurve: "P-256" }, false, []);
+    return new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: peer }, privateKey, 256));
+  } catch {
+    throw new SecureError("format");
+  }
+}
+
+/**
+ * The pairing on the cable, on either side: `publicKey` goes to the other one in `PairingOffer`, and `finish` with the
+ * key of the other side gives both the same long-term key. The cable is the proof, so there is no secret.
+ */
+export class CablePairing {
+  private constructor(
+    private readonly role: Role,
+    readonly publicKey: Uint8Array,
+    private privateKey: CryptoKey | undefined,
+  ) {}
+
+  /** `ephemeral` is only for tests. */
+  static async start(role: Role, ephemeral?: Ephemeral): Promise<CablePairing> {
+    const own = ephemeral ?? (await makeEphemeral());
+    return new CablePairing(role, own.publicKey, own.privateKey);
+  }
+
+  /** Once: the private key is gone afterwards. */
+  async finish(peerPublicKey: Uint8Array): Promise<LongTermKey> {
+    const { privateKey } = this;
+    this.privateKey = undefined;
+    if (privateKey === undefined) {
+      throw new SecureError("state");
+    }
+    const peer = copy(peerPublicKey);
+    if (peer.length !== PUBLIC_KEY_SIZE || peer[0] !== 0x04) {
+      throw new SecureError("format");
+    }
+    const shared = await agree(privateKey, peer);
+    const material = await crypto.subtle.importKey("raw", shared, "HKDF", false, ["deriveBits"]);
+    shared.fill(0);
+    const keys = this.role === "app" ? [this.publicKey, peer] : [peer, this.publicKey];
+    const info = join(ascii("MBS1 CABLE"), ...keys);
+    const params = { name: "HKDF", hash: "SHA-256", salt: new Uint8Array(0), info };
+    const bytes = new Uint8Array(await crypto.subtle.deriveBits(params, material, 8 * SECURE_LONG_TERM_SIZE));
+    const key = await importLongTermKey(bytes);
+    bytes.fill(0);
+    return key;
+  }
+}
+
 async function deriveKeys(
   role: Role,
   privateKey: CryptoKey,
@@ -152,14 +203,7 @@ async function deriveKeys(
   transcript: Uint8Array,
   pairing: boolean,
 ): Promise<Keys> {
-  let shared: Bytes;
-  try {
-    // The import refuses a point that is not on the curve.
-    const peer = await crypto.subtle.importKey("raw", copy(peerPublicKey), { name: "ECDH", namedCurve: "P-256" }, false, []);
-    shared = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: peer }, privateKey, 256));
-  } catch {
-    throw new SecureError("format");
-  }
+  const shared = await agree(privateKey, peerPublicKey);
   const prk = await hkdfExtract(salt, shared);
   shared.fill(0);
   const keys = await hkdfExpand(prk, join(ascii("MBS1 KEYS"), transcript), 64);

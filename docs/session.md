@@ -76,6 +76,21 @@ identyfikator = pierwsze 8 bajtów SHA-256(K_LT)
 
 Biblioteka wydaje go dopiero po zgodnym potwierdzeniu. Sesja z `auth` 2 nie tworzy nowego klucza. W przeglądarce klucz jest nieeksportowalnym `CryptoKey`.
 
+### Parowanie po kablu
+
+Kabel jest dowodem bliskości, więc nie ma tu sekretu ani sesji. Obie strony wymieniają klucze publiczne w wiadomościach `PairingOffer` z [messages.md](./messages.md) i wyprowadzają ten sam klucz długoterminowy:
+
+```
+K_LT = HKDF-SHA-256(sól = pusta, IKM = Z, info = "MBS1 CABLE" || klucz aplikacji || klucz urządzenia, 32 bajty)
+identyfikator = pierwsze 8 bajtów SHA-256(K_LT)
+```
+
+1. Aplikacja losuje parę kluczy i wysyła `PairingOffer` ze swoim kluczem i nazwą.
+2. Urządzenie losuje swoją parę, zapisuje `K_LT` i odpowiada `OK`, potem `PairingOffer`, `PairingStatus` ze stanem `PAIRED` i `PairingList`.
+3. Aplikacja wyprowadza `K_LT` i szuka swojego identyfikatora na liście. Jest tam tylko wtedy, gdy obie strony mają ten sam klucz.
+
+Klucze prywatne giną po wyprowadzeniu. Każde parowanie daje nowy klucz. Aplikacja, która paruje się ponownie, usuwa swój poprzedni wpis przez `PairingRemove`.
+
 ### Kolejność i odmowy
 
 | Strona | Czeka na | Robi |
@@ -122,8 +137,8 @@ Wektor inicjujący ma 12 bajtów i nie jest przesyłany:
 | Język | Gdzie | Początek |
 |---|---|---|
 | C | `c-session/`, osobny komponent ESP-IDF od 6.0 | `mb_commander_session/session.h` |
-| TypeScript | `@moonbase/commander-protocol` | `startAppHandshake`, `receiveAppHello` |
-| Dart | `moonbase_commander_protocol` | `AppHandshake.start`, `DeviceHandshake.receive` |
+| TypeScript | `@moonbase/commander-protocol` | `startAppHandshake`, `receiveAppHello`, `startCablePairing` |
+| Dart | `moonbase_commander_protocol` | `AppHandshake.start`, `DeviceHandshake.receive`, `CablePairing.start` |
 
 Komponent `c/` nie zależy od `c-session/` ani od PSA Crypto. Kto nie dodaje `c-session/`, nie linkuje sesji.
 
@@ -145,6 +160,7 @@ if (opened.ok) link.receive(opened.envelope);
 `vectors/session/` powstaje razem z resztą przez `pnpm vectors`. Klucze są stałe, publiczne i służą tylko do testów. Para z wektora `token` pochodzi z RFC 5903, rozdział 8.1.
 
 - `token_*`, `long_term_*`, `qr_*`: klucze prywatne, sekret i cztery komunikaty trzech zestawień. Klucz długoterminowy z `token` jest sekretem w `long_term`.
+- `cable_*`: klucze prywatne i publiczne obu stron, klucz długoterminowy i jego identyfikator z parowania po kablu.
 - `frame_*`: ramki sesji `token`. `frames.txt` podaje kolejność: odbiorca, ramka, wynik (`ok`, `replay`, `tag`, `format`) i koperta, która ma wyjść.
 
 C, TypeScript i Dart odtwarzają te same komunikaty i ramki co do bajtu i odrzucają te same ramki.
@@ -162,4 +178,4 @@ Projekt sesji ustala prymitywy, sól, potwierdzenie i licznik. Te szczegóły ni
 7. Wartość licznika 2⁶⁴ − 1 jest niedozwolona.
 8. Treścią ramki jest tylko cała koperta. Dzielenie ramki na pakiety Bluetooth należy do transportu.
 
-Poza tym dokumentem zostają: transporty, zapis i usuwanie parowań, wydanie tokenu, parowanie po kablu i parowanie kodem na ekranie. Typy od `0x10` do `0x1F` są wolne dla parowania kodem.
+Poza tym dokumentem zostają: transporty, zapis i usuwanie parowań, wydanie tokenu i parowanie kodem na ekranie. Typy od `0x10` do `0x1F` są wolne dla parowania kodem.
