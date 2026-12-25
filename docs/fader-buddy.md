@@ -100,6 +100,8 @@ Typy `0x70`–`0x72` to rejestry pomiarowe, których firmware produkcyjny nie ma
 
 Trzy dostępy działają bez ramki, tak samo w każdym firmware. Dzięki nim host rozpoznaje płytkę i aktualizuje jej firmware bez względu na wersję protokołu.
 
+Brak CRC jest tu celowy i ma zostać. Oryginalny firmware FaderBuddy ([scottbez1/FaderBuddy](https://github.com/scottbez1/FaderBuddy)) nie jest nasz i nie ma w tych dostępach CRC, a host musi umieć wgrać nasz firmware na fader z oryginalnym.
+
 | Zapis | Odczyt | Znaczenie |
 |---|---|---|
 | `00` | 1 bajt | wersja protokołu: `5` bez ramek, `6` z ramkami, `0xB0` bootloader bez działającej aplikacji |
