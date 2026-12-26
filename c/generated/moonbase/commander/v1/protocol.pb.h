@@ -947,9 +947,6 @@ typedef struct _moonbase_commander_v1_Settings {
     /* The device plays a sound that is written here. */
     bool has_start_sound;
     moonbase_commander_v1_StartSound start_sound;
-    /* The device starts in the shop mode. Needs the exit code, so NOT_ALLOWED before it is set. */
-    bool has_shop_at_power_on;
-    bool shop_at_power_on;
     /* What a demo plays when the keys start it, and whether the speaker takes part. */
     bool has_demo_content;
     moonbase_commander_v1_DemoContent demo_content;
@@ -1542,7 +1539,7 @@ extern "C" {
 #define moonbase_commander_v1_EdgePower_init_default {_moonbase_commander_v1_Edge_MIN, 0, 0}
 #define moonbase_commander_v1_PowerStatus_init_default {_moonbase_commander_v1_PowerState_MIN, _moonbase_commander_v1_PortKind_MIN, false, moonbase_commander_v1_PowerContract_init_default, 0, 0, {moonbase_commander_v1_EdgePower_init_default, moonbase_commander_v1_EdgePower_init_default}}
 #define moonbase_commander_v1_BatteryStatus_init_default {{0, {0}}, 0, _moonbase_commander_v1_BatteryState_MIN, 0, _moonbase_commander_v1_ChargeSpeed_MIN}
-#define moonbase_commander_v1_Settings_init_default {false, 0, false, 0, false, 0, false, _moonbase_commander_v1_Language_MIN, false, 0, false, 0, false, 0, false, "", false, _moonbase_commander_v1_Theme_MIN, false, _moonbase_commander_v1_DeckIdle_MIN, false, 0, false, 0, false, 0, false, 0, false, _moonbase_commander_v1_StartStyle_MIN, false, _moonbase_commander_v1_DeckStart_MIN, false, 0, false, _moonbase_commander_v1_StartSound_MIN, false, 0, false, _moonbase_commander_v1_DemoContent_MIN, false, 0, false, 0, false, 0}
+#define moonbase_commander_v1_Settings_init_default {false, 0, false, 0, false, 0, false, _moonbase_commander_v1_Language_MIN, false, 0, false, 0, false, 0, false, "", false, _moonbase_commander_v1_Theme_MIN, false, _moonbase_commander_v1_DeckIdle_MIN, false, 0, false, 0, false, 0, false, 0, false, _moonbase_commander_v1_StartStyle_MIN, false, _moonbase_commander_v1_DeckStart_MIN, false, 0, false, _moonbase_commander_v1_StartSound_MIN, false, _moonbase_commander_v1_DemoContent_MIN, false, 0, false, 0, false, 0}
 #define moonbase_commander_v1_FaderCalibrate_init_default {false, moonbase_commander_v1_ControlRef_init_default}
 #define moonbase_commander_v1_FactoryReset_init_default {0, 0, 0}
 #define moonbase_commander_v1_DemoStart_init_default {_moonbase_commander_v1_DemoContent_MIN, 0, 0}
@@ -1624,7 +1621,7 @@ extern "C" {
 #define moonbase_commander_v1_EdgePower_init_zero {_moonbase_commander_v1_Edge_MIN, 0, 0}
 #define moonbase_commander_v1_PowerStatus_init_zero {_moonbase_commander_v1_PowerState_MIN, _moonbase_commander_v1_PortKind_MIN, false, moonbase_commander_v1_PowerContract_init_zero, 0, 0, {moonbase_commander_v1_EdgePower_init_zero, moonbase_commander_v1_EdgePower_init_zero}}
 #define moonbase_commander_v1_BatteryStatus_init_zero {{0, {0}}, 0, _moonbase_commander_v1_BatteryState_MIN, 0, _moonbase_commander_v1_ChargeSpeed_MIN}
-#define moonbase_commander_v1_Settings_init_zero {false, 0, false, 0, false, 0, false, _moonbase_commander_v1_Language_MIN, false, 0, false, 0, false, 0, false, "", false, _moonbase_commander_v1_Theme_MIN, false, _moonbase_commander_v1_DeckIdle_MIN, false, 0, false, 0, false, 0, false, 0, false, _moonbase_commander_v1_StartStyle_MIN, false, _moonbase_commander_v1_DeckStart_MIN, false, 0, false, _moonbase_commander_v1_StartSound_MIN, false, 0, false, _moonbase_commander_v1_DemoContent_MIN, false, 0, false, 0, false, 0}
+#define moonbase_commander_v1_Settings_init_zero {false, 0, false, 0, false, 0, false, _moonbase_commander_v1_Language_MIN, false, 0, false, 0, false, 0, false, "", false, _moonbase_commander_v1_Theme_MIN, false, _moonbase_commander_v1_DeckIdle_MIN, false, 0, false, 0, false, 0, false, 0, false, _moonbase_commander_v1_StartStyle_MIN, false, _moonbase_commander_v1_DeckStart_MIN, false, 0, false, _moonbase_commander_v1_StartSound_MIN, false, _moonbase_commander_v1_DemoContent_MIN, false, 0, false, 0, false, 0}
 #define moonbase_commander_v1_FaderCalibrate_init_zero {false, moonbase_commander_v1_ControlRef_init_zero}
 #define moonbase_commander_v1_FactoryReset_init_zero {0, 0, 0}
 #define moonbase_commander_v1_DemoStart_init_zero {_moonbase_commander_v1_DemoContent_MIN, 0, 0}
@@ -1883,7 +1880,6 @@ extern "C" {
 #define moonbase_commander_v1_Settings_deck_start_tag 16
 #define moonbase_commander_v1_Settings_fader_sweep_tag 17
 #define moonbase_commander_v1_Settings_start_sound_tag 18
-#define moonbase_commander_v1_Settings_shop_at_power_on_tag 19
 #define moonbase_commander_v1_Settings_demo_content_tag 20
 #define moonbase_commander_v1_Settings_demo_sound_tag 21
 #define moonbase_commander_v1_Settings_hints_tag 22
@@ -2500,7 +2496,6 @@ X(a, STATIC,   OPTIONAL, UENUM,    start_style,      15) \
 X(a, STATIC,   OPTIONAL, UENUM,    deck_start,       16) \
 X(a, STATIC,   OPTIONAL, BOOL,     fader_sweep,      17) \
 X(a, STATIC,   OPTIONAL, UENUM,    start_sound,      18) \
-X(a, STATIC,   OPTIONAL, BOOL,     shop_at_power_on,  19) \
 X(a, STATIC,   OPTIONAL, UENUM,    demo_content,     20) \
 X(a, STATIC,   OPTIONAL, BOOL,     demo_sound,       21) \
 X(a, STATIC,   OPTIONAL, BOOL,     hints,            22) \
@@ -3013,7 +3008,7 @@ extern const pb_msgdesc_t moonbase_commander_v1_CommanderMessage_msg;
 #define moonbase_commander_v1_Result_size        14
 #define moonbase_commander_v1_RouteSettings_size 24
 #define moonbase_commander_v1_SessionState_size  472
-#define moonbase_commander_v1_Settings_size      98
+#define moonbase_commander_v1_Settings_size      95
 #define moonbase_commander_v1_StateUpdate_size   2304
 #define moonbase_commander_v1_TourState_size     14
 #define moonbase_commander_v1_TransferBegin_size 100

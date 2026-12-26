@@ -5337,7 +5337,6 @@ class Settings extends $pb.GeneratedMessage {
     DeckStart? deckStart,
     $core.bool? faderSweep,
     StartSound? startSound,
-    $core.bool? shopAtPowerOn,
     DemoContent? demoContent,
     $core.bool? demoSound,
     $core.bool? hints,
@@ -5362,7 +5361,6 @@ class Settings extends $pb.GeneratedMessage {
     if (deckStart != null) result.deckStart = deckStart;
     if (faderSweep != null) result.faderSweep = faderSweep;
     if (startSound != null) result.startSound = startSound;
-    if (shopAtPowerOn != null) result.shopAtPowerOn = shopAtPowerOn;
     if (demoContent != null) result.demoContent = demoContent;
     if (demoSound != null) result.demoSound = demoSound;
     if (hints != null) result.hints = hints;
@@ -5410,7 +5408,6 @@ class Settings extends $pb.GeneratedMessage {
     ..aOB(17, _omitFieldNames ? '' : 'faderSweep')
     ..aE<StartSound>(18, _omitFieldNames ? '' : 'startSound',
         enumValues: StartSound.values)
-    ..aOB(19, _omitFieldNames ? '' : 'shopAtPowerOn')
     ..aE<DemoContent>(20, _omitFieldNames ? '' : 'demoContent',
         enumValues: DemoContent.values)
     ..aOB(21, _omitFieldNames ? '' : 'demoSound')
@@ -5604,51 +5601,41 @@ class Settings extends $pb.GeneratedMessage {
   @$pb.TagNumber(18)
   void clearStartSound() => $_clearField(18);
 
-  /// The device starts in the shop mode. Needs the exit code, so NOT_ALLOWED before it is set.
-  @$pb.TagNumber(19)
-  $core.bool get shopAtPowerOn => $_getBF(18);
-  @$pb.TagNumber(19)
-  set shopAtPowerOn($core.bool value) => $_setBool(18, value);
-  @$pb.TagNumber(19)
-  $core.bool hasShopAtPowerOn() => $_has(18);
-  @$pb.TagNumber(19)
-  void clearShopAtPowerOn() => $_clearField(19);
-
   /// What a demo plays when the keys start it, and whether the speaker takes part.
   @$pb.TagNumber(20)
-  DemoContent get demoContent => $_getN(19);
+  DemoContent get demoContent => $_getN(18);
   @$pb.TagNumber(20)
   set demoContent(DemoContent value) => $_setField(20, value);
   @$pb.TagNumber(20)
-  $core.bool hasDemoContent() => $_has(19);
+  $core.bool hasDemoContent() => $_has(18);
   @$pb.TagNumber(20)
   void clearDemoContent() => $_clearField(20);
 
   @$pb.TagNumber(21)
-  $core.bool get demoSound => $_getBF(20);
+  $core.bool get demoSound => $_getBF(19);
   @$pb.TagNumber(21)
-  set demoSound($core.bool value) => $_setBool(20, value);
+  set demoSound($core.bool value) => $_setBool(19, value);
   @$pb.TagNumber(21)
-  $core.bool hasDemoSound() => $_has(20);
+  $core.bool hasDemoSound() => $_has(19);
   @$pb.TagNumber(21)
   void clearDemoSound() => $_clearField(21);
 
   /// The tour of the first start and the cards of new modules.
   @$pb.TagNumber(22)
-  $core.bool get hints => $_getBF(21);
+  $core.bool get hints => $_getBF(20);
   @$pb.TagNumber(22)
-  set hints($core.bool value) => $_setBool(21, value);
+  set hints($core.bool value) => $_setBool(20, value);
   @$pb.TagNumber(22)
-  $core.bool hasHints() => $_has(21);
+  $core.bool hasHints() => $_has(20);
   @$pb.TagNumber(22)
   void clearHints() => $_clearField(22);
 
   @$pb.TagNumber(23)
-  $core.bool get reduceMotion => $_getBF(22);
+  $core.bool get reduceMotion => $_getBF(21);
   @$pb.TagNumber(23)
-  set reduceMotion($core.bool value) => $_setBool(22, value);
+  set reduceMotion($core.bool value) => $_setBool(21, value);
   @$pb.TagNumber(23)
-  $core.bool hasReduceMotion() => $_has(22);
+  $core.bool hasReduceMotion() => $_has(21);
   @$pb.TagNumber(23)
   void clearReduceMotion() => $_clearField(23);
 }
