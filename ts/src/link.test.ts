@@ -181,6 +181,10 @@ describe("limits", () => {
       deviceName: limit("Settings.device_name"),
       ssid: limit("WifiJoin.ssid"),
       password: limit("WifiJoin.password"),
+      releaseNotes: limit("ReleaseNotes.notes"),
+      releaseNoteTitle: limit("ReleaseNote.title_pl"),
+      releaseNoteText: limit("ReleaseNote.text_pl"),
+      hostName: limit("FirmwareOffer.host_name"),
     }).toEqual(LIMITS);
   });
 

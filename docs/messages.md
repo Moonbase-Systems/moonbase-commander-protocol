@@ -28,6 +28,8 @@ Urządzenie powtarza `Hello` co sekundę, aż host odpowie. Host wysyła `Ping` 
 
 `Inventory` podaje wszystkie moduły: typ, stan, krawędź, pozycję od ekranu, wersję i liczbę elementów. Moduł we wnęce ma też UID modułu `bay` i numer wnęki. `chain_broken` oznacza urwany łańcuch.
 
+`Versions` podaje dla każdego modułu wersję programu, commit i czas buildu, wersję w drugiej kopii, najstarszą dozwoloną i tę, której potrzebuje `core`. Moduł starszy od `needed_fw_version` jest do aktualizacji. Strip dodaje wersję i protokół FaderBuddy, `core` wersję radia. Wiadomość przychodzi po `HelloAck`, po każdej zmianie zestawu i na `Request`. Pola równe zero urządzenie jeszcze nie zna.
+
 `ModuleEvent` zgłasza jeden moduł po wpięciu, wypięciu, zmianie stanu albo awarii. `Identify` każe modułowi mrugać.
 
 ## Zdarzenia elementów
@@ -69,9 +71,10 @@ Przebieg opisuje [envelope.md](./envelope.md). `TransferBegin` mówi, co jedzie:
 | Treść | Kierunek | Uwagi |
 |---|---|---|
 | `KeyFile` | host → urządzenie | JPEG albo GIF 128×128, do 1 MB. `id` to pierwsze 8 bajtów SHA-256 treści, więc ten sam plik idzie raz. Animowana ikona to jednobarwny GIF, kolor nadaje firmware. |
-| `ProfileWrite` | oba | Treścią jest `Profile`. |
+| `ProfileWrite` | oba | Treścią jest `Profile`. Z `temporary` profil działa od razu, nie jest zapisywany i znika razem z projektem demo albo samouczka. |
 | `CameraStill` | host → urządzenie | JPEG 128×128, tylko w RAM. |
 | `FirmwareImage` | host → urządzenie | Obraz dla typu modułu, z podpisem. |
+| `FirmwareNotes` | host → urządzenie | Treścią jest `ReleaseNotes`, z podpisem. |
 
 Obraz z kamery jest stratny. Nowszy `number` z tego samego `source_id` zastępuje starszy, także w trakcie wysyłania. Zdarzenia i stan elementów mają pierwszeństwo przed każdym transferem.
 
@@ -90,10 +93,39 @@ Obraz idzie transferem z `FirmwareImage`. `FirmwareInstall` wgrywa go do wskazan
 - `Settings`: zapisywane są tylko pola obecne w wiadomości. Urządzenie odpowiada wszystkimi.
 - `Settings.theme`: motyw ekranu 7" i twarzy klawiszy. Ciemny (domyślny), jasny albo `THEME_HOST`, czyli jak w Studio. Studio podaje swój motyw w `SessionState.host_theme`, w pierwszym stanie po połączeniu i po każdej zmianie. Bez łącza zostaje ostatnio użyty.
 - `Settings.deck_idle`: co robią klawisze decka, który nie ma hosta i nikt go nie używa przez `deck_idle_minutes` minut: gasną (domyślnie, po 2 minutach), przygasają albo świecą dalej. Klawisz, zmiana zasilania i host przywracają jasność. `deck_shows_percent`, `deck_shows_time` i `deck_shows_speed` wybierają, co taki deck pokazuje obok stanu ogniwa: procent, szacowany czas i klasę szybkości ładowania.
-- `FaderCalibrate`, `FactoryReset`.
+- `Settings.start_style`, `deck_start`, `fader_sweep`, `start_sound`, `reduce_motion`: wygląd i dźwięk startu. Zapisany `start_sound` urządzenie od razu odtwarza, jeśli dźwięki są włączone.
+- `Settings.hints`: samouczek przy pierwszym uruchomieniu i karty nowych modułów. `demo_content` i `demo_sound`: co włącza skrót na klawiszach. `shop_at_power_on`: opis w rozdziale o demo.
+- `FaderCalibrate`.
+- `FactoryReset`: trzy zakresy do wyboru, ustawienia, profile (poza fabrycznym, razem z plikami klawiszy) i parowania razem z trybem sklepowym i jego kodami. Bez żadnego zakresu `BAD_VALUE`. Potem urządzenie startuje od nowa. Program i UID zostają.
 - `WifiScan`, `WifiJoin`, `WifiForget`, `WifiStatus`, `RouteSettings`. `WifiJoin` niesie hasło, więc jest dozwolone tylko po kablu i w sesji szyfrowanej. Urządzenie nigdy nie odsyła hasła.
 - `PairingOffer`: klucz publiczny P-256 i nazwa, tylko po kablu, w obu kierunkach. Przebieg i klucz opisuje [session.md](./session.md). Urządzenie odmawia przez `BAD_VALUE` (zły klucz), `NO_SPACE` (jest już 8 parowań) albo `NOT_ALLOWED` (łącze inne niż kabel). `PairingStatus` podaje stan i czas do końca. `PairingList` i `PairingRemove` służą do przeglądania i usuwania parowań.
 
+## Demo i samouczek
+
+`DemoStart` i `DemoStop` działają tak samo jak wybór na ekranie. `DemoState` mówi, co gra: treść, scena pokazu, krok przewodnika, dźwięk i blokada. Przychodzi po `HelloAck` i po każdej zmianie.
+
+| Odpowiedź na `DemoStart` | Kiedy |
+|---|---|
+| `ON_AIR` | trwa transmisja albo nagranie |
+| `NOT_FOUND` | pokaz albo plac zabaw, a przy `core` nie ma modułów |
+| `NOT_ALLOWED` | tryb sklepowy bez ustawionego kodu wyjścia |
+| `LOCKED` | tryb sklepowy już działa |
+
+W czasie demo urządzenie nie wysyła zdarzeń swoich elementów, więc nic nie zmienia sesji hosta. Wysyła za to `StateUpdate` z tym, co pokazują fadery, pierścienie i klawisze, do 10 razy na sekundę, żeby obraz zestawu u hosta ruszał się razem z nim. Gdy rusza transmisja albo nagranie, demo kończy się samo, a host wysyła pełny stan jeszcze raz.
+
+**Projekt hosta.** Treść `DEMO_CONTENT_SESSION` i dwa kroki samouczka (`LIVE_SCENE`, `LIVE_MIX`) potrzebują projektu w Studio:
+
+1. Urządzenie wysyła `ProjectRequest` z `open = true`.
+2. Host odkłada projekt użytkownika, otwiera swój i odpowiada `ProjectStatus`: `OPENING`, `READY` albo `REFUSED`. Wyjście w tym projekcie jest wyłączone. Projekt dobiera do modułów z `Inventory`.
+3. Host wysyła profil transferem z `temporary`. Bez otwartego projektu dostaje `NOT_ALLOWED`. Od tej chwili zdarzenia elementów idą do hosta jak zwykle.
+4. Na końcu urządzenie wysyła `open = false`, a host przywraca projekt i odpowiada `CLOSED`. Profil użytkownika wraca w urządzeniu sam.
+
+`TourState` podaje temat, numer kroku i ich liczbę. Zależą od podłączonych modułów i hosta.
+
+**Tryb sklepowy** to demo z blokadą. Zaczyna się tylko wtedy, gdy na urządzeniu ustawiono kod wyjścia (`shop_code_set`). Samego kodu nie niesie żadna wiadomość. W tym trybie zmiany ustawień, profili, plików, parowań, sieci i firmware dostają `LOCKED`, a odczyt działa dalej. Transmisja i nagranie wstrzymują treść, ale nie zdejmują blokady, bo o nich mówi host.
+
 ## Diagnostyka
+
+`DeviceLog`: przyczyna ostatniego startu, liczba startów po awarii i powrotów do poprzedniej wersji, ostatni nieudany test startowy i ostatni test sprzętu. Bez danych sesji, haseł i nazw sieci.
 
 `Diagnostics`: czas pracy, wolna pamięć, liczniki ramek i błędów CRC, także dla magistrali każdego modułu.

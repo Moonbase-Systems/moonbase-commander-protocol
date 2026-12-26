@@ -321,6 +321,46 @@ describe("settings, pairing and firmware", () => {
     });
   });
 
+  it("erase only what is chosen", async () => {
+    const { host, device, last } = await connected();
+    const reset = (value: { settings?: boolean; profiles?: boolean; pairings?: boolean }) =>
+      code(host.command({ case: "factoryReset", value }));
+    expect(await code(host.command({ case: "settings", value: { sounds: true } }))).toBe(ResultCode.OK);
+    device.demo.shopCodeSet = true;
+    expect(await reset({})).toBe(ResultCode.BAD_VALUE);
+    expect(await reset({ profiles: true })).toBe(ResultCode.OK);
+    expect(device.settings.sounds).toBe(true);
+    expect(await reset({ settings: true })).toBe(ResultCode.OK);
+    expect(device.settings.sounds).toBe(false);
+    expect(device.demo.shopCodeSet).toBe(true);
+    expect(await reset({ pairings: true })).toBe(ResultCode.OK);
+    expect(device.demo.shopCodeSet).toBe(false);
+    expect(last("versions")?.modules).toHaveLength(device.inventory.length);
+  });
+
+  it("refuse an image that is older than the last good one allows", async () => {
+    const { host, last } = await connected();
+    const send = (fwVersion: number, oldestAllowed: number) =>
+      code(host.transfer({ case: "firmware", value: { moduleType: ModuleType.BAY, fwVersion, oldestAllowed } }, new Uint8Array(100)).done);
+    expect(await send(0x000050, 0)).toBe(ResultCode.TOO_OLD);
+    expect(await send(0x000400, 0x000300)).toBe(ResultCode.OK);
+    // Only a program that has started raises the floor.
+    expect(await send(0x000200, 0)).toBe(ResultCode.OK);
+    expect(await code(host.command({ case: "firmwareInstall", value: { moduleUid: BAY, fwVersion: 0x000400 } }))).toBe(ResultCode.OK);
+    await later(3000);
+    expect(await send(0x000200, 0)).toBe(ResultCode.TOO_OLD);
+    expect(last("versions")?.modules.find(({ moduleUid }) => String(moduleUid) === String(BAY))).toMatchObject({ oldestAllowed: 0x000300 });
+  });
+
+  it("offer a new version on the screen", async () => {
+    const { host, device, last } = await connected();
+    expect(await code(host.command({ case: "firmwareOffer", value: { fwVersion: 0x000300, hostName: "Studio" } }))).toBe(ResultCode.OK);
+    expect(device.offer).toMatchObject({ hostName: "Studio" });
+    device.answerOffer(true);
+    await later();
+    expect(last("firmwareAnswer")).toMatchObject({ fwVersion: 0x000300, accepted: true });
+  });
+
   it("go on with an update when a waiting module is taken out", async () => {
     const { host, device, all } = await connected();
     const image = { case: "firmware" as const, value: { moduleType: ModuleType.STRIP_CHANNEL, fwVersion: 0x000300 } };

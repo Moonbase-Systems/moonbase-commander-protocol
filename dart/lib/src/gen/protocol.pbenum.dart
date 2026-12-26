@@ -253,6 +253,14 @@ class ResultCode extends $pb.ProtobufEnum {
   static const ResultCode RESULT_CODE_ABORTED =
       ResultCode._(14, _omitEnumNames ? '' : 'RESULT_CODE_ABORTED');
 
+  /// Older than the oldest version that the device still takes.
+  static const ResultCode RESULT_CODE_TOO_OLD =
+      ResultCode._(15, _omitEnumNames ? '' : 'RESULT_CODE_TOO_OLD');
+
+  /// The shop mode is on.
+  static const ResultCode RESULT_CODE_LOCKED =
+      ResultCode._(16, _omitEnumNames ? '' : 'RESULT_CODE_LOCKED');
+
   static const $core.List<ResultCode> values = <ResultCode>[
     RESULT_CODE_UNSPECIFIED,
     RESULT_CODE_OK,
@@ -269,10 +277,12 @@ class ResultCode extends $pb.ProtobufEnum {
     RESULT_CODE_ON_AIR,
     RESULT_CODE_FAILED,
     RESULT_CODE_ABORTED,
+    RESULT_CODE_TOO_OLD,
+    RESULT_CODE_LOCKED,
   ];
 
   static final $core.List<ResultCode?> _byValue =
-      $pb.ProtobufEnum.$_initByValueList(values, 14);
+      $pb.ProtobufEnum.$_initByValueList(values, 16);
   static ResultCode? valueOf($core.int value) =>
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 
@@ -300,6 +310,12 @@ class RequestKind extends $pb.ProtobufEnum {
       RequestKind._(8, _omitEnumNames ? '' : 'REQUEST_KIND_DIAGNOSTICS');
   static const RequestKind REQUEST_KIND_POWER =
       RequestKind._(9, _omitEnumNames ? '' : 'REQUEST_KIND_POWER');
+  static const RequestKind REQUEST_KIND_VERSIONS =
+      RequestKind._(10, _omitEnumNames ? '' : 'REQUEST_KIND_VERSIONS');
+  static const RequestKind REQUEST_KIND_LOG =
+      RequestKind._(11, _omitEnumNames ? '' : 'REQUEST_KIND_LOG');
+  static const RequestKind REQUEST_KIND_DEMO =
+      RequestKind._(12, _omitEnumNames ? '' : 'REQUEST_KIND_DEMO');
 
   static const $core.List<RequestKind> values = <RequestKind>[
     REQUEST_KIND_UNSPECIFIED,
@@ -312,10 +328,13 @@ class RequestKind extends $pb.ProtobufEnum {
     REQUEST_KIND_PAIRING_LIST,
     REQUEST_KIND_DIAGNOSTICS,
     REQUEST_KIND_POWER,
+    REQUEST_KIND_VERSIONS,
+    REQUEST_KIND_LOG,
+    REQUEST_KIND_DEMO,
   ];
 
   static final $core.List<RequestKind?> _byValue =
-      $pb.ProtobufEnum.$_initByValueList(values, 9);
+      $pb.ProtobufEnum.$_initByValueList(values, 12);
   static RequestKind? valueOf($core.int value) =>
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 
@@ -969,7 +988,6 @@ class Language extends $pb.ProtobufEnum {
   const Language._(super.value, super.name);
 }
 
-/// Only the fields that are present are written. The device answers with all of them.
 /// What the keys of a deck do while they have no host and nobody uses them.
 class DeckIdle extends $pb.ProtobufEnum {
   static const DeckIdle DECK_IDLE_UNSPECIFIED =
@@ -994,6 +1012,254 @@ class DeckIdle extends $pb.ProtobufEnum {
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 
   const DeckIdle._(super.value, super.name);
+}
+
+class StartStyle extends $pb.ProtobufEnum {
+  static const StartStyle START_STYLE_UNSPECIFIED =
+      StartStyle._(0, _omitEnumNames ? '' : 'START_STYLE_UNSPECIFIED');
+  static const StartStyle START_STYLE_DEFAULT =
+      StartStyle._(1, _omitEnumNames ? '' : 'START_STYLE_DEFAULT');
+  static const StartStyle START_STYLE_SUNRISE =
+      StartStyle._(2, _omitEnumNames ? '' : 'START_STYLE_SUNRISE');
+  static const StartStyle START_STYLE_TELEMETRY =
+      StartStyle._(3, _omitEnumNames ? '' : 'START_STYLE_TELEMETRY');
+
+  static const $core.List<StartStyle> values = <StartStyle>[
+    START_STYLE_UNSPECIFIED,
+    START_STYLE_DEFAULT,
+    START_STYLE_SUNRISE,
+    START_STYLE_TELEMETRY,
+  ];
+
+  static final $core.List<StartStyle?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 3);
+  static StartStyle? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const StartStyle._(super.value, super.name);
+}
+
+class DeckStart extends $pb.ProtobufEnum {
+  static const DeckStart DECK_START_UNSPECIFIED =
+      DeckStart._(0, _omitEnumNames ? '' : 'DECK_START_UNSPECIFIED');
+
+  /// Default: sign, sunrise: wordmark, telemetry: tests
+  static const DeckStart DECK_START_AS_CORE =
+      DeckStart._(1, _omitEnumNames ? '' : 'DECK_START_AS_CORE');
+  static const DeckStart DECK_START_SIGN =
+      DeckStart._(2, _omitEnumNames ? '' : 'DECK_START_SIGN');
+  static const DeckStart DECK_START_WORDMARK =
+      DeckStart._(3, _omitEnumNames ? '' : 'DECK_START_WORDMARK');
+  static const DeckStart DECK_START_TESTS =
+      DeckStart._(4, _omitEnumNames ? '' : 'DECK_START_TESTS');
+
+  static const $core.List<DeckStart> values = <DeckStart>[
+    DECK_START_UNSPECIFIED,
+    DECK_START_AS_CORE,
+    DECK_START_SIGN,
+    DECK_START_WORDMARK,
+    DECK_START_TESTS,
+  ];
+
+  static final $core.List<DeckStart?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 4);
+  static DeckStart? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const DeckStart._(super.value, super.name);
+}
+
+class StartSound extends $pb.ProtobufEnum {
+  static const StartSound START_SOUND_UNSPECIFIED =
+      StartSound._(0, _omitEnumNames ? '' : 'START_SOUND_UNSPECIFIED');
+  static const StartSound START_SOUND_OFF =
+      StartSound._(1, _omitEnumNames ? '' : 'START_SOUND_OFF');
+  static const StartSound START_SOUND_SIGNAL =
+      StartSound._(2, _omitEnumNames ? '' : 'START_SOUND_SIGNAL');
+  static const StartSound START_SOUND_PULSE =
+      StartSound._(3, _omitEnumNames ? '' : 'START_SOUND_PULSE');
+  static const StartSound START_SOUND_ORBIT =
+      StartSound._(4, _omitEnumNames ? '' : 'START_SOUND_ORBIT');
+
+  static const $core.List<StartSound> values = <StartSound>[
+    START_SOUND_UNSPECIFIED,
+    START_SOUND_OFF,
+    START_SOUND_SIGNAL,
+    START_SOUND_PULSE,
+    START_SOUND_ORBIT,
+  ];
+
+  static final $core.List<StartSound?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 4);
+  static StartSound? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const StartSound._(super.value, super.name);
+}
+
+class DemoContent extends $pb.ProtobufEnum {
+  static const DemoContent DEMO_CONTENT_UNSPECIFIED =
+      DemoContent._(0, _omitEnumNames ? '' : 'DEMO_CONTENT_UNSPECIFIED');
+  static const DemoContent DEMO_CONTENT_SHOW =
+      DemoContent._(1, _omitEnumNames ? '' : 'DEMO_CONTENT_SHOW');
+  static const DemoContent DEMO_CONTENT_PLAYGROUND =
+      DemoContent._(2, _omitEnumNames ? '' : 'DEMO_CONTENT_PLAYGROUND');
+  static const DemoContent DEMO_CONTENT_GUIDE =
+      DemoContent._(3, _omitEnumNames ? '' : 'DEMO_CONTENT_GUIDE');
+
+  /// Needs a project of the host.
+  static const DemoContent DEMO_CONTENT_SESSION =
+      DemoContent._(4, _omitEnumNames ? '' : 'DEMO_CONTENT_SESSION');
+
+  static const $core.List<DemoContent> values = <DemoContent>[
+    DEMO_CONTENT_UNSPECIFIED,
+    DEMO_CONTENT_SHOW,
+    DEMO_CONTENT_PLAYGROUND,
+    DEMO_CONTENT_GUIDE,
+    DEMO_CONTENT_SESSION,
+  ];
+
+  static final $core.List<DemoContent?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 4);
+  static DemoContent? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const DemoContent._(super.value, super.name);
+}
+
+class DemoScene extends $pb.ProtobufEnum {
+  static const DemoScene DEMO_SCENE_UNSPECIFIED =
+      DemoScene._(0, _omitEnumNames ? '' : 'DEMO_SCENE_UNSPECIFIED');
+  static const DemoScene DEMO_SCENE_BREATH =
+      DemoScene._(1, _omitEnumNames ? '' : 'DEMO_SCENE_BREATH');
+  static const DemoScene DEMO_SCENE_WAVE =
+      DemoScene._(2, _omitEnumNames ? '' : 'DEMO_SCENE_WAVE');
+  static const DemoScene DEMO_SCENE_MIRROR =
+      DemoScene._(3, _omitEnumNames ? '' : 'DEMO_SCENE_MIRROR');
+  static const DemoScene DEMO_SCENE_CHASE =
+      DemoScene._(4, _omitEnumNames ? '' : 'DEMO_SCENE_CHASE');
+  static const DemoScene DEMO_SCENE_MIX =
+      DemoScene._(5, _omitEnumNames ? '' : 'DEMO_SCENE_MIX');
+
+  static const $core.List<DemoScene> values = <DemoScene>[
+    DEMO_SCENE_UNSPECIFIED,
+    DEMO_SCENE_BREATH,
+    DEMO_SCENE_WAVE,
+    DEMO_SCENE_MIRROR,
+    DEMO_SCENE_CHASE,
+    DEMO_SCENE_MIX,
+  ];
+
+  static final $core.List<DemoScene?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 5);
+  static DemoScene? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const DemoScene._(super.value, super.name);
+}
+
+class TourTopic extends $pb.ProtobufEnum {
+  static const TourTopic TOUR_TOPIC_UNSPECIFIED =
+      TourTopic._(0, _omitEnumNames ? '' : 'TOUR_TOPIC_UNSPECIFIED');
+  static const TourTopic TOUR_TOPIC_WELCOME =
+      TourTopic._(1, _omitEnumNames ? '' : 'TOUR_TOPIC_WELCOME');
+  static const TourTopic TOUR_TOPIC_TABS =
+      TourTopic._(2, _omitEnumNames ? '' : 'TOUR_TOPIC_TABS');
+  static const TourTopic TOUR_TOPIC_STATUS_BAR =
+      TourTopic._(3, _omitEnumNames ? '' : 'TOUR_TOPIC_STATUS_BAR');
+  static const TourTopic TOUR_TOPIC_CORE_KEYS =
+      TourTopic._(4, _omitEnumNames ? '' : 'TOUR_TOPIC_CORE_KEYS');
+  static const TourTopic TOUR_TOPIC_FADER =
+      TourTopic._(5, _omitEnumNames ? '' : 'TOUR_TOPIC_FADER');
+  static const TourTopic TOUR_TOPIC_KNOB =
+      TourTopic._(6, _omitEnumNames ? '' : 'TOUR_TOPIC_KNOB');
+  static const TourTopic TOUR_TOPIC_DECK =
+      TourTopic._(7, _omitEnumNames ? '' : 'TOUR_TOPIC_DECK');
+  static const TourTopic TOUR_TOPIC_ENCODER_DECK =
+      TourTopic._(8, _omitEnumNames ? '' : 'TOUR_TOPIC_ENCODER_DECK');
+  static const TourTopic TOUR_TOPIC_LIVE_SCENE =
+      TourTopic._(9, _omitEnumNames ? '' : 'TOUR_TOPIC_LIVE_SCENE');
+  static const TourTopic TOUR_TOPIC_LIVE_MIX =
+      TourTopic._(10, _omitEnumNames ? '' : 'TOUR_TOPIC_LIVE_MIX');
+  static const TourTopic TOUR_TOPIC_LINK =
+      TourTopic._(11, _omitEnumNames ? '' : 'TOUR_TOPIC_LINK');
+  static const TourTopic TOUR_TOPIC_END =
+      TourTopic._(12, _omitEnumNames ? '' : 'TOUR_TOPIC_END');
+
+  static const $core.List<TourTopic> values = <TourTopic>[
+    TOUR_TOPIC_UNSPECIFIED,
+    TOUR_TOPIC_WELCOME,
+    TOUR_TOPIC_TABS,
+    TOUR_TOPIC_STATUS_BAR,
+    TOUR_TOPIC_CORE_KEYS,
+    TOUR_TOPIC_FADER,
+    TOUR_TOPIC_KNOB,
+    TOUR_TOPIC_DECK,
+    TOUR_TOPIC_ENCODER_DECK,
+    TOUR_TOPIC_LIVE_SCENE,
+    TOUR_TOPIC_LIVE_MIX,
+    TOUR_TOPIC_LINK,
+    TOUR_TOPIC_END,
+  ];
+
+  static final $core.List<TourTopic?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 12);
+  static TourTopic? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const TourTopic._(super.value, super.name);
+}
+
+class ProjectKind extends $pb.ProtobufEnum {
+  static const ProjectKind PROJECT_KIND_UNSPECIFIED =
+      ProjectKind._(0, _omitEnumNames ? '' : 'PROJECT_KIND_UNSPECIFIED');
+  static const ProjectKind PROJECT_KIND_DEMO =
+      ProjectKind._(1, _omitEnumNames ? '' : 'PROJECT_KIND_DEMO');
+  static const ProjectKind PROJECT_KIND_TOUR =
+      ProjectKind._(2, _omitEnumNames ? '' : 'PROJECT_KIND_TOUR');
+
+  static const $core.List<ProjectKind> values = <ProjectKind>[
+    PROJECT_KIND_UNSPECIFIED,
+    PROJECT_KIND_DEMO,
+    PROJECT_KIND_TOUR,
+  ];
+
+  static final $core.List<ProjectKind?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 2);
+  static ProjectKind? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const ProjectKind._(super.value, super.name);
+}
+
+class ProjectPhase extends $pb.ProtobufEnum {
+  static const ProjectPhase PROJECT_PHASE_UNSPECIFIED =
+      ProjectPhase._(0, _omitEnumNames ? '' : 'PROJECT_PHASE_UNSPECIFIED');
+  static const ProjectPhase PROJECT_PHASE_OPENING =
+      ProjectPhase._(1, _omitEnumNames ? '' : 'PROJECT_PHASE_OPENING');
+  static const ProjectPhase PROJECT_PHASE_READY =
+      ProjectPhase._(2, _omitEnumNames ? '' : 'PROJECT_PHASE_READY');
+
+  /// The project and the profile of the user are back.
+  static const ProjectPhase PROJECT_PHASE_CLOSED =
+      ProjectPhase._(3, _omitEnumNames ? '' : 'PROJECT_PHASE_CLOSED');
+  static const ProjectPhase PROJECT_PHASE_REFUSED =
+      ProjectPhase._(4, _omitEnumNames ? '' : 'PROJECT_PHASE_REFUSED');
+
+  static const $core.List<ProjectPhase> values = <ProjectPhase>[
+    PROJECT_PHASE_UNSPECIFIED,
+    PROJECT_PHASE_OPENING,
+    PROJECT_PHASE_READY,
+    PROJECT_PHASE_CLOSED,
+    PROJECT_PHASE_REFUSED,
+  ];
+
+  static final $core.List<ProjectPhase?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 4);
+  static ProjectPhase? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const ProjectPhase._(super.value, super.name);
 }
 
 class LinkRoute extends $pb.ProtobufEnum {
@@ -1062,6 +1328,83 @@ class PairingState extends $pb.ProtobufEnum {
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 
   const PairingState._(super.value, super.name);
+}
+
+class RestartReason extends $pb.ProtobufEnum {
+  static const RestartReason RESTART_REASON_UNSPECIFIED =
+      RestartReason._(0, _omitEnumNames ? '' : 'RESTART_REASON_UNSPECIFIED');
+  static const RestartReason RESTART_REASON_POWER =
+      RestartReason._(1, _omitEnumNames ? '' : 'RESTART_REASON_POWER');
+  static const RestartReason RESTART_REASON_USER =
+      RestartReason._(2, _omitEnumNames ? '' : 'RESTART_REASON_USER');
+  static const RestartReason RESTART_REASON_UPDATE =
+      RestartReason._(3, _omitEnumNames ? '' : 'RESTART_REASON_UPDATE');
+  static const RestartReason RESTART_REASON_ROLLBACK =
+      RestartReason._(4, _omitEnumNames ? '' : 'RESTART_REASON_ROLLBACK');
+  static const RestartReason RESTART_REASON_FAULT =
+      RestartReason._(5, _omitEnumNames ? '' : 'RESTART_REASON_FAULT');
+  static const RestartReason RESTART_REASON_WATCHDOG =
+      RestartReason._(6, _omitEnumNames ? '' : 'RESTART_REASON_WATCHDOG');
+  static const RestartReason RESTART_REASON_BROWNOUT =
+      RestartReason._(7, _omitEnumNames ? '' : 'RESTART_REASON_BROWNOUT');
+
+  static const $core.List<RestartReason> values = <RestartReason>[
+    RESTART_REASON_UNSPECIFIED,
+    RESTART_REASON_POWER,
+    RESTART_REASON_USER,
+    RESTART_REASON_UPDATE,
+    RESTART_REASON_ROLLBACK,
+    RESTART_REASON_FAULT,
+    RESTART_REASON_WATCHDOG,
+    RESTART_REASON_BROWNOUT,
+  ];
+
+  static final $core.List<RestartReason?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 7);
+  static RestartReason? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const RestartReason._(super.value, super.name);
+}
+
+class StartTest extends $pb.ProtobufEnum {
+  static const StartTest START_TEST_UNSPECIFIED =
+      StartTest._(0, _omitEnumNames ? '' : 'START_TEST_UNSPECIFIED');
+  static const StartTest START_TEST_SCREEN =
+      StartTest._(1, _omitEnumNames ? '' : 'START_TEST_SCREEN');
+  static const StartTest START_TEST_TOUCH =
+      StartTest._(2, _omitEnumNames ? '' : 'START_TEST_TOUCH');
+  static const StartTest START_TEST_BUS =
+      StartTest._(3, _omitEnumNames ? '' : 'START_TEST_BUS');
+  static const StartTest START_TEST_RADIO =
+      StartTest._(4, _omitEnumNames ? '' : 'START_TEST_RADIO');
+  static const StartTest START_TEST_POWER =
+      StartTest._(5, _omitEnumNames ? '' : 'START_TEST_POWER');
+  static const StartTest START_TEST_MEMORY =
+      StartTest._(6, _omitEnumNames ? '' : 'START_TEST_MEMORY');
+  static const StartTest START_TEST_SOFTWARE =
+      StartTest._(7, _omitEnumNames ? '' : 'START_TEST_SOFTWARE');
+  static const StartTest START_TEST_MODULES =
+      StartTest._(8, _omitEnumNames ? '' : 'START_TEST_MODULES');
+
+  static const $core.List<StartTest> values = <StartTest>[
+    START_TEST_UNSPECIFIED,
+    START_TEST_SCREEN,
+    START_TEST_TOUCH,
+    START_TEST_BUS,
+    START_TEST_RADIO,
+    START_TEST_POWER,
+    START_TEST_MEMORY,
+    START_TEST_SOFTWARE,
+    START_TEST_MODULES,
+  ];
+
+  static final $core.List<StartTest?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 8);
+  static StartTest? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const StartTest._(super.value, super.name);
 }
 
 const $core.bool _omitEnumNames =

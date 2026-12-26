@@ -507,6 +507,265 @@ class Identify extends $pb.GeneratedMessage {
   void clearDurationMs() => $_clearField(2);
 }
 
+/// What runs in one module. Versions as in Hello.fw_version, 0 = unknown or none.
+class ModuleVersion extends $pb.GeneratedMessage {
+  factory ModuleVersion({
+    $core.List<$core.int>? moduleUid,
+    $core.int? fwVersion,
+    $core.int? buildCommit,
+    $core.int? buildTime,
+    $core.bool? buildModified,
+    $core.int? previousFwVersion,
+    $core.int? runningCopy,
+    $core.int? oldestAllowed,
+    $core.int? neededFwVersion,
+    $core.int? faderFwVersion,
+    $core.int? faderProtocol,
+    $core.int? radioFwVersion,
+  }) {
+    final result = ModuleVersion._();
+    if (moduleUid != null) result.moduleUid = moduleUid;
+    if (fwVersion != null) result.fwVersion = fwVersion;
+    if (buildCommit != null) result.buildCommit = buildCommit;
+    if (buildTime != null) result.buildTime = buildTime;
+    if (buildModified != null) result.buildModified = buildModified;
+    if (previousFwVersion != null) result.previousFwVersion = previousFwVersion;
+    if (runningCopy != null) result.runningCopy = runningCopy;
+    if (oldestAllowed != null) result.oldestAllowed = oldestAllowed;
+    if (neededFwVersion != null) result.neededFwVersion = neededFwVersion;
+    if (faderFwVersion != null) result.faderFwVersion = faderFwVersion;
+    if (faderProtocol != null) result.faderProtocol = faderProtocol;
+    if (radioFwVersion != null) result.radioFwVersion = radioFwVersion;
+    return result;
+  }
+
+  ModuleVersion._();
+
+  factory ModuleVersion.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ModuleVersion()..mergeFromBuffer(data, registry);
+  factory ModuleVersion.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ModuleVersion()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ModuleVersion',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'moonbase.commander.v1'),
+      createEmptyInstance: ModuleVersion.$_createMessage)
+    ..a<$core.List<$core.int>>(
+        1, _omitFieldNames ? '' : 'moduleUid', $pb.PbFieldType.OY)
+    ..aI(2, _omitFieldNames ? '' : 'fwVersion', fieldType: $pb.PbFieldType.OU3)
+    ..aI(3, _omitFieldNames ? '' : 'buildCommit',
+        fieldType: $pb.PbFieldType.OF3)
+    ..aI(4, _omitFieldNames ? '' : 'buildTime', fieldType: $pb.PbFieldType.OU3)
+    ..aOB(5, _omitFieldNames ? '' : 'buildModified')
+    ..aI(6, _omitFieldNames ? '' : 'previousFwVersion',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aI(7, _omitFieldNames ? '' : 'runningCopy',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aI(8, _omitFieldNames ? '' : 'oldestAllowed',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aI(9, _omitFieldNames ? '' : 'neededFwVersion',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aI(10, _omitFieldNames ? '' : 'faderFwVersion',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aI(11, _omitFieldNames ? '' : 'faderProtocol',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aI(12, _omitFieldNames ? '' : 'radioFwVersion',
+        fieldType: $pb.PbFieldType.OU3)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ModuleVersion clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ModuleVersion copyWith(void Function(ModuleVersion) updates) =>
+      super.copyWith((message) => updates(message as ModuleVersion))
+          as ModuleVersion;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ModuleVersion() / ModuleVersion.new instead')
+  static ModuleVersion create() => ModuleVersion._();
+  static $pb.GeneratedMessage $_createMessage() => ModuleVersion._();
+  @$core.override
+  ModuleVersion createEmptyInstance() => ModuleVersion._();
+  @$core.pragma('dart2js:noInline')
+  static ModuleVersion getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ModuleVersion>(
+          ModuleVersion.$_createMessage);
+  static ModuleVersion? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.List<$core.int> get moduleUid => $_getN(0);
+  @$pb.TagNumber(1)
+  set moduleUid($core.List<$core.int> value) => $_setBytes(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasModuleUid() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearModuleUid() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.int get fwVersion => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set fwVersion($core.int value) => $_setUnsignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasFwVersion() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearFwVersion() => $_clearField(2);
+
+  /// The commit of the build: its first 8 hexadecimal digits as a number, and its time (Unix, seconds).
+  @$pb.TagNumber(3)
+  $core.int get buildCommit => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set buildCommit($core.int value) => $_setUnsignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasBuildCommit() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearBuildCommit() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.int get buildTime => $_getIZ(3);
+  @$pb.TagNumber(4)
+  set buildTime($core.int value) => $_setUnsignedInt32(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasBuildTime() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearBuildTime() => $_clearField(4);
+
+  /// Built from files that differ from the commit.
+  @$pb.TagNumber(5)
+  $core.bool get buildModified => $_getBF(4);
+  @$pb.TagNumber(5)
+  set buildModified($core.bool value) => $_setBool(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasBuildModified() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearBuildModified() => $_clearField(5);
+
+  /// The program in the other copy, if it is whole and signed.
+  @$pb.TagNumber(6)
+  $core.int get previousFwVersion => $_getIZ(5);
+  @$pb.TagNumber(6)
+  set previousFwVersion($core.int value) => $_setUnsignedInt32(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasPreviousFwVersion() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearPreviousFwVersion() => $_clearField(6);
+
+  /// Number of the copy that runs, from 0. For a service report, not for a user.
+  @$pb.TagNumber(7)
+  $core.int get runningCopy => $_getIZ(6);
+  @$pb.TagNumber(7)
+  set runningCopy($core.int value) => $_setUnsignedInt32(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasRunningCopy() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearRunningCopy() => $_clearField(7);
+
+  /// Nothing older than this can be installed any more.
+  @$pb.TagNumber(8)
+  $core.int get oldestAllowed => $_getIZ(7);
+  @$pb.TagNumber(8)
+  set oldestAllowed($core.int value) => $_setUnsignedInt32(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasOldestAllowed() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearOldestAllowed() => $_clearField(8);
+
+  /// The core works with this version of the module or a newer one. An older one is due for an update.
+  @$pb.TagNumber(9)
+  $core.int get neededFwVersion => $_getIZ(8);
+  @$pb.TagNumber(9)
+  set neededFwVersion($core.int value) => $_setUnsignedInt32(8, value);
+  @$pb.TagNumber(9)
+  $core.bool hasNeededFwVersion() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearNeededFwVersion() => $_clearField(9);
+
+  /// Strips: the FaderBuddy behind the module. The protocol is (major << 8) | minor.
+  @$pb.TagNumber(10)
+  $core.int get faderFwVersion => $_getIZ(9);
+  @$pb.TagNumber(10)
+  set faderFwVersion($core.int value) => $_setUnsignedInt32(9, value);
+  @$pb.TagNumber(10)
+  $core.bool hasFaderFwVersion() => $_has(9);
+  @$pb.TagNumber(10)
+  void clearFaderFwVersion() => $_clearField(10);
+
+  @$pb.TagNumber(11)
+  $core.int get faderProtocol => $_getIZ(10);
+  @$pb.TagNumber(11)
+  set faderProtocol($core.int value) => $_setUnsignedInt32(10, value);
+  @$pb.TagNumber(11)
+  $core.bool hasFaderProtocol() => $_has(10);
+  @$pb.TagNumber(11)
+  void clearFaderProtocol() => $_clearField(11);
+
+  /// Core: its ESP32-C6.
+  @$pb.TagNumber(12)
+  $core.int get radioFwVersion => $_getIZ(11);
+  @$pb.TagNumber(12)
+  set radioFwVersion($core.int value) => $_setUnsignedInt32(11, value);
+  @$pb.TagNumber(12)
+  $core.bool hasRadioFwVersion() => $_has(11);
+  @$pb.TagNumber(12)
+  void clearRadioFwVersion() => $_clearField(12);
+}
+
+class Versions extends $pb.GeneratedMessage {
+  factory Versions({
+    $core.Iterable<ModuleVersion>? modules,
+  }) {
+    final result = Versions._();
+    if (modules != null) result.modules.addAll(modules);
+    return result;
+  }
+
+  Versions._();
+
+  factory Versions.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      Versions()..mergeFromBuffer(data, registry);
+  factory Versions.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      Versions()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'Versions',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'moonbase.commander.v1'),
+      createEmptyInstance: Versions.$_createMessage)
+    ..pPM<ModuleVersion>(1, _omitFieldNames ? '' : 'modules',
+        subBuilder: ModuleVersion.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  Versions clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  Versions copyWith(void Function(Versions) updates) =>
+      super.copyWith((message) => updates(message as Versions)) as Versions;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use Versions() / Versions.new instead')
+  static Versions create() => Versions._();
+  static $pb.GeneratedMessage $_createMessage() => Versions._();
+  @$core.override
+  Versions createEmptyInstance() => Versions._();
+  @$core.pragma('dart2js:noInline')
+  static Versions getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<Versions>(Versions.$_createMessage);
+  static Versions? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $pb.PbList<ModuleVersion> get modules => $_getList(0);
+}
+
 class Hello extends $pb.GeneratedMessage {
   factory Hello({
     Role? role,
@@ -3479,10 +3738,12 @@ class ProfileWrite extends $pb.GeneratedMessage {
   factory ProfileWrite({
     $core.int? id,
     $core.int? baseRevision,
+    $core.bool? temporary,
   }) {
     final result = ProfileWrite._();
     if (id != null) result.id = id;
     if (baseRevision != null) result.baseRevision = baseRevision;
+    if (temporary != null) result.temporary = temporary;
     return result;
   }
 
@@ -3503,6 +3764,7 @@ class ProfileWrite extends $pb.GeneratedMessage {
     ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
     ..aI(2, _omitFieldNames ? '' : 'baseRevision',
         fieldType: $pb.PbFieldType.OU3)
+    ..aOB(3, _omitFieldNames ? '' : 'temporary')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -3545,6 +3807,17 @@ class ProfileWrite extends $pb.GeneratedMessage {
   $core.bool hasBaseRevision() => $_has(1);
   @$pb.TagNumber(2)
   void clearBaseRevision() => $_clearField(2);
+
+  /// For the project of a demo or a tour: active at once, never stored, in no list, gone with the project.
+  /// `id` and `base_revision` stay 0.
+  @$pb.TagNumber(3)
+  $core.bool get temporary => $_getBF(2);
+  @$pb.TagNumber(3)
+  set temporary($core.bool value) => $_setBool(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasTemporary() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearTemporary() => $_clearField(3);
 }
 
 class CameraStill extends $pb.GeneratedMessage {
@@ -3622,11 +3895,13 @@ class FirmwareImage extends $pb.GeneratedMessage {
     ModuleType? moduleType,
     $core.int? fwVersion,
     $core.List<$core.int>? signature,
+    $core.int? oldestAllowed,
   }) {
     final result = FirmwareImage._();
     if (moduleType != null) result.moduleType = moduleType;
     if (fwVersion != null) result.fwVersion = fwVersion;
     if (signature != null) result.signature = signature;
+    if (oldestAllowed != null) result.oldestAllowed = oldestAllowed;
     return result;
   }
 
@@ -3649,6 +3924,8 @@ class FirmwareImage extends $pb.GeneratedMessage {
     ..aI(2, _omitFieldNames ? '' : 'fwVersion', fieldType: $pb.PbFieldType.OU3)
     ..a<$core.List<$core.int>>(
         3, _omitFieldNames ? '' : 'signature', $pb.PbFieldType.OY)
+    ..aI(4, _omitFieldNames ? '' : 'oldestAllowed',
+        fieldType: $pb.PbFieldType.OU3)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -3699,9 +3976,104 @@ class FirmwareImage extends $pb.GeneratedMessage {
   $core.bool hasSignature() => $_has(2);
   @$pb.TagNumber(3)
   void clearSignature() => $_clearField(3);
+
+  /// Part of what is signed: from this version nobody goes back further than to that one.
+  @$pb.TagNumber(4)
+  $core.int get oldestAllowed => $_getIZ(3);
+  @$pb.TagNumber(4)
+  set oldestAllowed($core.int value) => $_setUnsignedInt32(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasOldestAllowed() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearOldestAllowed() => $_clearField(4);
 }
 
-enum TransferBegin_Content { keyFile, profile, still, firmware, notSet }
+/// The content of the transfer is ReleaseNotes.
+class FirmwareNotes extends $pb.GeneratedMessage {
+  factory FirmwareNotes({
+    $core.int? fwVersion,
+    $core.List<$core.int>? signature,
+    $core.int? oldestAllowed,
+  }) {
+    final result = FirmwareNotes._();
+    if (fwVersion != null) result.fwVersion = fwVersion;
+    if (signature != null) result.signature = signature;
+    if (oldestAllowed != null) result.oldestAllowed = oldestAllowed;
+    return result;
+  }
+
+  FirmwareNotes._();
+
+  factory FirmwareNotes.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      FirmwareNotes()..mergeFromBuffer(data, registry);
+  factory FirmwareNotes.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      FirmwareNotes()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'FirmwareNotes',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'moonbase.commander.v1'),
+      createEmptyInstance: FirmwareNotes.$_createMessage)
+    ..aI(1, _omitFieldNames ? '' : 'fwVersion', fieldType: $pb.PbFieldType.OU3)
+    ..a<$core.List<$core.int>>(
+        2, _omitFieldNames ? '' : 'signature', $pb.PbFieldType.OY)
+    ..aI(3, _omitFieldNames ? '' : 'oldestAllowed',
+        fieldType: $pb.PbFieldType.OU3)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  FirmwareNotes clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  FirmwareNotes copyWith(void Function(FirmwareNotes) updates) =>
+      super.copyWith((message) => updates(message as FirmwareNotes))
+          as FirmwareNotes;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use FirmwareNotes() / FirmwareNotes.new instead')
+  static FirmwareNotes create() => FirmwareNotes._();
+  static $pb.GeneratedMessage $_createMessage() => FirmwareNotes._();
+  @$core.override
+  FirmwareNotes createEmptyInstance() => FirmwareNotes._();
+  @$core.pragma('dart2js:noInline')
+  static FirmwareNotes getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<FirmwareNotes>(
+          FirmwareNotes.$_createMessage);
+  static FirmwareNotes? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.int get fwVersion => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set fwVersion($core.int value) => $_setUnsignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasFwVersion() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearFwVersion() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.List<$core.int> get signature => $_getN(1);
+  @$pb.TagNumber(2)
+  set signature($core.List<$core.int> value) => $_setBytes(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasSignature() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearSignature() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.int get oldestAllowed => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set oldestAllowed($core.int value) => $_setUnsignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasOldestAllowed() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearOldestAllowed() => $_clearField(3);
+}
+
+enum TransferBegin_Content { keyFile, profile, still, firmware, notes, notSet }
 
 class TransferBegin extends $pb.GeneratedMessage {
   factory TransferBegin({
@@ -3712,6 +4084,7 @@ class TransferBegin extends $pb.GeneratedMessage {
     ProfileWrite? profile,
     CameraStill? still,
     FirmwareImage? firmware,
+    FirmwareNotes? notes,
   }) {
     final result = TransferBegin._();
     if (transferId != null) result.transferId = transferId;
@@ -3721,6 +4094,7 @@ class TransferBegin extends $pb.GeneratedMessage {
     if (profile != null) result.profile = profile;
     if (still != null) result.still = still;
     if (firmware != null) result.firmware = firmware;
+    if (notes != null) result.notes = notes;
     return result;
   }
 
@@ -3739,6 +4113,7 @@ class TransferBegin extends $pb.GeneratedMessage {
     5: TransferBegin_Content.profile,
     6: TransferBegin_Content.still,
     7: TransferBegin_Content.firmware,
+    8: TransferBegin_Content.notes,
     0: TransferBegin_Content.notSet
   };
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
@@ -3746,7 +4121,7 @@ class TransferBegin extends $pb.GeneratedMessage {
       package: const $pb.PackageName(
           _omitMessageNames ? '' : 'moonbase.commander.v1'),
       createEmptyInstance: TransferBegin.$_createMessage)
-    ..oo(0, [4, 5, 6, 7])
+    ..oo(0, [4, 5, 6, 7, 8])
     ..aI(1, _omitFieldNames ? '' : 'transferId', fieldType: $pb.PbFieldType.OU3)
     ..aI(2, _omitFieldNames ? '' : 'totalLength',
         fieldType: $pb.PbFieldType.OU3)
@@ -3759,6 +4134,8 @@ class TransferBegin extends $pb.GeneratedMessage {
         subBuilder: CameraStill.$_createMessage)
     ..aOM<FirmwareImage>(7, _omitFieldNames ? '' : 'firmware',
         subBuilder: FirmwareImage.$_createMessage)
+    ..aOM<FirmwareNotes>(8, _omitFieldNames ? '' : 'notes',
+        subBuilder: FirmwareNotes.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -3787,12 +4164,14 @@ class TransferBegin extends $pb.GeneratedMessage {
   @$pb.TagNumber(5)
   @$pb.TagNumber(6)
   @$pb.TagNumber(7)
+  @$pb.TagNumber(8)
   TransferBegin_Content whichContent() =>
       _TransferBegin_ContentByTag[$_whichOneof(0)]!;
   @$pb.TagNumber(4)
   @$pb.TagNumber(5)
   @$pb.TagNumber(6)
   @$pb.TagNumber(7)
+  @$pb.TagNumber(8)
   void clearContent() => $_clearField($_whichOneof(0));
 
   @$pb.TagNumber(1)
@@ -3865,6 +4244,17 @@ class TransferBegin extends $pb.GeneratedMessage {
   void clearFirmware() => $_clearField(7);
   @$pb.TagNumber(7)
   FirmwareImage ensureFirmware() => $_ensure(6);
+
+  @$pb.TagNumber(8)
+  FirmwareNotes get notes => $_getN(7);
+  @$pb.TagNumber(8)
+  set notes(FirmwareNotes value) => $_setField(8, value);
+  @$pb.TagNumber(8)
+  $core.bool hasNotes() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearNotes() => $_clearField(8);
+  @$pb.TagNumber(8)
+  FirmwareNotes ensureNotes() => $_ensure(7);
 }
 
 /// The receiver has everything below this offset. The sender keeps at most one
@@ -4187,6 +4577,376 @@ class FirmwareStatus extends $pb.GeneratedMessage {
   $core.bool hasFwVersion() => $_has(3);
   @$pb.TagNumber(4)
   void clearFwVersion() => $_clearField(4);
+}
+
+class ReleaseNote extends $pb.GeneratedMessage {
+  factory ReleaseNote({
+    $core.String? titlePl,
+    $core.String? titleEn,
+    $core.String? textPl,
+    $core.String? textEn,
+    TourTopic? show,
+  }) {
+    final result = ReleaseNote._();
+    if (titlePl != null) result.titlePl = titlePl;
+    if (titleEn != null) result.titleEn = titleEn;
+    if (textPl != null) result.textPl = textPl;
+    if (textEn != null) result.textEn = textEn;
+    if (show != null) result.show = show;
+    return result;
+  }
+
+  ReleaseNote._();
+
+  factory ReleaseNote.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ReleaseNote()..mergeFromBuffer(data, registry);
+  factory ReleaseNote.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ReleaseNote()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ReleaseNote',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'moonbase.commander.v1'),
+      createEmptyInstance: ReleaseNote.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'titlePl')
+    ..aOS(2, _omitFieldNames ? '' : 'titleEn')
+    ..aOS(3, _omitFieldNames ? '' : 'textPl')
+    ..aOS(4, _omitFieldNames ? '' : 'textEn')
+    ..aE<TourTopic>(5, _omitFieldNames ? '' : 'show',
+        enumValues: TourTopic.values)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ReleaseNote clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ReleaseNote copyWith(void Function(ReleaseNote) updates) =>
+      super.copyWith((message) => updates(message as ReleaseNote))
+          as ReleaseNote;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ReleaseNote() / ReleaseNote.new instead')
+  static ReleaseNote create() => ReleaseNote._();
+  static $pb.GeneratedMessage $_createMessage() => ReleaseNote._();
+  @$core.override
+  ReleaseNote createEmptyInstance() => ReleaseNote._();
+  @$core.pragma('dart2js:noInline')
+  static ReleaseNote getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ReleaseNote>(
+          ReleaseNote.$_createMessage);
+  static ReleaseNote? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get titlePl => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set titlePl($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasTitlePl() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearTitlePl() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get titleEn => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set titleEn($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasTitleEn() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearTitleEn() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get textPl => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set textPl($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasTextPl() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearTextPl() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.String get textEn => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set textEn($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasTextEn() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearTextEn() => $_clearField(4);
+
+  /// The device can show this function: the topic of the tour.
+  @$pb.TagNumber(5)
+  TourTopic get show => $_getN(4);
+  @$pb.TagNumber(5)
+  set show(TourTopic value) => $_setField(5, value);
+  @$pb.TagNumber(5)
+  $core.bool hasShow() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearShow() => $_clearField(5);
+}
+
+/// Not a member of CommanderMessage: it travels as the content of a transfer.
+class ReleaseNotes extends $pb.GeneratedMessage {
+  factory ReleaseNotes({
+    $core.int? fwVersion,
+    $core.int? released,
+    $core.int? oldestAllowed,
+    $core.Iterable<ReleaseNote>? notes,
+  }) {
+    final result = ReleaseNotes._();
+    if (fwVersion != null) result.fwVersion = fwVersion;
+    if (released != null) result.released = released;
+    if (oldestAllowed != null) result.oldestAllowed = oldestAllowed;
+    if (notes != null) result.notes.addAll(notes);
+    return result;
+  }
+
+  ReleaseNotes._();
+
+  factory ReleaseNotes.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ReleaseNotes()..mergeFromBuffer(data, registry);
+  factory ReleaseNotes.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ReleaseNotes()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ReleaseNotes',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'moonbase.commander.v1'),
+      createEmptyInstance: ReleaseNotes.$_createMessage)
+    ..aI(1, _omitFieldNames ? '' : 'fwVersion', fieldType: $pb.PbFieldType.OU3)
+    ..aI(2, _omitFieldNames ? '' : 'released', fieldType: $pb.PbFieldType.OU3)
+    ..aI(3, _omitFieldNames ? '' : 'oldestAllowed',
+        fieldType: $pb.PbFieldType.OU3)
+    ..pPM<ReleaseNote>(4, _omitFieldNames ? '' : 'notes',
+        subBuilder: ReleaseNote.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ReleaseNotes clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ReleaseNotes copyWith(void Function(ReleaseNotes) updates) =>
+      super.copyWith((message) => updates(message as ReleaseNotes))
+          as ReleaseNotes;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ReleaseNotes() / ReleaseNotes.new instead')
+  static ReleaseNotes create() => ReleaseNotes._();
+  static $pb.GeneratedMessage $_createMessage() => ReleaseNotes._();
+  @$core.override
+  ReleaseNotes createEmptyInstance() => ReleaseNotes._();
+  @$core.pragma('dart2js:noInline')
+  static ReleaseNotes getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ReleaseNotes>(
+          ReleaseNotes.$_createMessage);
+  static ReleaseNotes? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.int get fwVersion => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set fwVersion($core.int value) => $_setUnsignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasFwVersion() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearFwVersion() => $_clearField(1);
+
+  /// Unix time in seconds
+  @$pb.TagNumber(2)
+  $core.int get released => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set released($core.int value) => $_setUnsignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasReleased() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearReleased() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.int get oldestAllowed => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set oldestAllowed($core.int value) => $_setUnsignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasOldestAllowed() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearOldestAllowed() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $pb.PbList<ReleaseNote> get notes => $_getList(3);
+}
+
+/// The host has a newer version. The screen of the device tells it and asks; the notes come before, as a transfer.
+class FirmwareOffer extends $pb.GeneratedMessage {
+  factory FirmwareOffer({
+    $core.int? fwVersion,
+    $core.int? durationS,
+    $core.int? moduleCount,
+    $core.String? hostName,
+  }) {
+    final result = FirmwareOffer._();
+    if (fwVersion != null) result.fwVersion = fwVersion;
+    if (durationS != null) result.durationS = durationS;
+    if (moduleCount != null) result.moduleCount = moduleCount;
+    if (hostName != null) result.hostName = hostName;
+    return result;
+  }
+
+  FirmwareOffer._();
+
+  factory FirmwareOffer.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      FirmwareOffer()..mergeFromBuffer(data, registry);
+  factory FirmwareOffer.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      FirmwareOffer()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'FirmwareOffer',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'moonbase.commander.v1'),
+      createEmptyInstance: FirmwareOffer.$_createMessage)
+    ..aI(1, _omitFieldNames ? '' : 'fwVersion', fieldType: $pb.PbFieldType.OU3)
+    ..aI(2, _omitFieldNames ? '' : 'durationS', fieldType: $pb.PbFieldType.OU3)
+    ..aI(3, _omitFieldNames ? '' : 'moduleCount',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aOS(4, _omitFieldNames ? '' : 'hostName')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  FirmwareOffer clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  FirmwareOffer copyWith(void Function(FirmwareOffer) updates) =>
+      super.copyWith((message) => updates(message as FirmwareOffer))
+          as FirmwareOffer;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use FirmwareOffer() / FirmwareOffer.new instead')
+  static FirmwareOffer create() => FirmwareOffer._();
+  static $pb.GeneratedMessage $_createMessage() => FirmwareOffer._();
+  @$core.override
+  FirmwareOffer createEmptyInstance() => FirmwareOffer._();
+  @$core.pragma('dart2js:noInline')
+  static FirmwareOffer getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<FirmwareOffer>(
+          FirmwareOffer.$_createMessage);
+  static FirmwareOffer? _defaultInstance;
+
+  /// 0 takes the offer back.
+  @$pb.TagNumber(1)
+  $core.int get fwVersion => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set fwVersion($core.int value) => $_setUnsignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasFwVersion() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearFwVersion() => $_clearField(1);
+
+  /// How long the whole update will take, and for how many modules.
+  @$pb.TagNumber(2)
+  $core.int get durationS => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set durationS($core.int value) => $_setUnsignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasDurationS() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearDurationS() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.int get moduleCount => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set moduleCount($core.int value) => $_setUnsignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasModuleCount() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearModuleCount() => $_clearField(3);
+
+  /// Who has the file, as the user knows it.
+  @$pb.TagNumber(4)
+  $core.String get hostName => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set hostName($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasHostName() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearHostName() => $_clearField(4);
+}
+
+/// What the user has chosen on the device. After `accepted` the host begins the update.
+class FirmwareAnswer extends $pb.GeneratedMessage {
+  factory FirmwareAnswer({
+    $core.int? fwVersion,
+    $core.bool? accepted,
+  }) {
+    final result = FirmwareAnswer._();
+    if (fwVersion != null) result.fwVersion = fwVersion;
+    if (accepted != null) result.accepted = accepted;
+    return result;
+  }
+
+  FirmwareAnswer._();
+
+  factory FirmwareAnswer.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      FirmwareAnswer()..mergeFromBuffer(data, registry);
+  factory FirmwareAnswer.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      FirmwareAnswer()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'FirmwareAnswer',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'moonbase.commander.v1'),
+      createEmptyInstance: FirmwareAnswer.$_createMessage)
+    ..aI(1, _omitFieldNames ? '' : 'fwVersion', fieldType: $pb.PbFieldType.OU3)
+    ..aOB(2, _omitFieldNames ? '' : 'accepted')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  FirmwareAnswer clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  FirmwareAnswer copyWith(void Function(FirmwareAnswer) updates) =>
+      super.copyWith((message) => updates(message as FirmwareAnswer))
+          as FirmwareAnswer;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use FirmwareAnswer() / FirmwareAnswer.new instead')
+  static FirmwareAnswer create() => FirmwareAnswer._();
+  static $pb.GeneratedMessage $_createMessage() => FirmwareAnswer._();
+  @$core.override
+  FirmwareAnswer createEmptyInstance() => FirmwareAnswer._();
+  @$core.pragma('dart2js:noInline')
+  static FirmwareAnswer getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<FirmwareAnswer>(
+          FirmwareAnswer.$_createMessage);
+  static FirmwareAnswer? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.int get fwVersion => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set fwVersion($core.int value) => $_setUnsignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasFwVersion() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearFwVersion() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.bool get accepted => $_getBF(1);
+  @$pb.TagNumber(2)
+  set accepted($core.bool value) => $_setBool(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasAccepted() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearAccepted() => $_clearField(2);
 }
 
 class PowerContract extends $pb.GeneratedMessage {
@@ -4556,6 +5316,7 @@ class BatteryStatus extends $pb.GeneratedMessage {
   void clearChargeSpeed() => $_clearField(5);
 }
 
+/// Only the fields that are present are written. The device answers with all of them.
 class Settings extends $pb.GeneratedMessage {
   factory Settings({
     $core.int? brightnessPercent,
@@ -4572,6 +5333,15 @@ class Settings extends $pb.GeneratedMessage {
     $core.bool? deckShowsPercent,
     $core.bool? deckShowsTime,
     $core.bool? deckShowsSpeed,
+    StartStyle? startStyle,
+    DeckStart? deckStart,
+    $core.bool? faderSweep,
+    StartSound? startSound,
+    $core.bool? shopAtPowerOn,
+    DemoContent? demoContent,
+    $core.bool? demoSound,
+    $core.bool? hints,
+    $core.bool? reduceMotion,
   }) {
     final result = Settings._();
     if (brightnessPercent != null) result.brightnessPercent = brightnessPercent;
@@ -4588,6 +5358,15 @@ class Settings extends $pb.GeneratedMessage {
     if (deckShowsPercent != null) result.deckShowsPercent = deckShowsPercent;
     if (deckShowsTime != null) result.deckShowsTime = deckShowsTime;
     if (deckShowsSpeed != null) result.deckShowsSpeed = deckShowsSpeed;
+    if (startStyle != null) result.startStyle = startStyle;
+    if (deckStart != null) result.deckStart = deckStart;
+    if (faderSweep != null) result.faderSweep = faderSweep;
+    if (startSound != null) result.startSound = startSound;
+    if (shopAtPowerOn != null) result.shopAtPowerOn = shopAtPowerOn;
+    if (demoContent != null) result.demoContent = demoContent;
+    if (demoSound != null) result.demoSound = demoSound;
+    if (hints != null) result.hints = hints;
+    if (reduceMotion != null) result.reduceMotion = reduceMotion;
     return result;
   }
 
@@ -4624,6 +5403,19 @@ class Settings extends $pb.GeneratedMessage {
     ..aOB(12, _omitFieldNames ? '' : 'deckShowsPercent')
     ..aOB(13, _omitFieldNames ? '' : 'deckShowsTime')
     ..aOB(14, _omitFieldNames ? '' : 'deckShowsSpeed')
+    ..aE<StartStyle>(15, _omitFieldNames ? '' : 'startStyle',
+        enumValues: StartStyle.values)
+    ..aE<DeckStart>(16, _omitFieldNames ? '' : 'deckStart',
+        enumValues: DeckStart.values)
+    ..aOB(17, _omitFieldNames ? '' : 'faderSweep')
+    ..aE<StartSound>(18, _omitFieldNames ? '' : 'startSound',
+        enumValues: StartSound.values)
+    ..aOB(19, _omitFieldNames ? '' : 'shopAtPowerOn')
+    ..aE<DemoContent>(20, _omitFieldNames ? '' : 'demoContent',
+        enumValues: DemoContent.values)
+    ..aOB(21, _omitFieldNames ? '' : 'demoSound')
+    ..aOB(22, _omitFieldNames ? '' : 'hints')
+    ..aOB(23, _omitFieldNames ? '' : 'reduceMotion')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -4773,6 +5565,92 @@ class Settings extends $pb.GeneratedMessage {
   $core.bool hasDeckShowsSpeed() => $_has(13);
   @$pb.TagNumber(14)
   void clearDeckShowsSpeed() => $_clearField(14);
+
+  @$pb.TagNumber(15)
+  StartStyle get startStyle => $_getN(14);
+  @$pb.TagNumber(15)
+  set startStyle(StartStyle value) => $_setField(15, value);
+  @$pb.TagNumber(15)
+  $core.bool hasStartStyle() => $_has(14);
+  @$pb.TagNumber(15)
+  void clearStartStyle() => $_clearField(15);
+
+  @$pb.TagNumber(16)
+  DeckStart get deckStart => $_getN(15);
+  @$pb.TagNumber(16)
+  set deckStart(DeckStart value) => $_setField(16, value);
+  @$pb.TagNumber(16)
+  $core.bool hasDeckStart() => $_has(15);
+  @$pb.TagNumber(16)
+  void clearDeckStart() => $_clearField(16);
+
+  /// The faders go up and down once after the start, with full power only.
+  @$pb.TagNumber(17)
+  $core.bool get faderSweep => $_getBF(16);
+  @$pb.TagNumber(17)
+  set faderSweep($core.bool value) => $_setBool(16, value);
+  @$pb.TagNumber(17)
+  $core.bool hasFaderSweep() => $_has(16);
+  @$pb.TagNumber(17)
+  void clearFaderSweep() => $_clearField(17);
+
+  /// The device plays a sound that is written here.
+  @$pb.TagNumber(18)
+  StartSound get startSound => $_getN(17);
+  @$pb.TagNumber(18)
+  set startSound(StartSound value) => $_setField(18, value);
+  @$pb.TagNumber(18)
+  $core.bool hasStartSound() => $_has(17);
+  @$pb.TagNumber(18)
+  void clearStartSound() => $_clearField(18);
+
+  /// The device starts in the shop mode. Needs the exit code, so NOT_ALLOWED before it is set.
+  @$pb.TagNumber(19)
+  $core.bool get shopAtPowerOn => $_getBF(18);
+  @$pb.TagNumber(19)
+  set shopAtPowerOn($core.bool value) => $_setBool(18, value);
+  @$pb.TagNumber(19)
+  $core.bool hasShopAtPowerOn() => $_has(18);
+  @$pb.TagNumber(19)
+  void clearShopAtPowerOn() => $_clearField(19);
+
+  /// What a demo plays when the keys start it, and whether the speaker takes part.
+  @$pb.TagNumber(20)
+  DemoContent get demoContent => $_getN(19);
+  @$pb.TagNumber(20)
+  set demoContent(DemoContent value) => $_setField(20, value);
+  @$pb.TagNumber(20)
+  $core.bool hasDemoContent() => $_has(19);
+  @$pb.TagNumber(20)
+  void clearDemoContent() => $_clearField(20);
+
+  @$pb.TagNumber(21)
+  $core.bool get demoSound => $_getBF(20);
+  @$pb.TagNumber(21)
+  set demoSound($core.bool value) => $_setBool(20, value);
+  @$pb.TagNumber(21)
+  $core.bool hasDemoSound() => $_has(20);
+  @$pb.TagNumber(21)
+  void clearDemoSound() => $_clearField(21);
+
+  /// The tour of the first start and the cards of new modules.
+  @$pb.TagNumber(22)
+  $core.bool get hints => $_getBF(21);
+  @$pb.TagNumber(22)
+  set hints($core.bool value) => $_setBool(21, value);
+  @$pb.TagNumber(22)
+  $core.bool hasHints() => $_has(21);
+  @$pb.TagNumber(22)
+  void clearHints() => $_clearField(22);
+
+  @$pb.TagNumber(23)
+  $core.bool get reduceMotion => $_getBF(22);
+  @$pb.TagNumber(23)
+  set reduceMotion($core.bool value) => $_setBool(22, value);
+  @$pb.TagNumber(23)
+  $core.bool hasReduceMotion() => $_has(22);
+  @$pb.TagNumber(23)
+  void clearReduceMotion() => $_clearField(23);
 }
 
 class FaderCalibrate extends $pb.GeneratedMessage {
@@ -4836,12 +5714,17 @@ class FaderCalibrate extends $pb.GeneratedMessage {
   ControlRef ensureControl() => $_ensure(0);
 }
 
+/// Erases what is chosen and restarts. Nothing chosen: BAD_VALUE. The program and the UID stay.
 class FactoryReset extends $pb.GeneratedMessage {
   factory FactoryReset({
-    $core.bool? keepPairings,
+    $core.bool? settings,
+    $core.bool? profiles,
+    $core.bool? pairings,
   }) {
     final result = FactoryReset._();
-    if (keepPairings != null) result.keepPairings = keepPairings;
+    if (settings != null) result.settings = settings;
+    if (profiles != null) result.profiles = profiles;
+    if (pairings != null) result.pairings = pairings;
     return result;
   }
 
@@ -4859,7 +5742,9 @@ class FactoryReset extends $pb.GeneratedMessage {
       package: const $pb.PackageName(
           _omitMessageNames ? '' : 'moonbase.commander.v1'),
       createEmptyInstance: FactoryReset.$_createMessage)
-    ..aOB(1, _omitFieldNames ? '' : 'keepPairings')
+    ..aOB(2, _omitFieldNames ? '' : 'settings')
+    ..aOB(3, _omitFieldNames ? '' : 'profiles')
+    ..aOB(4, _omitFieldNames ? '' : 'pairings')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -4884,14 +5769,506 @@ class FactoryReset extends $pb.GeneratedMessage {
           FactoryReset.$_createMessage);
   static FactoryReset? _defaultInstance;
 
+  @$pb.TagNumber(2)
+  $core.bool get settings => $_getBF(0);
+  @$pb.TagNumber(2)
+  set settings($core.bool value) => $_setBool(0, value);
+  @$pb.TagNumber(2)
+  $core.bool hasSettings() => $_has(0);
+  @$pb.TagNumber(2)
+  void clearSettings() => $_clearField(2);
+
+  /// All except the one of the factory, with the files of the keys
+  @$pb.TagNumber(3)
+  $core.bool get profiles => $_getBF(1);
+  @$pb.TagNumber(3)
+  set profiles($core.bool value) => $_setBool(1, value);
+  @$pb.TagNumber(3)
+  $core.bool hasProfiles() => $_has(1);
+  @$pb.TagNumber(3)
+  void clearProfiles() => $_clearField(3);
+
+  /// With the shop mode and its codes
+  @$pb.TagNumber(4)
+  $core.bool get pairings => $_getBF(2);
+  @$pb.TagNumber(4)
+  set pairings($core.bool value) => $_setBool(2, value);
+  @$pb.TagNumber(4)
+  $core.bool hasPairings() => $_has(2);
+  @$pb.TagNumber(4)
+  void clearPairings() => $_clearField(4);
+}
+
+class DemoStart extends $pb.GeneratedMessage {
+  factory DemoStart({
+    DemoContent? content,
+    $core.bool? sound,
+    $core.bool? shopMode,
+  }) {
+    final result = DemoStart._();
+    if (content != null) result.content = content;
+    if (sound != null) result.sound = sound;
+    if (shopMode != null) result.shopMode = shopMode;
+    return result;
+  }
+
+  DemoStart._();
+
+  factory DemoStart.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      DemoStart()..mergeFromBuffer(data, registry);
+  factory DemoStart.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      DemoStart()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DemoStart',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'moonbase.commander.v1'),
+      createEmptyInstance: DemoStart.$_createMessage)
+    ..aE<DemoContent>(1, _omitFieldNames ? '' : 'content',
+        enumValues: DemoContent.values)
+    ..aOB(2, _omitFieldNames ? '' : 'sound')
+    ..aOB(3, _omitFieldNames ? '' : 'shopMode')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DemoStart clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DemoStart copyWith(void Function(DemoStart) updates) =>
+      super.copyWith((message) => updates(message as DemoStart)) as DemoStart;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use DemoStart() / DemoStart.new instead')
+  static DemoStart create() => DemoStart._();
+  static $pb.GeneratedMessage $_createMessage() => DemoStart._();
+  @$core.override
+  DemoStart createEmptyInstance() => DemoStart._();
+  @$core.pragma('dart2js:noInline')
+  static DemoStart getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DemoStart>(DemoStart.$_createMessage);
+  static DemoStart? _defaultInstance;
+
   @$pb.TagNumber(1)
-  $core.bool get keepPairings => $_getBF(0);
+  DemoContent get content => $_getN(0);
   @$pb.TagNumber(1)
-  set keepPairings($core.bool value) => $_setBool(0, value);
+  set content(DemoContent value) => $_setField(1, value);
   @$pb.TagNumber(1)
-  $core.bool hasKeepPairings() => $_has(0);
+  $core.bool hasContent() => $_has(0);
   @$pb.TagNumber(1)
-  void clearKeepPairings() => $_clearField(1);
+  void clearContent() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.bool get sound => $_getBF(1);
+  @$pb.TagNumber(2)
+  set sound($core.bool value) => $_setBool(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasSound() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearSound() => $_clearField(2);
+
+  /// Locks the settings, pairings and profiles. Needs the exit code, which is set on the device only.
+  @$pb.TagNumber(3)
+  $core.bool get shopMode => $_getBF(2);
+  @$pb.TagNumber(3)
+  set shopMode($core.bool value) => $_setBool(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasShopMode() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearShopMode() => $_clearField(3);
+}
+
+class DemoStop extends $pb.GeneratedMessage {
+  factory DemoStop() => DemoStop._();
+
+  DemoStop._();
+
+  factory DemoStop.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      DemoStop()..mergeFromBuffer(data, registry);
+  factory DemoStop.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      DemoStop()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DemoStop',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'moonbase.commander.v1'),
+      createEmptyInstance: DemoStop.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DemoStop clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DemoStop copyWith(void Function(DemoStop) updates) =>
+      super.copyWith((message) => updates(message as DemoStop)) as DemoStop;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use DemoStop() / DemoStop.new instead')
+  static DemoStop create() => DemoStop._();
+  static $pb.GeneratedMessage $_createMessage() => DemoStop._();
+  @$core.override
+  DemoStop createEmptyInstance() => DemoStop._();
+  @$core.pragma('dart2js:noInline')
+  static DemoStop getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DemoStop>(DemoStop.$_createMessage);
+  static DemoStop? _defaultInstance;
+}
+
+/// Sent when it changes, and after the handshake.
+class DemoState extends $pb.GeneratedMessage {
+  factory DemoState({
+    DemoContent? content,
+    DemoScene? scene,
+    $core.int? step,
+    $core.bool? sound,
+    $core.bool? shopMode,
+    $core.bool? shopCodeSet,
+  }) {
+    final result = DemoState._();
+    if (content != null) result.content = content;
+    if (scene != null) result.scene = scene;
+    if (step != null) result.step = step;
+    if (sound != null) result.sound = sound;
+    if (shopMode != null) result.shopMode = shopMode;
+    if (shopCodeSet != null) result.shopCodeSet = shopCodeSet;
+    return result;
+  }
+
+  DemoState._();
+
+  factory DemoState.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      DemoState()..mergeFromBuffer(data, registry);
+  factory DemoState.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      DemoState()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DemoState',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'moonbase.commander.v1'),
+      createEmptyInstance: DemoState.$_createMessage)
+    ..aE<DemoContent>(1, _omitFieldNames ? '' : 'content',
+        enumValues: DemoContent.values)
+    ..aE<DemoScene>(2, _omitFieldNames ? '' : 'scene',
+        enumValues: DemoScene.values)
+    ..aI(3, _omitFieldNames ? '' : 'step', fieldType: $pb.PbFieldType.OU3)
+    ..aOB(4, _omitFieldNames ? '' : 'sound')
+    ..aOB(5, _omitFieldNames ? '' : 'shopMode')
+    ..aOB(6, _omitFieldNames ? '' : 'shopCodeSet')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DemoState clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DemoState copyWith(void Function(DemoState) updates) =>
+      super.copyWith((message) => updates(message as DemoState)) as DemoState;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use DemoState() / DemoState.new instead')
+  static DemoState create() => DemoState._();
+  static $pb.GeneratedMessage $_createMessage() => DemoState._();
+  @$core.override
+  DemoState createEmptyInstance() => DemoState._();
+  @$core.pragma('dart2js:noInline')
+  static DemoState getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DemoState>(DemoState.$_createMessage);
+  static DemoState? _defaultInstance;
+
+  /// DEMO_CONTENT_UNSPECIFIED: no demo runs.
+  @$pb.TagNumber(1)
+  DemoContent get content => $_getN(0);
+  @$pb.TagNumber(1)
+  set content(DemoContent value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasContent() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearContent() => $_clearField(1);
+
+  /// Of the show
+  @$pb.TagNumber(2)
+  DemoScene get scene => $_getN(1);
+  @$pb.TagNumber(2)
+  set scene(DemoScene value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasScene() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearScene() => $_clearField(2);
+
+  /// Of the guide, from 1
+  @$pb.TagNumber(3)
+  $core.int get step => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set step($core.int value) => $_setUnsignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasStep() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearStep() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.bool get sound => $_getBF(3);
+  @$pb.TagNumber(4)
+  set sound($core.bool value) => $_setBool(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasSound() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearSound() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.bool get shopMode => $_getBF(4);
+  @$pb.TagNumber(5)
+  set shopMode($core.bool value) => $_setBool(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasShopMode() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearShopMode() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.bool get shopCodeSet => $_getBF(5);
+  @$pb.TagNumber(6)
+  set shopCodeSet($core.bool value) => $_setBool(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasShopCodeSet() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearShopCodeSet() => $_clearField(6);
+}
+
+/// Sent when it changes, and after the handshake.
+class TourState extends $pb.GeneratedMessage {
+  factory TourState({
+    TourTopic? topic,
+    $core.int? step,
+    $core.int? steps,
+  }) {
+    final result = TourState._();
+    if (topic != null) result.topic = topic;
+    if (step != null) result.step = step;
+    if (steps != null) result.steps = steps;
+    return result;
+  }
+
+  TourState._();
+
+  factory TourState.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TourState()..mergeFromBuffer(data, registry);
+  factory TourState.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TourState()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'TourState',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'moonbase.commander.v1'),
+      createEmptyInstance: TourState.$_createMessage)
+    ..aE<TourTopic>(1, _omitFieldNames ? '' : 'topic',
+        enumValues: TourTopic.values)
+    ..aI(2, _omitFieldNames ? '' : 'step', fieldType: $pb.PbFieldType.OU3)
+    ..aI(3, _omitFieldNames ? '' : 'steps', fieldType: $pb.PbFieldType.OU3)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TourState clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TourState copyWith(void Function(TourState) updates) =>
+      super.copyWith((message) => updates(message as TourState)) as TourState;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use TourState() / TourState.new instead')
+  static TourState create() => TourState._();
+  static $pb.GeneratedMessage $_createMessage() => TourState._();
+  @$core.override
+  TourState createEmptyInstance() => TourState._();
+  @$core.pragma('dart2js:noInline')
+  static TourState getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<TourState>(TourState.$_createMessage);
+  static TourState? _defaultInstance;
+
+  /// TOUR_TOPIC_UNSPECIFIED: no tour runs.
+  @$pb.TagNumber(1)
+  TourTopic get topic => $_getN(0);
+  @$pb.TagNumber(1)
+  set topic(TourTopic value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasTopic() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearTopic() => $_clearField(1);
+
+  /// Place in this tour, from 1, and its length: they depend on the modules and on the host.
+  @$pb.TagNumber(2)
+  $core.int get step => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set step($core.int value) => $_setUnsignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasStep() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearStep() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.int get steps => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set steps($core.int value) => $_setUnsignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasSteps() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearSteps() => $_clearField(3);
+}
+
+/// The device asks the host to put the project of the user aside and to open its own one, or to end that.
+class ProjectRequest extends $pb.GeneratedMessage {
+  factory ProjectRequest({
+    ProjectKind? kind,
+    $core.bool? open,
+  }) {
+    final result = ProjectRequest._();
+    if (kind != null) result.kind = kind;
+    if (open != null) result.open = open;
+    return result;
+  }
+
+  ProjectRequest._();
+
+  factory ProjectRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ProjectRequest()..mergeFromBuffer(data, registry);
+  factory ProjectRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ProjectRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ProjectRequest',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'moonbase.commander.v1'),
+      createEmptyInstance: ProjectRequest.$_createMessage)
+    ..aE<ProjectKind>(1, _omitFieldNames ? '' : 'kind',
+        enumValues: ProjectKind.values)
+    ..aOB(2, _omitFieldNames ? '' : 'open')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ProjectRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ProjectRequest copyWith(void Function(ProjectRequest) updates) =>
+      super.copyWith((message) => updates(message as ProjectRequest))
+          as ProjectRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ProjectRequest() / ProjectRequest.new instead')
+  static ProjectRequest create() => ProjectRequest._();
+  static $pb.GeneratedMessage $_createMessage() => ProjectRequest._();
+  @$core.override
+  ProjectRequest createEmptyInstance() => ProjectRequest._();
+  @$core.pragma('dart2js:noInline')
+  static ProjectRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ProjectRequest>(
+          ProjectRequest.$_createMessage);
+  static ProjectRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  ProjectKind get kind => $_getN(0);
+  @$pb.TagNumber(1)
+  set kind(ProjectKind value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasKind() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearKind() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.bool get open => $_getBF(1);
+  @$pb.TagNumber(2)
+  set open($core.bool value) => $_setBool(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasOpen() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearOpen() => $_clearField(2);
+}
+
+class ProjectStatus extends $pb.GeneratedMessage {
+  factory ProjectStatus({
+    ProjectKind? kind,
+    ProjectPhase? phase,
+  }) {
+    final result = ProjectStatus._();
+    if (kind != null) result.kind = kind;
+    if (phase != null) result.phase = phase;
+    return result;
+  }
+
+  ProjectStatus._();
+
+  factory ProjectStatus.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ProjectStatus()..mergeFromBuffer(data, registry);
+  factory ProjectStatus.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ProjectStatus()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ProjectStatus',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'moonbase.commander.v1'),
+      createEmptyInstance: ProjectStatus.$_createMessage)
+    ..aE<ProjectKind>(1, _omitFieldNames ? '' : 'kind',
+        enumValues: ProjectKind.values)
+    ..aE<ProjectPhase>(2, _omitFieldNames ? '' : 'phase',
+        enumValues: ProjectPhase.values)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ProjectStatus clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ProjectStatus copyWith(void Function(ProjectStatus) updates) =>
+      super.copyWith((message) => updates(message as ProjectStatus))
+          as ProjectStatus;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ProjectStatus() / ProjectStatus.new instead')
+  static ProjectStatus create() => ProjectStatus._();
+  static $pb.GeneratedMessage $_createMessage() => ProjectStatus._();
+  @$core.override
+  ProjectStatus createEmptyInstance() => ProjectStatus._();
+  @$core.pragma('dart2js:noInline')
+  static ProjectStatus getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ProjectStatus>(
+          ProjectStatus.$_createMessage);
+  static ProjectStatus? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  ProjectKind get kind => $_getN(0);
+  @$pb.TagNumber(1)
+  set kind(ProjectKind value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasKind() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearKind() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  ProjectPhase get phase => $_getN(1);
+  @$pb.TagNumber(2)
+  set phase(ProjectPhase value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasPhase() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearPhase() => $_clearField(2);
 }
 
 class WifiNetwork extends $pb.GeneratedMessage {
@@ -5880,6 +7257,169 @@ class Diagnostics extends $pb.GeneratedMessage {
   $pb.PbList<ModuleDiagnostics> get modules => $_getList(5);
 }
 
+/// For a service report. Times are Unix seconds, 0 = the device did not know the time or it never happened.
+class DeviceLog extends $pb.GeneratedMessage {
+  factory DeviceLog({
+    $core.int? uptimeS,
+    RestartReason? lastRestart,
+    $core.int? lastRestartTime,
+    $core.int? restartsAfterFault,
+    StartTest? lastFailedTest,
+    $core.int? lastFailedTestTime,
+    $core.int? rollbacks,
+    $core.int? hardwareTestTime,
+    $core.int? hardwareTestWarnings,
+  }) {
+    final result = DeviceLog._();
+    if (uptimeS != null) result.uptimeS = uptimeS;
+    if (lastRestart != null) result.lastRestart = lastRestart;
+    if (lastRestartTime != null) result.lastRestartTime = lastRestartTime;
+    if (restartsAfterFault != null)
+      result.restartsAfterFault = restartsAfterFault;
+    if (lastFailedTest != null) result.lastFailedTest = lastFailedTest;
+    if (lastFailedTestTime != null)
+      result.lastFailedTestTime = lastFailedTestTime;
+    if (rollbacks != null) result.rollbacks = rollbacks;
+    if (hardwareTestTime != null) result.hardwareTestTime = hardwareTestTime;
+    if (hardwareTestWarnings != null)
+      result.hardwareTestWarnings = hardwareTestWarnings;
+    return result;
+  }
+
+  DeviceLog._();
+
+  factory DeviceLog.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      DeviceLog()..mergeFromBuffer(data, registry);
+  factory DeviceLog.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      DeviceLog()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DeviceLog',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'moonbase.commander.v1'),
+      createEmptyInstance: DeviceLog.$_createMessage)
+    ..aI(1, _omitFieldNames ? '' : 'uptimeS', fieldType: $pb.PbFieldType.OU3)
+    ..aE<RestartReason>(2, _omitFieldNames ? '' : 'lastRestart',
+        enumValues: RestartReason.values)
+    ..aI(3, _omitFieldNames ? '' : 'lastRestartTime',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aI(4, _omitFieldNames ? '' : 'restartsAfterFault',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aE<StartTest>(5, _omitFieldNames ? '' : 'lastFailedTest',
+        enumValues: StartTest.values)
+    ..aI(6, _omitFieldNames ? '' : 'lastFailedTestTime',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aI(7, _omitFieldNames ? '' : 'rollbacks', fieldType: $pb.PbFieldType.OU3)
+    ..aI(8, _omitFieldNames ? '' : 'hardwareTestTime',
+        fieldType: $pb.PbFieldType.OU3)
+    ..aI(9, _omitFieldNames ? '' : 'hardwareTestWarnings',
+        fieldType: $pb.PbFieldType.OU3)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DeviceLog clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DeviceLog copyWith(void Function(DeviceLog) updates) =>
+      super.copyWith((message) => updates(message as DeviceLog)) as DeviceLog;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use DeviceLog() / DeviceLog.new instead')
+  static DeviceLog create() => DeviceLog._();
+  static $pb.GeneratedMessage $_createMessage() => DeviceLog._();
+  @$core.override
+  DeviceLog createEmptyInstance() => DeviceLog._();
+  @$core.pragma('dart2js:noInline')
+  static DeviceLog getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DeviceLog>(DeviceLog.$_createMessage);
+  static DeviceLog? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.int get uptimeS => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set uptimeS($core.int value) => $_setUnsignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasUptimeS() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearUptimeS() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  RestartReason get lastRestart => $_getN(1);
+  @$pb.TagNumber(2)
+  set lastRestart(RestartReason value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasLastRestart() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearLastRestart() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.int get lastRestartTime => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set lastRestartTime($core.int value) => $_setUnsignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasLastRestartTime() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearLastRestartTime() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.int get restartsAfterFault => $_getIZ(3);
+  @$pb.TagNumber(4)
+  set restartsAfterFault($core.int value) => $_setUnsignedInt32(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasRestartsAfterFault() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearRestartsAfterFault() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  StartTest get lastFailedTest => $_getN(4);
+  @$pb.TagNumber(5)
+  set lastFailedTest(StartTest value) => $_setField(5, value);
+  @$pb.TagNumber(5)
+  $core.bool hasLastFailedTest() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearLastFailedTest() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.int get lastFailedTestTime => $_getIZ(5);
+  @$pb.TagNumber(6)
+  set lastFailedTestTime($core.int value) => $_setUnsignedInt32(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasLastFailedTestTime() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearLastFailedTestTime() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $core.int get rollbacks => $_getIZ(6);
+  @$pb.TagNumber(7)
+  set rollbacks($core.int value) => $_setUnsignedInt32(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasRollbacks() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearRollbacks() => $_clearField(7);
+
+  @$pb.TagNumber(8)
+  $core.int get hardwareTestTime => $_getIZ(7);
+  @$pb.TagNumber(8)
+  set hardwareTestTime($core.int value) => $_setUnsignedInt32(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasHardwareTestTime() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearHardwareTestTime() => $_clearField(8);
+
+  @$pb.TagNumber(9)
+  $core.int get hardwareTestWarnings => $_getIZ(8);
+  @$pb.TagNumber(9)
+  set hardwareTestWarnings($core.int value) => $_setUnsignedInt32(8, value);
+  @$pb.TagNumber(9)
+  $core.bool hasHardwareTestWarnings() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearHardwareTestWarnings() => $_clearField(9);
+}
+
 /// The receiver sends the same number back. Measures the latency of the link.
 class Ping extends $pb.GeneratedMessage {
   factory Ping({
@@ -5965,6 +7505,7 @@ enum CommanderMessage_Body {
   inventory,
   moduleEvent,
   identify,
+  versions,
   profileList,
   profileRead,
   profileDelete,
@@ -5976,6 +7517,8 @@ enum CommanderMessage_Body {
   keyFileDelete,
   firmwareInstall,
   firmwareStatus,
+  firmwareOffer,
+  firmwareAnswer,
   powerStatus,
   batteryStatus,
   settings,
@@ -5991,6 +7534,13 @@ enum CommanderMessage_Body {
   pairingList,
   pairingRemove,
   diagnostics,
+  deviceLog,
+  demoStart,
+  demoStop,
+  demoState,
+  tourState,
+  projectRequest,
+  projectStatus,
   notSet
 }
 
@@ -6011,6 +7561,7 @@ class CommanderMessage extends $pb.GeneratedMessage {
     Inventory? inventory,
     ModuleEvent? moduleEvent,
     Identify? identify,
+    Versions? versions,
     ProfileList? profileList,
     ProfileRead? profileRead,
     ProfileDelete? profileDelete,
@@ -6022,6 +7573,8 @@ class CommanderMessage extends $pb.GeneratedMessage {
     KeyFileDelete? keyFileDelete,
     FirmwareInstall? firmwareInstall,
     FirmwareStatus? firmwareStatus,
+    FirmwareOffer? firmwareOffer,
+    FirmwareAnswer? firmwareAnswer,
     PowerStatus? powerStatus,
     BatteryStatus? batteryStatus,
     Settings? settings,
@@ -6037,6 +7590,13 @@ class CommanderMessage extends $pb.GeneratedMessage {
     PairingList? pairingList,
     PairingRemove? pairingRemove,
     Diagnostics? diagnostics,
+    DeviceLog? deviceLog,
+    DemoStart? demoStart,
+    DemoStop? demoStop,
+    DemoState? demoState,
+    TourState? tourState,
+    ProjectRequest? projectRequest,
+    ProjectStatus? projectStatus,
   }) {
     final result$ = CommanderMessage._();
     if (hello != null) result$.hello = hello;
@@ -6054,6 +7614,7 @@ class CommanderMessage extends $pb.GeneratedMessage {
     if (inventory != null) result$.inventory = inventory;
     if (moduleEvent != null) result$.moduleEvent = moduleEvent;
     if (identify != null) result$.identify = identify;
+    if (versions != null) result$.versions = versions;
     if (profileList != null) result$.profileList = profileList;
     if (profileRead != null) result$.profileRead = profileRead;
     if (profileDelete != null) result$.profileDelete = profileDelete;
@@ -6065,6 +7626,8 @@ class CommanderMessage extends $pb.GeneratedMessage {
     if (keyFileDelete != null) result$.keyFileDelete = keyFileDelete;
     if (firmwareInstall != null) result$.firmwareInstall = firmwareInstall;
     if (firmwareStatus != null) result$.firmwareStatus = firmwareStatus;
+    if (firmwareOffer != null) result$.firmwareOffer = firmwareOffer;
+    if (firmwareAnswer != null) result$.firmwareAnswer = firmwareAnswer;
     if (powerStatus != null) result$.powerStatus = powerStatus;
     if (batteryStatus != null) result$.batteryStatus = batteryStatus;
     if (settings != null) result$.settings = settings;
@@ -6080,6 +7643,13 @@ class CommanderMessage extends $pb.GeneratedMessage {
     if (pairingList != null) result$.pairingList = pairingList;
     if (pairingRemove != null) result$.pairingRemove = pairingRemove;
     if (diagnostics != null) result$.diagnostics = diagnostics;
+    if (deviceLog != null) result$.deviceLog = deviceLog;
+    if (demoStart != null) result$.demoStart = demoStart;
+    if (demoStop != null) result$.demoStop = demoStop;
+    if (demoState != null) result$.demoState = demoState;
+    if (tourState != null) result$.tourState = tourState;
+    if (projectRequest != null) result$.projectRequest = projectRequest;
+    if (projectStatus != null) result$.projectStatus = projectStatus;
     return result$;
   }
 
@@ -6109,6 +7679,7 @@ class CommanderMessage extends $pb.GeneratedMessage {
     30: CommanderMessage_Body.inventory,
     31: CommanderMessage_Body.moduleEvent,
     32: CommanderMessage_Body.identify,
+    33: CommanderMessage_Body.versions,
     40: CommanderMessage_Body.profileList,
     41: CommanderMessage_Body.profileRead,
     42: CommanderMessage_Body.profileDelete,
@@ -6120,6 +7691,8 @@ class CommanderMessage extends $pb.GeneratedMessage {
     54: CommanderMessage_Body.keyFileDelete,
     60: CommanderMessage_Body.firmwareInstall,
     61: CommanderMessage_Body.firmwareStatus,
+    62: CommanderMessage_Body.firmwareOffer,
+    63: CommanderMessage_Body.firmwareAnswer,
     70: CommanderMessage_Body.powerStatus,
     71: CommanderMessage_Body.batteryStatus,
     80: CommanderMessage_Body.settings,
@@ -6135,6 +7708,13 @@ class CommanderMessage extends $pb.GeneratedMessage {
     102: CommanderMessage_Body.pairingList,
     103: CommanderMessage_Body.pairingRemove,
     110: CommanderMessage_Body.diagnostics,
+    111: CommanderMessage_Body.deviceLog,
+    120: CommanderMessage_Body.demoStart,
+    121: CommanderMessage_Body.demoStop,
+    122: CommanderMessage_Body.demoState,
+    123: CommanderMessage_Body.tourState,
+    124: CommanderMessage_Body.projectRequest,
+    125: CommanderMessage_Body.projectStatus,
     0: CommanderMessage_Body.notSet
   };
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
@@ -6158,6 +7738,7 @@ class CommanderMessage extends $pb.GeneratedMessage {
       30,
       31,
       32,
+      33,
       40,
       41,
       42,
@@ -6169,6 +7750,8 @@ class CommanderMessage extends $pb.GeneratedMessage {
       54,
       60,
       61,
+      62,
+      63,
       70,
       71,
       80,
@@ -6183,7 +7766,14 @@ class CommanderMessage extends $pb.GeneratedMessage {
       101,
       102,
       103,
-      110
+      110,
+      111,
+      120,
+      121,
+      122,
+      123,
+      124,
+      125
     ])
     ..aOM<Hello>(1, _omitFieldNames ? '' : 'hello',
         subBuilder: Hello.$_createMessage)
@@ -6215,6 +7805,8 @@ class CommanderMessage extends $pb.GeneratedMessage {
         subBuilder: ModuleEvent.$_createMessage)
     ..aOM<Identify>(32, _omitFieldNames ? '' : 'identify',
         subBuilder: Identify.$_createMessage)
+    ..aOM<Versions>(33, _omitFieldNames ? '' : 'versions',
+        subBuilder: Versions.$_createMessage)
     ..aOM<ProfileList>(40, _omitFieldNames ? '' : 'profileList',
         subBuilder: ProfileList.$_createMessage)
     ..aOM<ProfileRead>(41, _omitFieldNames ? '' : 'profileRead',
@@ -6237,6 +7829,10 @@ class CommanderMessage extends $pb.GeneratedMessage {
         subBuilder: FirmwareInstall.$_createMessage)
     ..aOM<FirmwareStatus>(61, _omitFieldNames ? '' : 'firmwareStatus',
         subBuilder: FirmwareStatus.$_createMessage)
+    ..aOM<FirmwareOffer>(62, _omitFieldNames ? '' : 'firmwareOffer',
+        subBuilder: FirmwareOffer.$_createMessage)
+    ..aOM<FirmwareAnswer>(63, _omitFieldNames ? '' : 'firmwareAnswer',
+        subBuilder: FirmwareAnswer.$_createMessage)
     ..aOM<PowerStatus>(70, _omitFieldNames ? '' : 'powerStatus',
         subBuilder: PowerStatus.$_createMessage)
     ..aOM<BatteryStatus>(71, _omitFieldNames ? '' : 'batteryStatus',
@@ -6267,6 +7863,20 @@ class CommanderMessage extends $pb.GeneratedMessage {
         subBuilder: PairingRemove.$_createMessage)
     ..aOM<Diagnostics>(110, _omitFieldNames ? '' : 'diagnostics',
         subBuilder: Diagnostics.$_createMessage)
+    ..aOM<DeviceLog>(111, _omitFieldNames ? '' : 'deviceLog',
+        subBuilder: DeviceLog.$_createMessage)
+    ..aOM<DemoStart>(120, _omitFieldNames ? '' : 'demoStart',
+        subBuilder: DemoStart.$_createMessage)
+    ..aOM<DemoStop>(121, _omitFieldNames ? '' : 'demoStop',
+        subBuilder: DemoStop.$_createMessage)
+    ..aOM<DemoState>(122, _omitFieldNames ? '' : 'demoState',
+        subBuilder: DemoState.$_createMessage)
+    ..aOM<TourState>(123, _omitFieldNames ? '' : 'tourState',
+        subBuilder: TourState.$_createMessage)
+    ..aOM<ProjectRequest>(124, _omitFieldNames ? '' : 'projectRequest',
+        subBuilder: ProjectRequest.$_createMessage)
+    ..aOM<ProjectStatus>(125, _omitFieldNames ? '' : 'projectStatus',
+        subBuilder: ProjectStatus.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -6306,6 +7916,7 @@ class CommanderMessage extends $pb.GeneratedMessage {
   @$pb.TagNumber(30)
   @$pb.TagNumber(31)
   @$pb.TagNumber(32)
+  @$pb.TagNumber(33)
   @$pb.TagNumber(40)
   @$pb.TagNumber(41)
   @$pb.TagNumber(42)
@@ -6317,6 +7928,8 @@ class CommanderMessage extends $pb.GeneratedMessage {
   @$pb.TagNumber(54)
   @$pb.TagNumber(60)
   @$pb.TagNumber(61)
+  @$pb.TagNumber(62)
+  @$pb.TagNumber(63)
   @$pb.TagNumber(70)
   @$pb.TagNumber(71)
   @$pb.TagNumber(80)
@@ -6332,6 +7945,13 @@ class CommanderMessage extends $pb.GeneratedMessage {
   @$pb.TagNumber(102)
   @$pb.TagNumber(103)
   @$pb.TagNumber(110)
+  @$pb.TagNumber(111)
+  @$pb.TagNumber(120)
+  @$pb.TagNumber(121)
+  @$pb.TagNumber(122)
+  @$pb.TagNumber(123)
+  @$pb.TagNumber(124)
+  @$pb.TagNumber(125)
   CommanderMessage_Body whichBody() =>
       _CommanderMessage_BodyByTag[$_whichOneof(0)]!;
   @$pb.TagNumber(1)
@@ -6349,6 +7969,7 @@ class CommanderMessage extends $pb.GeneratedMessage {
   @$pb.TagNumber(30)
   @$pb.TagNumber(31)
   @$pb.TagNumber(32)
+  @$pb.TagNumber(33)
   @$pb.TagNumber(40)
   @$pb.TagNumber(41)
   @$pb.TagNumber(42)
@@ -6360,6 +7981,8 @@ class CommanderMessage extends $pb.GeneratedMessage {
   @$pb.TagNumber(54)
   @$pb.TagNumber(60)
   @$pb.TagNumber(61)
+  @$pb.TagNumber(62)
+  @$pb.TagNumber(63)
   @$pb.TagNumber(70)
   @$pb.TagNumber(71)
   @$pb.TagNumber(80)
@@ -6375,6 +7998,13 @@ class CommanderMessage extends $pb.GeneratedMessage {
   @$pb.TagNumber(102)
   @$pb.TagNumber(103)
   @$pb.TagNumber(110)
+  @$pb.TagNumber(111)
+  @$pb.TagNumber(120)
+  @$pb.TagNumber(121)
+  @$pb.TagNumber(122)
+  @$pb.TagNumber(123)
+  @$pb.TagNumber(124)
+  @$pb.TagNumber(125)
   void clearBody() => $_clearField($_whichOneof(0));
 
   @$pb.TagNumber(1)
@@ -6542,291 +8172,401 @@ class CommanderMessage extends $pb.GeneratedMessage {
   @$pb.TagNumber(32)
   Identify ensureIdentify() => $_ensure(14);
 
+  @$pb.TagNumber(33)
+  Versions get versions => $_getN(15);
+  @$pb.TagNumber(33)
+  set versions(Versions value) => $_setField(33, value);
+  @$pb.TagNumber(33)
+  $core.bool hasVersions() => $_has(15);
+  @$pb.TagNumber(33)
+  void clearVersions() => $_clearField(33);
+  @$pb.TagNumber(33)
+  Versions ensureVersions() => $_ensure(15);
+
   @$pb.TagNumber(40)
-  ProfileList get profileList => $_getN(15);
+  ProfileList get profileList => $_getN(16);
   @$pb.TagNumber(40)
   set profileList(ProfileList value) => $_setField(40, value);
   @$pb.TagNumber(40)
-  $core.bool hasProfileList() => $_has(15);
+  $core.bool hasProfileList() => $_has(16);
   @$pb.TagNumber(40)
   void clearProfileList() => $_clearField(40);
   @$pb.TagNumber(40)
-  ProfileList ensureProfileList() => $_ensure(15);
+  ProfileList ensureProfileList() => $_ensure(16);
 
   @$pb.TagNumber(41)
-  ProfileRead get profileRead => $_getN(16);
+  ProfileRead get profileRead => $_getN(17);
   @$pb.TagNumber(41)
   set profileRead(ProfileRead value) => $_setField(41, value);
   @$pb.TagNumber(41)
-  $core.bool hasProfileRead() => $_has(16);
+  $core.bool hasProfileRead() => $_has(17);
   @$pb.TagNumber(41)
   void clearProfileRead() => $_clearField(41);
   @$pb.TagNumber(41)
-  ProfileRead ensureProfileRead() => $_ensure(16);
+  ProfileRead ensureProfileRead() => $_ensure(17);
 
   @$pb.TagNumber(42)
-  ProfileDelete get profileDelete => $_getN(17);
+  ProfileDelete get profileDelete => $_getN(18);
   @$pb.TagNumber(42)
   set profileDelete(ProfileDelete value) => $_setField(42, value);
   @$pb.TagNumber(42)
-  $core.bool hasProfileDelete() => $_has(17);
+  $core.bool hasProfileDelete() => $_has(18);
   @$pb.TagNumber(42)
   void clearProfileDelete() => $_clearField(42);
   @$pb.TagNumber(42)
-  ProfileDelete ensureProfileDelete() => $_ensure(17);
+  ProfileDelete ensureProfileDelete() => $_ensure(18);
 
   @$pb.TagNumber(43)
-  ProfileActivate get profileActivate => $_getN(18);
+  ProfileActivate get profileActivate => $_getN(19);
   @$pb.TagNumber(43)
   set profileActivate(ProfileActivate value) => $_setField(43, value);
   @$pb.TagNumber(43)
-  $core.bool hasProfileActivate() => $_has(18);
+  $core.bool hasProfileActivate() => $_has(19);
   @$pb.TagNumber(43)
   void clearProfileActivate() => $_clearField(43);
   @$pb.TagNumber(43)
-  ProfileActivate ensureProfileActivate() => $_ensure(18);
+  ProfileActivate ensureProfileActivate() => $_ensure(19);
 
   @$pb.TagNumber(50)
-  TransferBegin get transferBegin => $_getN(19);
+  TransferBegin get transferBegin => $_getN(20);
   @$pb.TagNumber(50)
   set transferBegin(TransferBegin value) => $_setField(50, value);
   @$pb.TagNumber(50)
-  $core.bool hasTransferBegin() => $_has(19);
+  $core.bool hasTransferBegin() => $_has(20);
   @$pb.TagNumber(50)
   void clearTransferBegin() => $_clearField(50);
   @$pb.TagNumber(50)
-  TransferBegin ensureTransferBegin() => $_ensure(19);
+  TransferBegin ensureTransferBegin() => $_ensure(20);
 
   @$pb.TagNumber(51)
-  TransferProgress get transferProgress => $_getN(20);
+  TransferProgress get transferProgress => $_getN(21);
   @$pb.TagNumber(51)
   set transferProgress(TransferProgress value) => $_setField(51, value);
   @$pb.TagNumber(51)
-  $core.bool hasTransferProgress() => $_has(20);
+  $core.bool hasTransferProgress() => $_has(21);
   @$pb.TagNumber(51)
   void clearTransferProgress() => $_clearField(51);
   @$pb.TagNumber(51)
-  TransferProgress ensureTransferProgress() => $_ensure(20);
+  TransferProgress ensureTransferProgress() => $_ensure(21);
 
   @$pb.TagNumber(52)
-  TransferEnd get transferEnd => $_getN(21);
+  TransferEnd get transferEnd => $_getN(22);
   @$pb.TagNumber(52)
   set transferEnd(TransferEnd value) => $_setField(52, value);
   @$pb.TagNumber(52)
-  $core.bool hasTransferEnd() => $_has(21);
+  $core.bool hasTransferEnd() => $_has(22);
   @$pb.TagNumber(52)
   void clearTransferEnd() => $_clearField(52);
   @$pb.TagNumber(52)
-  TransferEnd ensureTransferEnd() => $_ensure(21);
+  TransferEnd ensureTransferEnd() => $_ensure(22);
 
   @$pb.TagNumber(53)
-  KeyFileList get keyFileList => $_getN(22);
+  KeyFileList get keyFileList => $_getN(23);
   @$pb.TagNumber(53)
   set keyFileList(KeyFileList value) => $_setField(53, value);
   @$pb.TagNumber(53)
-  $core.bool hasKeyFileList() => $_has(22);
+  $core.bool hasKeyFileList() => $_has(23);
   @$pb.TagNumber(53)
   void clearKeyFileList() => $_clearField(53);
   @$pb.TagNumber(53)
-  KeyFileList ensureKeyFileList() => $_ensure(22);
+  KeyFileList ensureKeyFileList() => $_ensure(23);
 
   @$pb.TagNumber(54)
-  KeyFileDelete get keyFileDelete => $_getN(23);
+  KeyFileDelete get keyFileDelete => $_getN(24);
   @$pb.TagNumber(54)
   set keyFileDelete(KeyFileDelete value) => $_setField(54, value);
   @$pb.TagNumber(54)
-  $core.bool hasKeyFileDelete() => $_has(23);
+  $core.bool hasKeyFileDelete() => $_has(24);
   @$pb.TagNumber(54)
   void clearKeyFileDelete() => $_clearField(54);
   @$pb.TagNumber(54)
-  KeyFileDelete ensureKeyFileDelete() => $_ensure(23);
+  KeyFileDelete ensureKeyFileDelete() => $_ensure(24);
 
   @$pb.TagNumber(60)
-  FirmwareInstall get firmwareInstall => $_getN(24);
+  FirmwareInstall get firmwareInstall => $_getN(25);
   @$pb.TagNumber(60)
   set firmwareInstall(FirmwareInstall value) => $_setField(60, value);
   @$pb.TagNumber(60)
-  $core.bool hasFirmwareInstall() => $_has(24);
+  $core.bool hasFirmwareInstall() => $_has(25);
   @$pb.TagNumber(60)
   void clearFirmwareInstall() => $_clearField(60);
   @$pb.TagNumber(60)
-  FirmwareInstall ensureFirmwareInstall() => $_ensure(24);
+  FirmwareInstall ensureFirmwareInstall() => $_ensure(25);
 
   @$pb.TagNumber(61)
-  FirmwareStatus get firmwareStatus => $_getN(25);
+  FirmwareStatus get firmwareStatus => $_getN(26);
   @$pb.TagNumber(61)
   set firmwareStatus(FirmwareStatus value) => $_setField(61, value);
   @$pb.TagNumber(61)
-  $core.bool hasFirmwareStatus() => $_has(25);
+  $core.bool hasFirmwareStatus() => $_has(26);
   @$pb.TagNumber(61)
   void clearFirmwareStatus() => $_clearField(61);
   @$pb.TagNumber(61)
-  FirmwareStatus ensureFirmwareStatus() => $_ensure(25);
+  FirmwareStatus ensureFirmwareStatus() => $_ensure(26);
+
+  @$pb.TagNumber(62)
+  FirmwareOffer get firmwareOffer => $_getN(27);
+  @$pb.TagNumber(62)
+  set firmwareOffer(FirmwareOffer value) => $_setField(62, value);
+  @$pb.TagNumber(62)
+  $core.bool hasFirmwareOffer() => $_has(27);
+  @$pb.TagNumber(62)
+  void clearFirmwareOffer() => $_clearField(62);
+  @$pb.TagNumber(62)
+  FirmwareOffer ensureFirmwareOffer() => $_ensure(27);
+
+  @$pb.TagNumber(63)
+  FirmwareAnswer get firmwareAnswer => $_getN(28);
+  @$pb.TagNumber(63)
+  set firmwareAnswer(FirmwareAnswer value) => $_setField(63, value);
+  @$pb.TagNumber(63)
+  $core.bool hasFirmwareAnswer() => $_has(28);
+  @$pb.TagNumber(63)
+  void clearFirmwareAnswer() => $_clearField(63);
+  @$pb.TagNumber(63)
+  FirmwareAnswer ensureFirmwareAnswer() => $_ensure(28);
 
   @$pb.TagNumber(70)
-  PowerStatus get powerStatus => $_getN(26);
+  PowerStatus get powerStatus => $_getN(29);
   @$pb.TagNumber(70)
   set powerStatus(PowerStatus value) => $_setField(70, value);
   @$pb.TagNumber(70)
-  $core.bool hasPowerStatus() => $_has(26);
+  $core.bool hasPowerStatus() => $_has(29);
   @$pb.TagNumber(70)
   void clearPowerStatus() => $_clearField(70);
   @$pb.TagNumber(70)
-  PowerStatus ensurePowerStatus() => $_ensure(26);
+  PowerStatus ensurePowerStatus() => $_ensure(29);
 
   @$pb.TagNumber(71)
-  BatteryStatus get batteryStatus => $_getN(27);
+  BatteryStatus get batteryStatus => $_getN(30);
   @$pb.TagNumber(71)
   set batteryStatus(BatteryStatus value) => $_setField(71, value);
   @$pb.TagNumber(71)
-  $core.bool hasBatteryStatus() => $_has(27);
+  $core.bool hasBatteryStatus() => $_has(30);
   @$pb.TagNumber(71)
   void clearBatteryStatus() => $_clearField(71);
   @$pb.TagNumber(71)
-  BatteryStatus ensureBatteryStatus() => $_ensure(27);
+  BatteryStatus ensureBatteryStatus() => $_ensure(30);
 
   @$pb.TagNumber(80)
-  Settings get settings => $_getN(28);
+  Settings get settings => $_getN(31);
   @$pb.TagNumber(80)
   set settings(Settings value) => $_setField(80, value);
   @$pb.TagNumber(80)
-  $core.bool hasSettings() => $_has(28);
+  $core.bool hasSettings() => $_has(31);
   @$pb.TagNumber(80)
   void clearSettings() => $_clearField(80);
   @$pb.TagNumber(80)
-  Settings ensureSettings() => $_ensure(28);
+  Settings ensureSettings() => $_ensure(31);
 
   @$pb.TagNumber(81)
-  FaderCalibrate get faderCalibrate => $_getN(29);
+  FaderCalibrate get faderCalibrate => $_getN(32);
   @$pb.TagNumber(81)
   set faderCalibrate(FaderCalibrate value) => $_setField(81, value);
   @$pb.TagNumber(81)
-  $core.bool hasFaderCalibrate() => $_has(29);
+  $core.bool hasFaderCalibrate() => $_has(32);
   @$pb.TagNumber(81)
   void clearFaderCalibrate() => $_clearField(81);
   @$pb.TagNumber(81)
-  FaderCalibrate ensureFaderCalibrate() => $_ensure(29);
+  FaderCalibrate ensureFaderCalibrate() => $_ensure(32);
 
   @$pb.TagNumber(82)
-  FactoryReset get factoryReset => $_getN(30);
+  FactoryReset get factoryReset => $_getN(33);
   @$pb.TagNumber(82)
   set factoryReset(FactoryReset value) => $_setField(82, value);
   @$pb.TagNumber(82)
-  $core.bool hasFactoryReset() => $_has(30);
+  $core.bool hasFactoryReset() => $_has(33);
   @$pb.TagNumber(82)
   void clearFactoryReset() => $_clearField(82);
   @$pb.TagNumber(82)
-  FactoryReset ensureFactoryReset() => $_ensure(30);
+  FactoryReset ensureFactoryReset() => $_ensure(33);
 
   @$pb.TagNumber(90)
-  WifiScan get wifiScan => $_getN(31);
+  WifiScan get wifiScan => $_getN(34);
   @$pb.TagNumber(90)
   set wifiScan(WifiScan value) => $_setField(90, value);
   @$pb.TagNumber(90)
-  $core.bool hasWifiScan() => $_has(31);
+  $core.bool hasWifiScan() => $_has(34);
   @$pb.TagNumber(90)
   void clearWifiScan() => $_clearField(90);
   @$pb.TagNumber(90)
-  WifiScan ensureWifiScan() => $_ensure(31);
+  WifiScan ensureWifiScan() => $_ensure(34);
 
   @$pb.TagNumber(91)
-  WifiJoin get wifiJoin => $_getN(32);
+  WifiJoin get wifiJoin => $_getN(35);
   @$pb.TagNumber(91)
   set wifiJoin(WifiJoin value) => $_setField(91, value);
   @$pb.TagNumber(91)
-  $core.bool hasWifiJoin() => $_has(32);
+  $core.bool hasWifiJoin() => $_has(35);
   @$pb.TagNumber(91)
   void clearWifiJoin() => $_clearField(91);
   @$pb.TagNumber(91)
-  WifiJoin ensureWifiJoin() => $_ensure(32);
+  WifiJoin ensureWifiJoin() => $_ensure(35);
 
   @$pb.TagNumber(92)
-  WifiForget get wifiForget => $_getN(33);
+  WifiForget get wifiForget => $_getN(36);
   @$pb.TagNumber(92)
   set wifiForget(WifiForget value) => $_setField(92, value);
   @$pb.TagNumber(92)
-  $core.bool hasWifiForget() => $_has(33);
+  $core.bool hasWifiForget() => $_has(36);
   @$pb.TagNumber(92)
   void clearWifiForget() => $_clearField(92);
   @$pb.TagNumber(92)
-  WifiForget ensureWifiForget() => $_ensure(33);
+  WifiForget ensureWifiForget() => $_ensure(36);
 
   @$pb.TagNumber(93)
-  WifiStatus get wifiStatus => $_getN(34);
+  WifiStatus get wifiStatus => $_getN(37);
   @$pb.TagNumber(93)
   set wifiStatus(WifiStatus value) => $_setField(93, value);
   @$pb.TagNumber(93)
-  $core.bool hasWifiStatus() => $_has(34);
+  $core.bool hasWifiStatus() => $_has(37);
   @$pb.TagNumber(93)
   void clearWifiStatus() => $_clearField(93);
   @$pb.TagNumber(93)
-  WifiStatus ensureWifiStatus() => $_ensure(34);
+  WifiStatus ensureWifiStatus() => $_ensure(37);
 
   @$pb.TagNumber(94)
-  RouteSettings get routeSettings => $_getN(35);
+  RouteSettings get routeSettings => $_getN(38);
   @$pb.TagNumber(94)
   set routeSettings(RouteSettings value) => $_setField(94, value);
   @$pb.TagNumber(94)
-  $core.bool hasRouteSettings() => $_has(35);
+  $core.bool hasRouteSettings() => $_has(38);
   @$pb.TagNumber(94)
   void clearRouteSettings() => $_clearField(94);
   @$pb.TagNumber(94)
-  RouteSettings ensureRouteSettings() => $_ensure(35);
+  RouteSettings ensureRouteSettings() => $_ensure(38);
 
   @$pb.TagNumber(100)
-  PairingOffer get pairingOffer => $_getN(36);
+  PairingOffer get pairingOffer => $_getN(39);
   @$pb.TagNumber(100)
   set pairingOffer(PairingOffer value) => $_setField(100, value);
   @$pb.TagNumber(100)
-  $core.bool hasPairingOffer() => $_has(36);
+  $core.bool hasPairingOffer() => $_has(39);
   @$pb.TagNumber(100)
   void clearPairingOffer() => $_clearField(100);
   @$pb.TagNumber(100)
-  PairingOffer ensurePairingOffer() => $_ensure(36);
+  PairingOffer ensurePairingOffer() => $_ensure(39);
 
   @$pb.TagNumber(101)
-  PairingStatus get pairingStatus => $_getN(37);
+  PairingStatus get pairingStatus => $_getN(40);
   @$pb.TagNumber(101)
   set pairingStatus(PairingStatus value) => $_setField(101, value);
   @$pb.TagNumber(101)
-  $core.bool hasPairingStatus() => $_has(37);
+  $core.bool hasPairingStatus() => $_has(40);
   @$pb.TagNumber(101)
   void clearPairingStatus() => $_clearField(101);
   @$pb.TagNumber(101)
-  PairingStatus ensurePairingStatus() => $_ensure(37);
+  PairingStatus ensurePairingStatus() => $_ensure(40);
 
   @$pb.TagNumber(102)
-  PairingList get pairingList => $_getN(38);
+  PairingList get pairingList => $_getN(41);
   @$pb.TagNumber(102)
   set pairingList(PairingList value) => $_setField(102, value);
   @$pb.TagNumber(102)
-  $core.bool hasPairingList() => $_has(38);
+  $core.bool hasPairingList() => $_has(41);
   @$pb.TagNumber(102)
   void clearPairingList() => $_clearField(102);
   @$pb.TagNumber(102)
-  PairingList ensurePairingList() => $_ensure(38);
+  PairingList ensurePairingList() => $_ensure(41);
 
   @$pb.TagNumber(103)
-  PairingRemove get pairingRemove => $_getN(39);
+  PairingRemove get pairingRemove => $_getN(42);
   @$pb.TagNumber(103)
   set pairingRemove(PairingRemove value) => $_setField(103, value);
   @$pb.TagNumber(103)
-  $core.bool hasPairingRemove() => $_has(39);
+  $core.bool hasPairingRemove() => $_has(42);
   @$pb.TagNumber(103)
   void clearPairingRemove() => $_clearField(103);
   @$pb.TagNumber(103)
-  PairingRemove ensurePairingRemove() => $_ensure(39);
+  PairingRemove ensurePairingRemove() => $_ensure(42);
 
   @$pb.TagNumber(110)
-  Diagnostics get diagnostics => $_getN(40);
+  Diagnostics get diagnostics => $_getN(43);
   @$pb.TagNumber(110)
   set diagnostics(Diagnostics value) => $_setField(110, value);
   @$pb.TagNumber(110)
-  $core.bool hasDiagnostics() => $_has(40);
+  $core.bool hasDiagnostics() => $_has(43);
   @$pb.TagNumber(110)
   void clearDiagnostics() => $_clearField(110);
   @$pb.TagNumber(110)
-  Diagnostics ensureDiagnostics() => $_ensure(40);
+  Diagnostics ensureDiagnostics() => $_ensure(43);
+
+  @$pb.TagNumber(111)
+  DeviceLog get deviceLog => $_getN(44);
+  @$pb.TagNumber(111)
+  set deviceLog(DeviceLog value) => $_setField(111, value);
+  @$pb.TagNumber(111)
+  $core.bool hasDeviceLog() => $_has(44);
+  @$pb.TagNumber(111)
+  void clearDeviceLog() => $_clearField(111);
+  @$pb.TagNumber(111)
+  DeviceLog ensureDeviceLog() => $_ensure(44);
+
+  @$pb.TagNumber(120)
+  DemoStart get demoStart => $_getN(45);
+  @$pb.TagNumber(120)
+  set demoStart(DemoStart value) => $_setField(120, value);
+  @$pb.TagNumber(120)
+  $core.bool hasDemoStart() => $_has(45);
+  @$pb.TagNumber(120)
+  void clearDemoStart() => $_clearField(120);
+  @$pb.TagNumber(120)
+  DemoStart ensureDemoStart() => $_ensure(45);
+
+  @$pb.TagNumber(121)
+  DemoStop get demoStop => $_getN(46);
+  @$pb.TagNumber(121)
+  set demoStop(DemoStop value) => $_setField(121, value);
+  @$pb.TagNumber(121)
+  $core.bool hasDemoStop() => $_has(46);
+  @$pb.TagNumber(121)
+  void clearDemoStop() => $_clearField(121);
+  @$pb.TagNumber(121)
+  DemoStop ensureDemoStop() => $_ensure(46);
+
+  @$pb.TagNumber(122)
+  DemoState get demoState => $_getN(47);
+  @$pb.TagNumber(122)
+  set demoState(DemoState value) => $_setField(122, value);
+  @$pb.TagNumber(122)
+  $core.bool hasDemoState() => $_has(47);
+  @$pb.TagNumber(122)
+  void clearDemoState() => $_clearField(122);
+  @$pb.TagNumber(122)
+  DemoState ensureDemoState() => $_ensure(47);
+
+  @$pb.TagNumber(123)
+  TourState get tourState => $_getN(48);
+  @$pb.TagNumber(123)
+  set tourState(TourState value) => $_setField(123, value);
+  @$pb.TagNumber(123)
+  $core.bool hasTourState() => $_has(48);
+  @$pb.TagNumber(123)
+  void clearTourState() => $_clearField(123);
+  @$pb.TagNumber(123)
+  TourState ensureTourState() => $_ensure(48);
+
+  @$pb.TagNumber(124)
+  ProjectRequest get projectRequest => $_getN(49);
+  @$pb.TagNumber(124)
+  set projectRequest(ProjectRequest value) => $_setField(124, value);
+  @$pb.TagNumber(124)
+  $core.bool hasProjectRequest() => $_has(49);
+  @$pb.TagNumber(124)
+  void clearProjectRequest() => $_clearField(124);
+  @$pb.TagNumber(124)
+  ProjectRequest ensureProjectRequest() => $_ensure(49);
+
+  @$pb.TagNumber(125)
+  ProjectStatus get projectStatus => $_getN(50);
+  @$pb.TagNumber(125)
+  set projectStatus(ProjectStatus value) => $_setField(125, value);
+  @$pb.TagNumber(125)
+  $core.bool hasProjectStatus() => $_has(50);
+  @$pb.TagNumber(125)
+  void clearProjectStatus() => $_clearField(125);
+  @$pb.TagNumber(125)
+  ProjectStatus ensureProjectStatus() => $_ensure(50);
 }
 
 const $core.bool _omitFieldNames =

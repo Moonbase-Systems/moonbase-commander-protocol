@@ -5,6 +5,8 @@ moonbase.commander.v1.Module.uid max_size:8
 moonbase.commander.v1.Module.bay_uid max_size:8
 moonbase.commander.v1.Inventory.modules max_count:16
 moonbase.commander.v1.Identify.module_uid max_size:8
+moonbase.commander.v1.ModuleVersion.module_uid max_size:8
+moonbase.commander.v1.Versions.modules max_count:16
 moonbase.commander.v1.Hello.device_uid max_size:8
 moonbase.commander.v1.Hello.name max_length:32
 
@@ -38,8 +40,15 @@ moonbase.commander.v1.KeyFileList.files max_count:32
 moonbase.commander.v1.KeyFileDelete.id max_size:8
 moonbase.commander.v1.CameraStill.source_id max_length:40
 moonbase.commander.v1.FirmwareImage.signature max_size:64
+moonbase.commander.v1.FirmwareNotes.signature max_size:64
 moonbase.commander.v1.FirmwareInstall.module_uid max_size:8
 moonbase.commander.v1.FirmwareStatus.module_uid max_size:8
+moonbase.commander.v1.ReleaseNote.title_pl max_length:48
+moonbase.commander.v1.ReleaseNote.title_en max_length:48
+moonbase.commander.v1.ReleaseNote.text_pl max_length:160
+moonbase.commander.v1.ReleaseNote.text_en max_length:160
+moonbase.commander.v1.ReleaseNotes.notes max_count:8
+moonbase.commander.v1.FirmwareOffer.host_name max_length:32
 
 moonbase.commander.v1.PowerStatus.edges max_count:2
 moonbase.commander.v1.BatteryStatus.module_uid max_size:8

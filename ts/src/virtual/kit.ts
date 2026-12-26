@@ -3,6 +3,8 @@ import { Edge, ModuleSchema, ModuleState, ModuleType, type Module } from "../ind
 
 /** Firmware 0.2.0 in every virtual module. */
 export const VIRTUAL_FIRMWARE = 0x000200;
+/** The oldest version that the virtual modules still take. */
+export const VIRTUAL_OLDEST = 0x000100;
 
 const CONTROLS: Record<ModuleType, { keyCount?: number; encoderCount?: number; faderCount?: number }> = {
   [ModuleType.UNSPECIFIED]: {},

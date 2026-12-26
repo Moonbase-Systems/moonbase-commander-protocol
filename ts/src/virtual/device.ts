@@ -5,6 +5,8 @@ import {
   ChargeSpeed,
   ControlKind,
   DeckIdle,
+  DeckStart,
+  DemoContent,
   Edge,
   FADER_POSITION_MAX,
   FileFormat,
@@ -27,15 +29,20 @@ import {
   ProfileSchema,
   RequestKind,
   ResultCode,
+  RestartReason,
   Role,
   SettingsSchema,
   startCablePairing,
+  StartSound,
+  StartStyle,
   Theme,
   UpdateState,
   textBytes,
   type CommanderMessage,
   type ControlRef,
   type ControlState,
+  type FactoryReset,
+  type FirmwareOffer,
   type Level,
   type MessageBody,
   type Module,
@@ -45,7 +52,8 @@ import {
   type Settings,
   type TransferBegin,
 } from "../index.js";
-import { fullKit, uidText } from "./kit.js";
+import { VirtualDemo } from "./demo.js";
+import { fullKit, uidText, VIRTUAL_OLDEST } from "./kit.js";
 import { factoryProfile, profileFits } from "./profile.js";
 
 /** Size of the `storage` partition of the deck. */
@@ -60,6 +68,8 @@ export type VirtualOptions = {
   storageBytes?: number;
   /** Time of one step of a firmware update. There are ten steps. */
   updateStepMs?: number;
+  /** How long the show stays in one scene. */
+  demoSceneMs?: number;
 };
 
 type HostEnd = { receive: (chunk: Uint8Array) => void; close: () => void };
@@ -97,8 +107,36 @@ function defaultSettings(): Settings {
     deckShowsPercent: true,
     deckShowsTime: true,
     deckShowsSpeed: true,
+    startStyle: StartStyle.DEFAULT,
+    deckStart: DeckStart.AS_CORE,
+    faderSweep: true,
+    startSound: StartSound.SIGNAL,
+    shopAtPowerOn: false,
+    demoContent: DemoContent.SHOW,
+    demoSound: true,
+    hints: true,
+    reduceMotion: false,
   });
 }
+
+/** What the shop mode refuses. Demos, updates of the state and all reading go on. */
+const LOCKED_IN_SHOP_MODE: ReadonlySet<MessageBody["case"]> = new Set([
+  "settings",
+  "faderCalibrate",
+  "factoryReset",
+  "profileActivate",
+  "profileDelete",
+  "keyFileDelete",
+  "firmwareInstall",
+  "firmwareOffer",
+  "pairingOffer",
+  "pairingRemove",
+  "wifiJoin",
+  "wifiForget",
+  "routeSettings",
+  "demoStart",
+  "demoStop",
+]);
 
 /**
  * The whole set without hardware. It speaks the protocol as `core` on the cable and keeps profiles, settings
@@ -121,6 +159,11 @@ export class VirtualCommander {
   /** Set after HelloAck: is there a host that accepted the version. */
   hostAccepted = false;
   identified?: Uint8Array;
+  readonly demo: VirtualDemo;
+  /** The update that the host offers on the screen, until answerOffer(). */
+  offer?: FirmwareOffer;
+  /** The profile of a demo or tour project. It is active while it is here. */
+  temporaryProfile?: Profile;
 
   private modules: Module[];
   private hostTheme = Theme.DARK;
@@ -129,6 +172,8 @@ export class VirtualCommander {
   private readonly holds = new Map<string, ReturnType<typeof setTimeout>>();
   private readonly faders = new Map<string, { position: number; touch: boolean }>();
   private readonly images = new Map<string, Uint8Array>();
+  private readonly imageFloors = new Map<string, number>();
+  private readonly floors = new Map<ModuleType, number>();
   private updates: { uid: Uint8Array; fwVersion: number }[] = [];
   private readonly storageBytes: number;
   private readonly updateStepMs: number;
@@ -140,6 +185,15 @@ export class VirtualCommander {
     this.updateStepMs = options.updateStepMs ?? 100;
     this.power = this.powerStatus(PowerState.FULL);
     this.profiles.set(1, factoryProfile(this.modules));
+    this.demo = new VirtualDemo({
+      emit: (body) => this.emit(body),
+      changed: () => this.changed(),
+      modules: () => this.modules,
+      onAir: () => this.onAir,
+      hasHost: () => this.hostAccepted,
+      projectClosed: () => this.dropTemporaryProfile(),
+      sceneMs: options.demoSceneMs ?? 20_000,
+    });
   }
 
   get inventory(): readonly Module[] {
@@ -154,6 +208,23 @@ export class VirtualCommander {
   get theme(): Theme.DARK | Theme.LIGHT {
     const chosen = this.settings.theme === Theme.HOST ? this.hostTheme : this.settings.theme;
     return chosen === Theme.LIGHT ? Theme.LIGHT : Theme.DARK;
+  }
+
+  /** What the controls do now: the profile of a project comes before the active one. */
+  get profile(): Profile | undefined {
+    return this.temporaryProfile ?? this.profiles.get(this.activeProfile);
+  }
+
+  private oldestAllowed(type: ModuleType): number {
+    return this.floors.get(type) ?? VIRTUAL_OLDEST;
+  }
+
+  private dropTemporaryProfile(): void {
+    if (this.temporaryProfile !== undefined) {
+      this.temporaryProfile = undefined;
+      this.states.clear();
+      this.setPage(0);
+    }
   }
 
   get onAir(): boolean {
@@ -203,6 +274,8 @@ export class VirtualCommander {
           this.hostAccepted = false;
           this.session = undefined;
           this.levels = [];
+          this.offer = undefined;
+          this.demo.hostGone();
           this.changed();
         }
       },
@@ -214,7 +287,7 @@ export class VirtualCommander {
   pressKey(control: Control): void {
     this.present(control, ControlKind.KEY);
     const page = this.pageOf(control);
-    this.emit({ case: "keyEvent", value: { control, down: true, page } });
+    this.emitControl({ case: "keyEvent", value: { control, down: true, page } });
     this.localAction(control, page, Gesture.PRESS);
     const hold = this.mapping(control, page, Gesture.HOLD);
     if (hold !== undefined) {
@@ -223,7 +296,7 @@ export class VirtualCommander {
       this.holds.set(
         key,
         setTimeout(() => {
-          this.emit({ case: "keyEvent", value: { control, down: true, held: true, page } });
+          this.emitControl({ case: "keyEvent", value: { control, down: true, held: true, page } });
           this.localAction(control, page, Gesture.HOLD);
         }, hold.holdMs),
       );
@@ -234,12 +307,12 @@ export class VirtualCommander {
   releaseKey(control: Control): void {
     this.present(control, ControlKind.KEY);
     clearTimeout(this.holds.get(controlKey(control)));
-    this.emit({ case: "keyEvent", value: { control, down: false, page: this.pageOf(control) } });
+    this.emitControl({ case: "keyEvent", value: { control, down: false, page: this.pageOf(control) } });
   }
 
   turn(control: Control, delta: number, down = false): void {
     this.present(control, ControlKind.ENCODER);
-    this.emit({ case: "encoderEvent", value: { control, delta, down } });
+    this.emitControl({ case: "encoderEvent", value: { control, delta, down } });
   }
 
   /** Moves the fader by hand. It stays under the hand until releaseFader(). */
@@ -247,14 +320,14 @@ export class VirtualCommander {
     this.present(control, ControlKind.FADER);
     const kept = Math.min(FADER_POSITION_MAX, Math.max(0, Math.round(position)));
     this.faders.set(controlKey(control), { position: kept, touch: true });
-    this.emit({ case: "faderEvent", value: { control, position: kept, touch: true } });
+    this.emitControl({ case: "faderEvent", value: { control, position: kept, touch: true } });
     this.changed();
   }
 
   releaseFader(control: Control): void {
     const { position } = this.fader(control);
     this.faders.set(controlKey(control), { position, touch: false });
-    this.emit({ case: "faderEvent", value: { control, position, touch: false } });
+    this.emitControl({ case: "faderEvent", value: { control, position, touch: false } });
     this.changed();
   }
 
@@ -263,8 +336,17 @@ export class VirtualCommander {
     return this.faders.get(controlKey(control)) ?? { position: 0, touch: false };
   }
 
+  /** The buttons under the offer of an update. */
+  answerOffer(accepted: boolean): void {
+    if (this.offer !== undefined) {
+      this.emit({ case: "firmwareAnswer", value: { fwVersion: this.offer.fwVersion, accepted } });
+      this.offer = undefined;
+      this.changed();
+    }
+  }
+
   setPage(page: number): void {
-    const pages = Math.max(1, this.profiles.get(this.activeProfile)?.keyPages ?? 1);
+    const pages = Math.max(1, this.profile?.keyPages ?? 1);
     this.page = ((page % pages) + pages) % pages;
     this.sendKeyPage();
     this.changed();
@@ -278,6 +360,7 @@ export class VirtualCommander {
     }
     this.modules = [...this.modules, module];
     this.emit({ case: "moduleEvent", value: { module } });
+    this.sendVersions();
     this.moduleListChanged(module);
   }
 
@@ -293,6 +376,7 @@ export class VirtualCommander {
       this.emit({ case: "moduleEvent", value: { module: { ...other, state: ModuleState.DETACHED } } });
       this.moduleListChanged(other);
     }
+    this.sendVersions();
     return module;
   }
 
@@ -320,6 +404,8 @@ export class VirtualCommander {
         this.sendProfiles();
         this.emit({ case: "powerStatus", value: this.power });
         this.sendKeyPage();
+        this.sendVersions();
+        this.demo.report();
       }
       this.changed();
       return;
@@ -327,6 +413,10 @@ export class VirtualCommander {
     const answer = (code: ResultCode) => link.result(seq, code);
     if (!this.hostAccepted) {
       answer(ResultCode.BAD_VERSION);
+      return;
+    }
+    if (this.demo.shopMode && LOCKED_IN_SHOP_MODE.has(body.case)) {
+      answer(ResultCode.LOCKED);
       return;
     }
     switch (body.case) {
@@ -338,6 +428,7 @@ export class VirtualCommander {
       case "sessionState":
         this.session = body.value;
         this.hostTheme = body.value.hostTheme || this.hostTheme;
+        this.demo.sessionChanged();
         break;
       case "levels":
         this.levels = body.value.levels;
@@ -388,8 +479,25 @@ export class VirtualCommander {
         break;
       }
       case "factoryReset":
+        if (!body.value.settings && !body.value.profiles && !body.value.pairings) {
+          answer(ResultCode.BAD_VALUE);
+          break;
+        }
         answer(ResultCode.OK);
-        this.reset(body.value.keepPairings);
+        this.reset(body.value);
+        break;
+      case "demoStart":
+        answer(this.demo.start(body.value.content, body.value.sound, body.value.shopMode));
+        break;
+      case "demoStop":
+        answer(this.demo.stop());
+        break;
+      case "projectStatus":
+        this.demo.projectStatus(body.value);
+        break;
+      case "firmwareOffer":
+        this.offer = body.value.fwVersion === 0 ? undefined : body.value;
+        answer(ResultCode.OK);
         break;
       case "firmwareInstall":
         this.install(body.value.moduleUid, body.value.fwVersion, answer);
@@ -440,6 +548,15 @@ export class VirtualCommander {
     switch (kind) {
       case RequestKind.INVENTORY:
         return this.sendInventory();
+      case RequestKind.VERSIONS:
+        return this.sendVersions();
+      case RequestKind.DEMO:
+        return this.demo.report();
+      case RequestKind.LOG:
+        return this.emit({
+          case: "deviceLog",
+          value: { uptimeS: Math.floor((Date.now() - this.startedAt) / 1000), lastRestart: RestartReason.POWER },
+        });
       case RequestKind.PROFILE_LIST:
         return this.sendProfiles();
       case RequestKind.SETTINGS:
@@ -485,24 +602,32 @@ export class VirtualCommander {
       answer(ResultCode.BAD_VALUE);
       return;
     }
+    if (change.shopAtPowerOn && !this.demo.shopCodeSet) {
+      answer(ResultCode.NOT_ALLOWED);
+      return;
+    }
     const written = Object.entries(change).filter(([name, value]) => !name.startsWith("$") && value !== undefined);
     this.settings = create(SettingsSchema, { ...this.settings, ...Object.fromEntries(written) });
     answer(ResultCode.OK);
     this.emit({ case: "settings", value: this.settings });
   }
 
-  private reset(keepPairings: boolean): void {
-    this.profiles.clear();
-    this.profiles.set(1, factoryProfile(this.modules));
-    this.files.clear();
-    this.stills.clear();
-    this.states.clear();
-    this.settings = defaultSettings();
-    this.wifi = { connected: false, ssid: "" };
-    if (!keepPairings) {
-      this.pairings.clear();
+  private reset({ settings, profiles, pairings }: FactoryReset): void {
+    if (settings) {
+      this.settings = defaultSettings();
+      this.wifi = { connected: false, ssid: "" };
     }
-    this.activate(1);
+    if (pairings) {
+      this.pairings.clear();
+      this.demo.shopCodeSet = false;
+    }
+    if (profiles) {
+      this.profiles.clear();
+      this.profiles.set(1, factoryProfile(this.modules));
+      this.files.clear();
+      this.stills.clear();
+      this.activate(1);
+    }
   }
 
   /** The keys are real, but nothing opens a session with them: the virtual device is always on its cable. */
@@ -534,6 +659,9 @@ export class VirtualCommander {
       return ResultCode.BAD_VERSION;
     }
     const { content, totalLength } = begin;
+    if (this.demo.shopMode && content.case !== "still" && !(content.case === "profile" && content.value.temporary)) {
+      return ResultCode.LOCKED;
+    }
     switch (content.case) {
       case "keyFile":
         if (this.deck === undefined) {
@@ -547,7 +675,10 @@ export class VirtualCommander {
         }
         return this.files.has(uidText(content.value.id)) || totalLength <= this.freeBytes ? ResultCode.OK : ResultCode.NO_SPACE;
       case "profile": {
-        const { id, baseRevision } = content.value;
+        const { id, baseRevision, temporary } = content.value;
+        if (temporary) {
+          return this.demo.projectOpen ? ResultCode.OK : ResultCode.NOT_ALLOWED;
+        }
         if (id === 0) {
           return ResultCode.BAD_VALUE;
         }
@@ -562,7 +693,12 @@ export class VirtualCommander {
         if (this.onAir) {
           return ResultCode.ON_AIR;
         }
+        if (content.value.fwVersion < this.oldestAllowed(content.value.moduleType)) {
+          return ResultCode.TOO_OLD;
+        }
         return this.updates.length === 0 ? ResultCode.OK : ResultCode.BUSY;
+      case "notes":
+        return ResultCode.OK;
       default:
         return ResultCode.BAD_VALUE;
     }
@@ -588,7 +724,7 @@ export class VirtualCommander {
         return ResultCode.OK;
       }
       case "profile": {
-        const { id, baseRevision } = about.value;
+        const { id, baseRevision, temporary } = about.value;
         let profile: Profile;
         try {
           profile = fromBinary(ProfileSchema, content);
@@ -597,6 +733,12 @@ export class VirtualCommander {
         }
         if (!profileFits(profile)) {
           return ResultCode.BAD_LENGTH;
+        }
+        if (temporary) {
+          this.temporaryProfile = { ...profile, id: 0, revision: 0 };
+          this.states.clear();
+          this.setPage(0);
+          return ResultCode.OK;
         }
         // Written since the transfer began, for example on the screen of the device.
         if ((this.profiles.get(id)?.revision ?? 0) !== baseRevision) {
@@ -618,6 +760,9 @@ export class VirtualCommander {
       }
       case "firmware":
         this.images.set(`${about.value.moduleType}/${about.value.fwVersion}`, content);
+        this.imageFloors.set(`${about.value.moduleType}/${about.value.fwVersion}`, about.value.oldestAllowed);
+        return ResultCode.OK;
+      case "notes":
         return ResultCode.OK;
       default:
         return ResultCode.BAD_VALUE;
@@ -677,7 +822,10 @@ export class VirtualCommander {
       }
       this.reportUpdate(uid, fwVersion, UpdateState.RESTARTING, 100);
       const updated = this.changeModule(uid, { state: ModuleState.READY, fwVersion });
+      const floor = this.imageFloors.get(`${updated.type}/${fwVersion}`) ?? 0;
+      this.floors.set(updated.type, Math.max(floor, this.oldestAllowed(updated.type)));
       this.emit({ case: "moduleEvent", value: { module: updated } });
+      this.sendVersions();
       this.changed();
       end(UpdateState.DONE, 100);
     };
@@ -712,9 +860,7 @@ export class VirtualCommander {
   }
 
   private mapping(control: Control, page: number, gesture: Gesture) {
-    return this.profiles
-      .get(this.activeProfile)
-      ?.mappings.find(
+    return this.profile?.mappings.find(
         (mapping) =>
           mapping.control !== undefined &&
           controlKey(mapping.control, mapping.page) === controlKey(control, page) &&
@@ -730,6 +876,35 @@ export class VirtualCommander {
   }
 
   // ---- messages of the device ----
+
+  private sendVersions(): void {
+    this.emit({
+      case: "versions",
+      value: {
+        modules: this.modules.map(({ uid, type, fwVersion }) => ({
+          moduleUid: uid,
+          fwVersion,
+          buildCommit: 0xa3f91c2b,
+          buildTime: 1798070400,
+          oldestAllowed: this.oldestAllowed(type),
+          neededFwVersion: type === ModuleType.CORE ? 0 : this.core.fwVersion,
+          ...(type === ModuleType.CORE && { previousFwVersion: VIRTUAL_OLDEST, radioFwVersion: 0x020301 }),
+          ...((type === ModuleType.STRIP_MASTER || type === ModuleType.STRIP_CHANNEL) && {
+            faderFwVersion: 0x020100,
+            faderProtocol: 0x0600,
+          }),
+        })),
+      },
+    });
+  }
+
+  /** In a demo the hands of the visitor stay in the device, except when Studio has opened a project for it. */
+  private emitControl(body: MessageBody): void {
+    this.demo.touched();
+    if (!this.demo.keepsControls) {
+      this.emit(body);
+    }
+  }
 
   private emit(body: MessageBody): void {
     if (this.hostAccepted) {
