@@ -86,7 +86,11 @@ typedef enum _moonbase_commander_v1_ResultCode {
     moonbase_commander_v1_ResultCode_RESULT_CODE_BAD_VALUE = 11,
     moonbase_commander_v1_ResultCode_RESULT_CODE_ON_AIR = 12,
     moonbase_commander_v1_ResultCode_RESULT_CODE_FAILED = 13,
-    moonbase_commander_v1_ResultCode_RESULT_CODE_ABORTED = 14
+    moonbase_commander_v1_ResultCode_RESULT_CODE_ABORTED = 14,
+    /* Older than the oldest version that the device still takes. */
+    moonbase_commander_v1_ResultCode_RESULT_CODE_TOO_OLD = 15,
+    /* The shop mode is on. */
+    moonbase_commander_v1_ResultCode_RESULT_CODE_LOCKED = 16
 } moonbase_commander_v1_ResultCode;
 
 typedef enum _moonbase_commander_v1_RequestKind {
@@ -99,7 +103,10 @@ typedef enum _moonbase_commander_v1_RequestKind {
     moonbase_commander_v1_RequestKind_REQUEST_KIND_WIFI_STATUS = 6,
     moonbase_commander_v1_RequestKind_REQUEST_KIND_PAIRING_LIST = 7,
     moonbase_commander_v1_RequestKind_REQUEST_KIND_DIAGNOSTICS = 8,
-    moonbase_commander_v1_RequestKind_REQUEST_KIND_POWER = 9
+    moonbase_commander_v1_RequestKind_REQUEST_KIND_POWER = 9,
+    moonbase_commander_v1_RequestKind_REQUEST_KIND_VERSIONS = 10,
+    moonbase_commander_v1_RequestKind_REQUEST_KIND_LOG = 11,
+    moonbase_commander_v1_RequestKind_REQUEST_KIND_DEMO = 12
 } moonbase_commander_v1_RequestKind;
 
 typedef enum _moonbase_commander_v1_KeyUiState {
@@ -294,14 +301,86 @@ typedef enum _moonbase_commander_v1_Language {
     moonbase_commander_v1_Language_LANGUAGE_ENGLISH = 2
 } moonbase_commander_v1_Language;
 
-/* Only the fields that are present are written. The device answers with all of them.
- What the keys of a deck do while they have no host and nobody uses them. */
+/* What the keys of a deck do while they have no host and nobody uses them. */
 typedef enum _moonbase_commander_v1_DeckIdle {
     moonbase_commander_v1_DeckIdle_DECK_IDLE_UNSPECIFIED = 0,
     moonbase_commander_v1_DeckIdle_DECK_IDLE_DARK = 1,
     moonbase_commander_v1_DeckIdle_DECK_IDLE_DIM = 2,
     moonbase_commander_v1_DeckIdle_DECK_IDLE_BRIGHT = 3
 } moonbase_commander_v1_DeckIdle;
+
+typedef enum _moonbase_commander_v1_StartStyle {
+    moonbase_commander_v1_StartStyle_START_STYLE_UNSPECIFIED = 0,
+    moonbase_commander_v1_StartStyle_START_STYLE_DEFAULT = 1,
+    moonbase_commander_v1_StartStyle_START_STYLE_SUNRISE = 2,
+    moonbase_commander_v1_StartStyle_START_STYLE_TELEMETRY = 3
+} moonbase_commander_v1_StartStyle;
+
+typedef enum _moonbase_commander_v1_DeckStart {
+    moonbase_commander_v1_DeckStart_DECK_START_UNSPECIFIED = 0,
+    /* Default: sign, sunrise: wordmark, telemetry: tests */
+    moonbase_commander_v1_DeckStart_DECK_START_AS_CORE = 1,
+    moonbase_commander_v1_DeckStart_DECK_START_SIGN = 2,
+    moonbase_commander_v1_DeckStart_DECK_START_WORDMARK = 3,
+    moonbase_commander_v1_DeckStart_DECK_START_TESTS = 4
+} moonbase_commander_v1_DeckStart;
+
+typedef enum _moonbase_commander_v1_StartSound {
+    moonbase_commander_v1_StartSound_START_SOUND_UNSPECIFIED = 0,
+    moonbase_commander_v1_StartSound_START_SOUND_OFF = 1,
+    moonbase_commander_v1_StartSound_START_SOUND_SIGNAL = 2,
+    moonbase_commander_v1_StartSound_START_SOUND_PULSE = 3,
+    moonbase_commander_v1_StartSound_START_SOUND_ORBIT = 4
+} moonbase_commander_v1_StartSound;
+
+typedef enum _moonbase_commander_v1_DemoContent {
+    moonbase_commander_v1_DemoContent_DEMO_CONTENT_UNSPECIFIED = 0,
+    moonbase_commander_v1_DemoContent_DEMO_CONTENT_SHOW = 1,
+    moonbase_commander_v1_DemoContent_DEMO_CONTENT_PLAYGROUND = 2,
+    moonbase_commander_v1_DemoContent_DEMO_CONTENT_GUIDE = 3,
+    /* Needs a project of the host. */
+    moonbase_commander_v1_DemoContent_DEMO_CONTENT_SESSION = 4
+} moonbase_commander_v1_DemoContent;
+
+typedef enum _moonbase_commander_v1_DemoScene {
+    moonbase_commander_v1_DemoScene_DEMO_SCENE_UNSPECIFIED = 0,
+    moonbase_commander_v1_DemoScene_DEMO_SCENE_BREATH = 1,
+    moonbase_commander_v1_DemoScene_DEMO_SCENE_WAVE = 2,
+    moonbase_commander_v1_DemoScene_DEMO_SCENE_MIRROR = 3,
+    moonbase_commander_v1_DemoScene_DEMO_SCENE_CHASE = 4,
+    moonbase_commander_v1_DemoScene_DEMO_SCENE_MIX = 5
+} moonbase_commander_v1_DemoScene;
+
+typedef enum _moonbase_commander_v1_TourTopic {
+    moonbase_commander_v1_TourTopic_TOUR_TOPIC_UNSPECIFIED = 0,
+    moonbase_commander_v1_TourTopic_TOUR_TOPIC_WELCOME = 1,
+    moonbase_commander_v1_TourTopic_TOUR_TOPIC_TABS = 2,
+    moonbase_commander_v1_TourTopic_TOUR_TOPIC_STATUS_BAR = 3,
+    moonbase_commander_v1_TourTopic_TOUR_TOPIC_CORE_KEYS = 4,
+    moonbase_commander_v1_TourTopic_TOUR_TOPIC_FADER = 5,
+    moonbase_commander_v1_TourTopic_TOUR_TOPIC_KNOB = 6,
+    moonbase_commander_v1_TourTopic_TOUR_TOPIC_DECK = 7,
+    moonbase_commander_v1_TourTopic_TOUR_TOPIC_ENCODER_DECK = 8,
+    moonbase_commander_v1_TourTopic_TOUR_TOPIC_LIVE_SCENE = 9,
+    moonbase_commander_v1_TourTopic_TOUR_TOPIC_LIVE_MIX = 10,
+    moonbase_commander_v1_TourTopic_TOUR_TOPIC_LINK = 11,
+    moonbase_commander_v1_TourTopic_TOUR_TOPIC_END = 12
+} moonbase_commander_v1_TourTopic;
+
+typedef enum _moonbase_commander_v1_ProjectKind {
+    moonbase_commander_v1_ProjectKind_PROJECT_KIND_UNSPECIFIED = 0,
+    moonbase_commander_v1_ProjectKind_PROJECT_KIND_DEMO = 1,
+    moonbase_commander_v1_ProjectKind_PROJECT_KIND_TOUR = 2
+} moonbase_commander_v1_ProjectKind;
+
+typedef enum _moonbase_commander_v1_ProjectPhase {
+    moonbase_commander_v1_ProjectPhase_PROJECT_PHASE_UNSPECIFIED = 0,
+    moonbase_commander_v1_ProjectPhase_PROJECT_PHASE_OPENING = 1,
+    moonbase_commander_v1_ProjectPhase_PROJECT_PHASE_READY = 2,
+    /* The project and the profile of the user are back. */
+    moonbase_commander_v1_ProjectPhase_PROJECT_PHASE_CLOSED = 3,
+    moonbase_commander_v1_ProjectPhase_PROJECT_PHASE_REFUSED = 4
+} moonbase_commander_v1_ProjectPhase;
 
 typedef enum _moonbase_commander_v1_LinkRoute {
     moonbase_commander_v1_LinkRoute_LINK_ROUTE_UNSPECIFIED = 0,
@@ -322,6 +401,29 @@ typedef enum _moonbase_commander_v1_PairingState {
     moonbase_commander_v1_PairingState_PAIRING_STATE_EXPIRED = 5,
     moonbase_commander_v1_PairingState_PAIRING_STATE_LOCKED = 6
 } moonbase_commander_v1_PairingState;
+
+typedef enum _moonbase_commander_v1_RestartReason {
+    moonbase_commander_v1_RestartReason_RESTART_REASON_UNSPECIFIED = 0,
+    moonbase_commander_v1_RestartReason_RESTART_REASON_POWER = 1,
+    moonbase_commander_v1_RestartReason_RESTART_REASON_USER = 2,
+    moonbase_commander_v1_RestartReason_RESTART_REASON_UPDATE = 3,
+    moonbase_commander_v1_RestartReason_RESTART_REASON_ROLLBACK = 4,
+    moonbase_commander_v1_RestartReason_RESTART_REASON_FAULT = 5,
+    moonbase_commander_v1_RestartReason_RESTART_REASON_WATCHDOG = 6,
+    moonbase_commander_v1_RestartReason_RESTART_REASON_BROWNOUT = 7
+} moonbase_commander_v1_RestartReason;
+
+typedef enum _moonbase_commander_v1_StartTest {
+    moonbase_commander_v1_StartTest_START_TEST_UNSPECIFIED = 0,
+    moonbase_commander_v1_StartTest_START_TEST_SCREEN = 1,
+    moonbase_commander_v1_StartTest_START_TEST_TOUCH = 2,
+    moonbase_commander_v1_StartTest_START_TEST_BUS = 3,
+    moonbase_commander_v1_StartTest_START_TEST_RADIO = 4,
+    moonbase_commander_v1_StartTest_START_TEST_POWER = 5,
+    moonbase_commander_v1_StartTest_START_TEST_MEMORY = 6,
+    moonbase_commander_v1_StartTest_START_TEST_SOFTWARE = 7,
+    moonbase_commander_v1_StartTest_START_TEST_MODULES = 8
+} moonbase_commander_v1_StartTest;
 
 /* Struct definitions */
 typedef PB_BYTES_ARRAY_T(8) moonbase_commander_v1_ControlRef_module_uid_t;
@@ -369,6 +471,36 @@ typedef struct _moonbase_commander_v1_Identify {
     moonbase_commander_v1_Identify_module_uid_t module_uid;
     uint32_t duration_ms;
 } moonbase_commander_v1_Identify;
+
+typedef PB_BYTES_ARRAY_T(8) moonbase_commander_v1_ModuleVersion_module_uid_t;
+/* What runs in one module. Versions as in Hello.fw_version, 0 = unknown or none. */
+typedef struct _moonbase_commander_v1_ModuleVersion {
+    moonbase_commander_v1_ModuleVersion_module_uid_t module_uid;
+    uint32_t fw_version;
+    /* The commit of the build: its first 8 hexadecimal digits as a number, and its time (Unix, seconds). */
+    uint32_t build_commit;
+    uint32_t build_time;
+    /* Built from files that differ from the commit. */
+    bool build_modified;
+    /* The program in the other copy, if it is whole and signed. */
+    uint32_t previous_fw_version;
+    /* Number of the copy that runs, from 0. For a service report, not for a user. */
+    uint32_t running_copy;
+    /* Nothing older than this can be installed any more. */
+    uint32_t oldest_allowed;
+    /* The core works with this version of the module or a newer one. An older one is due for an update. */
+    uint32_t needed_fw_version;
+    /* Strips: the FaderBuddy behind the module. The protocol is (major << 8) | minor. */
+    uint32_t fader_fw_version;
+    uint32_t fader_protocol;
+    /* Core: its ESP32-C6. */
+    uint32_t radio_fw_version;
+} moonbase_commander_v1_ModuleVersion;
+
+typedef struct _moonbase_commander_v1_Versions {
+    pb_size_t modules_count;
+    moonbase_commander_v1_ModuleVersion modules[16];
+} moonbase_commander_v1_Versions;
 
 typedef PB_BYTES_ARRAY_T(8) moonbase_commander_v1_Hello_device_uid_t;
 typedef struct _moonbase_commander_v1_Hello {
@@ -639,6 +771,9 @@ typedef struct _moonbase_commander_v1_ProfileWrite {
     uint32_t id;
     /* Revision that the host has read. Another one on the device is a conflict. */
     uint32_t base_revision;
+    /* For the project of a demo or a tour: active at once, never stored, in no list, gone with the project.
+ `id` and `base_revision` stay 0. */
+    bool temporary;
 } moonbase_commander_v1_ProfileWrite;
 
 typedef struct _moonbase_commander_v1_CameraStill {
@@ -651,7 +786,17 @@ typedef struct _moonbase_commander_v1_FirmwareImage {
     moonbase_commander_v1_ModuleType module_type;
     uint32_t fw_version;
     moonbase_commander_v1_FirmwareImage_signature_t signature;
+    /* Part of what is signed: from this version nobody goes back further than to that one. */
+    uint32_t oldest_allowed;
 } moonbase_commander_v1_FirmwareImage;
+
+typedef PB_BYTES_ARRAY_T(64) moonbase_commander_v1_FirmwareNotes_signature_t;
+/* The content of the transfer is ReleaseNotes. */
+typedef struct _moonbase_commander_v1_FirmwareNotes {
+    uint32_t fw_version;
+    moonbase_commander_v1_FirmwareNotes_signature_t signature;
+    uint32_t oldest_allowed;
+} moonbase_commander_v1_FirmwareNotes;
 
 typedef struct _moonbase_commander_v1_TransferBegin {
     uint32_t transfer_id;
@@ -663,6 +808,7 @@ typedef struct _moonbase_commander_v1_TransferBegin {
         moonbase_commander_v1_ProfileWrite profile;
         moonbase_commander_v1_CameraStill still;
         moonbase_commander_v1_FirmwareImage firmware;
+        moonbase_commander_v1_FirmwareNotes notes;
     } content;
 } moonbase_commander_v1_TransferBegin;
 
@@ -692,6 +838,42 @@ typedef struct _moonbase_commander_v1_FirmwareStatus {
     uint32_t percent;
     uint32_t fw_version;
 } moonbase_commander_v1_FirmwareStatus;
+
+typedef struct _moonbase_commander_v1_ReleaseNote {
+    char title_pl[49];
+    char title_en[49];
+    char text_pl[161];
+    char text_en[161];
+    /* The device can show this function: the topic of the tour. */
+    moonbase_commander_v1_TourTopic show;
+} moonbase_commander_v1_ReleaseNote;
+
+/* Not a member of CommanderMessage: it travels as the content of a transfer. */
+typedef struct _moonbase_commander_v1_ReleaseNotes {
+    uint32_t fw_version;
+    /* Unix time in seconds */
+    uint32_t released;
+    uint32_t oldest_allowed;
+    pb_size_t notes_count;
+    moonbase_commander_v1_ReleaseNote notes[8];
+} moonbase_commander_v1_ReleaseNotes;
+
+/* The host has a newer version. The screen of the device tells it and asks; the notes come before, as a transfer. */
+typedef struct _moonbase_commander_v1_FirmwareOffer {
+    /* 0 takes the offer back. */
+    uint32_t fw_version;
+    /* How long the whole update will take, and for how many modules. */
+    uint32_t duration_s;
+    uint32_t module_count;
+    /* Who has the file, as the user knows it. */
+    char host_name[33];
+} moonbase_commander_v1_FirmwareOffer;
+
+/* What the user has chosen on the device. After `accepted` the host begins the update. */
+typedef struct _moonbase_commander_v1_FirmwareAnswer {
+    uint32_t fw_version;
+    bool accepted;
+} moonbase_commander_v1_FirmwareAnswer;
 
 typedef struct _moonbase_commander_v1_PowerContract {
     uint32_t millivolts;
@@ -723,6 +905,7 @@ typedef struct _moonbase_commander_v1_BatteryStatus {
     moonbase_commander_v1_ChargeSpeed charge_speed;
 } moonbase_commander_v1_BatteryStatus;
 
+/* Only the fields that are present are written. The device answers with all of them. */
 typedef struct _moonbase_commander_v1_Settings {
     bool has_brightness_percent;
     uint32_t brightness_percent;
@@ -754,6 +937,29 @@ typedef struct _moonbase_commander_v1_Settings {
     bool deck_shows_time;
     bool has_deck_shows_speed;
     bool deck_shows_speed;
+    bool has_start_style;
+    moonbase_commander_v1_StartStyle start_style;
+    bool has_deck_start;
+    moonbase_commander_v1_DeckStart deck_start;
+    /* The faders go up and down once after the start, with full power only. */
+    bool has_fader_sweep;
+    bool fader_sweep;
+    /* The device plays a sound that is written here. */
+    bool has_start_sound;
+    moonbase_commander_v1_StartSound start_sound;
+    /* The device starts in the shop mode. Needs the exit code, so NOT_ALLOWED before it is set. */
+    bool has_shop_at_power_on;
+    bool shop_at_power_on;
+    /* What a demo plays when the keys start it, and whether the speaker takes part. */
+    bool has_demo_content;
+    moonbase_commander_v1_DemoContent demo_content;
+    bool has_demo_sound;
+    bool demo_sound;
+    /* The tour of the first start and the cards of new modules. */
+    bool has_hints;
+    bool hints;
+    bool has_reduce_motion;
+    bool reduce_motion;
 } moonbase_commander_v1_Settings;
 
 typedef struct _moonbase_commander_v1_FaderCalibrate {
@@ -761,9 +967,58 @@ typedef struct _moonbase_commander_v1_FaderCalibrate {
     moonbase_commander_v1_ControlRef control;
 } moonbase_commander_v1_FaderCalibrate;
 
+/* Erases what is chosen and restarts. Nothing chosen: BAD_VALUE. The program and the UID stay. */
 typedef struct _moonbase_commander_v1_FactoryReset {
-    bool keep_pairings;
+    bool settings;
+    /* All except the one of the factory, with the files of the keys */
+    bool profiles;
+    /* With the shop mode and its codes */
+    bool pairings;
 } moonbase_commander_v1_FactoryReset;
+
+typedef struct _moonbase_commander_v1_DemoStart {
+    moonbase_commander_v1_DemoContent content;
+    bool sound;
+    /* Locks the settings, pairings and profiles. Needs the exit code, which is set on the device only. */
+    bool shop_mode;
+} moonbase_commander_v1_DemoStart;
+
+typedef struct _moonbase_commander_v1_DemoStop {
+    char dummy_field;
+} moonbase_commander_v1_DemoStop;
+
+/* Sent when it changes, and after the handshake. */
+typedef struct _moonbase_commander_v1_DemoState {
+    /* DEMO_CONTENT_UNSPECIFIED: no demo runs. */
+    moonbase_commander_v1_DemoContent content;
+    /* Of the show */
+    moonbase_commander_v1_DemoScene scene;
+    /* Of the guide, from 1 */
+    uint32_t step;
+    bool sound;
+    bool shop_mode;
+    bool shop_code_set;
+} moonbase_commander_v1_DemoState;
+
+/* Sent when it changes, and after the handshake. */
+typedef struct _moonbase_commander_v1_TourState {
+    /* TOUR_TOPIC_UNSPECIFIED: no tour runs. */
+    moonbase_commander_v1_TourTopic topic;
+    /* Place in this tour, from 1, and its length: they depend on the modules and on the host. */
+    uint32_t step;
+    uint32_t steps;
+} moonbase_commander_v1_TourState;
+
+/* The device asks the host to put the project of the user aside and to open its own one, or to end that. */
+typedef struct _moonbase_commander_v1_ProjectRequest {
+    moonbase_commander_v1_ProjectKind kind;
+    bool open;
+} moonbase_commander_v1_ProjectRequest;
+
+typedef struct _moonbase_commander_v1_ProjectStatus {
+    moonbase_commander_v1_ProjectKind kind;
+    moonbase_commander_v1_ProjectPhase phase;
+} moonbase_commander_v1_ProjectStatus;
 
 typedef struct _moonbase_commander_v1_WifiNetwork {
     char ssid[33];
@@ -849,6 +1104,19 @@ typedef struct _moonbase_commander_v1_Diagnostics {
     moonbase_commander_v1_ModuleDiagnostics modules[16];
 } moonbase_commander_v1_Diagnostics;
 
+/* For a service report. Times are Unix seconds, 0 = the device did not know the time or it never happened. */
+typedef struct _moonbase_commander_v1_DeviceLog {
+    uint32_t uptime_s;
+    moonbase_commander_v1_RestartReason last_restart;
+    uint32_t last_restart_time;
+    uint32_t restarts_after_fault;
+    moonbase_commander_v1_StartTest last_failed_test;
+    uint32_t last_failed_test_time;
+    uint32_t rollbacks;
+    uint32_t hardware_test_time;
+    uint32_t hardware_test_warnings;
+} moonbase_commander_v1_DeviceLog;
+
 /* The receiver sends the same number back. Measures the latency of the link. */
 typedef struct _moonbase_commander_v1_Ping {
     uint32_t number;
@@ -873,6 +1141,7 @@ typedef struct _moonbase_commander_v1_CommanderMessage {
         moonbase_commander_v1_Inventory inventory;
         moonbase_commander_v1_ModuleEvent module_event;
         moonbase_commander_v1_Identify identify;
+        moonbase_commander_v1_Versions versions;
         moonbase_commander_v1_ProfileList profile_list;
         moonbase_commander_v1_ProfileRead profile_read;
         moonbase_commander_v1_ProfileDelete profile_delete;
@@ -884,6 +1153,8 @@ typedef struct _moonbase_commander_v1_CommanderMessage {
         moonbase_commander_v1_KeyFileDelete key_file_delete;
         moonbase_commander_v1_FirmwareInstall firmware_install;
         moonbase_commander_v1_FirmwareStatus firmware_status;
+        moonbase_commander_v1_FirmwareOffer firmware_offer;
+        moonbase_commander_v1_FirmwareAnswer firmware_answer;
         moonbase_commander_v1_PowerStatus power_status;
         moonbase_commander_v1_BatteryStatus battery_status;
         moonbase_commander_v1_Settings settings;
@@ -899,6 +1170,13 @@ typedef struct _moonbase_commander_v1_CommanderMessage {
         moonbase_commander_v1_PairingList pairing_list;
         moonbase_commander_v1_PairingRemove pairing_remove;
         moonbase_commander_v1_Diagnostics diagnostics;
+        moonbase_commander_v1_DeviceLog device_log;
+        moonbase_commander_v1_DemoStart demo_start;
+        moonbase_commander_v1_DemoStop demo_stop;
+        moonbase_commander_v1_DemoState demo_state;
+        moonbase_commander_v1_TourState tour_state;
+        moonbase_commander_v1_ProjectRequest project_request;
+        moonbase_commander_v1_ProjectStatus project_status;
     } body;
 } moonbase_commander_v1_CommanderMessage;
 
@@ -937,12 +1215,12 @@ extern "C" {
 #define _moonbase_commander_v1_LinkMode_ARRAYSIZE ((moonbase_commander_v1_LinkMode)(moonbase_commander_v1_LinkMode_LINK_MODE_BLUETOOTH+1))
 
 #define _moonbase_commander_v1_ResultCode_MIN moonbase_commander_v1_ResultCode_RESULT_CODE_UNSPECIFIED
-#define _moonbase_commander_v1_ResultCode_MAX moonbase_commander_v1_ResultCode_RESULT_CODE_ABORTED
-#define _moonbase_commander_v1_ResultCode_ARRAYSIZE ((moonbase_commander_v1_ResultCode)(moonbase_commander_v1_ResultCode_RESULT_CODE_ABORTED+1))
+#define _moonbase_commander_v1_ResultCode_MAX moonbase_commander_v1_ResultCode_RESULT_CODE_LOCKED
+#define _moonbase_commander_v1_ResultCode_ARRAYSIZE ((moonbase_commander_v1_ResultCode)(moonbase_commander_v1_ResultCode_RESULT_CODE_LOCKED+1))
 
 #define _moonbase_commander_v1_RequestKind_MIN moonbase_commander_v1_RequestKind_REQUEST_KIND_UNSPECIFIED
-#define _moonbase_commander_v1_RequestKind_MAX moonbase_commander_v1_RequestKind_REQUEST_KIND_POWER
-#define _moonbase_commander_v1_RequestKind_ARRAYSIZE ((moonbase_commander_v1_RequestKind)(moonbase_commander_v1_RequestKind_REQUEST_KIND_POWER+1))
+#define _moonbase_commander_v1_RequestKind_MAX moonbase_commander_v1_RequestKind_REQUEST_KIND_DEMO
+#define _moonbase_commander_v1_RequestKind_ARRAYSIZE ((moonbase_commander_v1_RequestKind)(moonbase_commander_v1_RequestKind_REQUEST_KIND_DEMO+1))
 
 #define _moonbase_commander_v1_KeyUiState_MIN moonbase_commander_v1_KeyUiState_KEY_UI_STATE_UNSPECIFIED
 #define _moonbase_commander_v1_KeyUiState_MAX moonbase_commander_v1_KeyUiState_KEY_UI_STATE_WAITING
@@ -1024,6 +1302,38 @@ extern "C" {
 #define _moonbase_commander_v1_DeckIdle_MAX moonbase_commander_v1_DeckIdle_DECK_IDLE_BRIGHT
 #define _moonbase_commander_v1_DeckIdle_ARRAYSIZE ((moonbase_commander_v1_DeckIdle)(moonbase_commander_v1_DeckIdle_DECK_IDLE_BRIGHT+1))
 
+#define _moonbase_commander_v1_StartStyle_MIN moonbase_commander_v1_StartStyle_START_STYLE_UNSPECIFIED
+#define _moonbase_commander_v1_StartStyle_MAX moonbase_commander_v1_StartStyle_START_STYLE_TELEMETRY
+#define _moonbase_commander_v1_StartStyle_ARRAYSIZE ((moonbase_commander_v1_StartStyle)(moonbase_commander_v1_StartStyle_START_STYLE_TELEMETRY+1))
+
+#define _moonbase_commander_v1_DeckStart_MIN moonbase_commander_v1_DeckStart_DECK_START_UNSPECIFIED
+#define _moonbase_commander_v1_DeckStart_MAX moonbase_commander_v1_DeckStart_DECK_START_TESTS
+#define _moonbase_commander_v1_DeckStart_ARRAYSIZE ((moonbase_commander_v1_DeckStart)(moonbase_commander_v1_DeckStart_DECK_START_TESTS+1))
+
+#define _moonbase_commander_v1_StartSound_MIN moonbase_commander_v1_StartSound_START_SOUND_UNSPECIFIED
+#define _moonbase_commander_v1_StartSound_MAX moonbase_commander_v1_StartSound_START_SOUND_ORBIT
+#define _moonbase_commander_v1_StartSound_ARRAYSIZE ((moonbase_commander_v1_StartSound)(moonbase_commander_v1_StartSound_START_SOUND_ORBIT+1))
+
+#define _moonbase_commander_v1_DemoContent_MIN moonbase_commander_v1_DemoContent_DEMO_CONTENT_UNSPECIFIED
+#define _moonbase_commander_v1_DemoContent_MAX moonbase_commander_v1_DemoContent_DEMO_CONTENT_SESSION
+#define _moonbase_commander_v1_DemoContent_ARRAYSIZE ((moonbase_commander_v1_DemoContent)(moonbase_commander_v1_DemoContent_DEMO_CONTENT_SESSION+1))
+
+#define _moonbase_commander_v1_DemoScene_MIN moonbase_commander_v1_DemoScene_DEMO_SCENE_UNSPECIFIED
+#define _moonbase_commander_v1_DemoScene_MAX moonbase_commander_v1_DemoScene_DEMO_SCENE_MIX
+#define _moonbase_commander_v1_DemoScene_ARRAYSIZE ((moonbase_commander_v1_DemoScene)(moonbase_commander_v1_DemoScene_DEMO_SCENE_MIX+1))
+
+#define _moonbase_commander_v1_TourTopic_MIN moonbase_commander_v1_TourTopic_TOUR_TOPIC_UNSPECIFIED
+#define _moonbase_commander_v1_TourTopic_MAX moonbase_commander_v1_TourTopic_TOUR_TOPIC_END
+#define _moonbase_commander_v1_TourTopic_ARRAYSIZE ((moonbase_commander_v1_TourTopic)(moonbase_commander_v1_TourTopic_TOUR_TOPIC_END+1))
+
+#define _moonbase_commander_v1_ProjectKind_MIN moonbase_commander_v1_ProjectKind_PROJECT_KIND_UNSPECIFIED
+#define _moonbase_commander_v1_ProjectKind_MAX moonbase_commander_v1_ProjectKind_PROJECT_KIND_TOUR
+#define _moonbase_commander_v1_ProjectKind_ARRAYSIZE ((moonbase_commander_v1_ProjectKind)(moonbase_commander_v1_ProjectKind_PROJECT_KIND_TOUR+1))
+
+#define _moonbase_commander_v1_ProjectPhase_MIN moonbase_commander_v1_ProjectPhase_PROJECT_PHASE_UNSPECIFIED
+#define _moonbase_commander_v1_ProjectPhase_MAX moonbase_commander_v1_ProjectPhase_PROJECT_PHASE_REFUSED
+#define _moonbase_commander_v1_ProjectPhase_ARRAYSIZE ((moonbase_commander_v1_ProjectPhase)(moonbase_commander_v1_ProjectPhase_PROJECT_PHASE_REFUSED+1))
+
 #define _moonbase_commander_v1_LinkRoute_MIN moonbase_commander_v1_LinkRoute_LINK_ROUTE_UNSPECIFIED
 #define _moonbase_commander_v1_LinkRoute_MAX moonbase_commander_v1_LinkRoute_LINK_ROUTE_BLUETOOTH
 #define _moonbase_commander_v1_LinkRoute_ARRAYSIZE ((moonbase_commander_v1_LinkRoute)(moonbase_commander_v1_LinkRoute_LINK_ROUTE_BLUETOOTH+1))
@@ -1031,6 +1341,14 @@ extern "C" {
 #define _moonbase_commander_v1_PairingState_MIN moonbase_commander_v1_PairingState_PAIRING_STATE_UNSPECIFIED
 #define _moonbase_commander_v1_PairingState_MAX moonbase_commander_v1_PairingState_PAIRING_STATE_LOCKED
 #define _moonbase_commander_v1_PairingState_ARRAYSIZE ((moonbase_commander_v1_PairingState)(moonbase_commander_v1_PairingState_PAIRING_STATE_LOCKED+1))
+
+#define _moonbase_commander_v1_RestartReason_MIN moonbase_commander_v1_RestartReason_RESTART_REASON_UNSPECIFIED
+#define _moonbase_commander_v1_RestartReason_MAX moonbase_commander_v1_RestartReason_RESTART_REASON_BROWNOUT
+#define _moonbase_commander_v1_RestartReason_ARRAYSIZE ((moonbase_commander_v1_RestartReason)(moonbase_commander_v1_RestartReason_RESTART_REASON_BROWNOUT+1))
+
+#define _moonbase_commander_v1_StartTest_MIN moonbase_commander_v1_StartTest_START_TEST_UNSPECIFIED
+#define _moonbase_commander_v1_StartTest_MAX moonbase_commander_v1_StartTest_START_TEST_MODULES
+#define _moonbase_commander_v1_StartTest_ARRAYSIZE ((moonbase_commander_v1_StartTest)(moonbase_commander_v1_StartTest_START_TEST_MODULES+1))
 
 #define moonbase_commander_v1_ControlRef_kind_ENUMTYPE moonbase_commander_v1_ControlKind
 
@@ -1040,6 +1358,8 @@ extern "C" {
 
 
 #define moonbase_commander_v1_ModuleEvent_fault_ENUMTYPE moonbase_commander_v1_ModuleFault
+
+
 
 
 #define moonbase_commander_v1_Hello_role_ENUMTYPE moonbase_commander_v1_Role
@@ -1098,10 +1418,16 @@ extern "C" {
 
 
 
+
 #define moonbase_commander_v1_TransferEnd_code_ENUMTYPE moonbase_commander_v1_ResultCode
 
 
 #define moonbase_commander_v1_FirmwareStatus_state_ENUMTYPE moonbase_commander_v1_UpdateState
+
+#define moonbase_commander_v1_ReleaseNote_show_ENUMTYPE moonbase_commander_v1_TourTopic
+
+
+
 
 
 #define moonbase_commander_v1_EdgePower_edge_ENUMTYPE moonbase_commander_v1_Edge
@@ -1115,8 +1441,25 @@ extern "C" {
 #define moonbase_commander_v1_Settings_language_ENUMTYPE moonbase_commander_v1_Language
 #define moonbase_commander_v1_Settings_theme_ENUMTYPE moonbase_commander_v1_Theme
 #define moonbase_commander_v1_Settings_deck_idle_ENUMTYPE moonbase_commander_v1_DeckIdle
+#define moonbase_commander_v1_Settings_start_style_ENUMTYPE moonbase_commander_v1_StartStyle
+#define moonbase_commander_v1_Settings_deck_start_ENUMTYPE moonbase_commander_v1_DeckStart
+#define moonbase_commander_v1_Settings_start_sound_ENUMTYPE moonbase_commander_v1_StartSound
+#define moonbase_commander_v1_Settings_demo_content_ENUMTYPE moonbase_commander_v1_DemoContent
 
 
+
+#define moonbase_commander_v1_DemoStart_content_ENUMTYPE moonbase_commander_v1_DemoContent
+
+
+#define moonbase_commander_v1_DemoState_content_ENUMTYPE moonbase_commander_v1_DemoContent
+#define moonbase_commander_v1_DemoState_scene_ENUMTYPE moonbase_commander_v1_DemoScene
+
+#define moonbase_commander_v1_TourState_topic_ENUMTYPE moonbase_commander_v1_TourTopic
+
+#define moonbase_commander_v1_ProjectRequest_kind_ENUMTYPE moonbase_commander_v1_ProjectKind
+
+#define moonbase_commander_v1_ProjectStatus_kind_ENUMTYPE moonbase_commander_v1_ProjectKind
+#define moonbase_commander_v1_ProjectStatus_phase_ENUMTYPE moonbase_commander_v1_ProjectPhase
 
 
 
@@ -1135,6 +1478,9 @@ extern "C" {
 
 
 
+#define moonbase_commander_v1_DeviceLog_last_restart_ENUMTYPE moonbase_commander_v1_RestartReason
+#define moonbase_commander_v1_DeviceLog_last_failed_test_ENUMTYPE moonbase_commander_v1_StartTest
+
 
 
 
@@ -1144,6 +1490,8 @@ extern "C" {
 #define moonbase_commander_v1_Inventory_init_default {0, {moonbase_commander_v1_Module_init_default, moonbase_commander_v1_Module_init_default, moonbase_commander_v1_Module_init_default, moonbase_commander_v1_Module_init_default, moonbase_commander_v1_Module_init_default, moonbase_commander_v1_Module_init_default, moonbase_commander_v1_Module_init_default, moonbase_commander_v1_Module_init_default, moonbase_commander_v1_Module_init_default, moonbase_commander_v1_Module_init_default, moonbase_commander_v1_Module_init_default, moonbase_commander_v1_Module_init_default, moonbase_commander_v1_Module_init_default, moonbase_commander_v1_Module_init_default, moonbase_commander_v1_Module_init_default, moonbase_commander_v1_Module_init_default}, 0}
 #define moonbase_commander_v1_ModuleEvent_init_default {false, moonbase_commander_v1_Module_init_default, _moonbase_commander_v1_ModuleFault_MIN}
 #define moonbase_commander_v1_Identify_init_default {{0, {0}}, 0}
+#define moonbase_commander_v1_ModuleVersion_init_default {{0, {0}}, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+#define moonbase_commander_v1_Versions_init_default {0, {moonbase_commander_v1_ModuleVersion_init_default, moonbase_commander_v1_ModuleVersion_init_default, moonbase_commander_v1_ModuleVersion_init_default, moonbase_commander_v1_ModuleVersion_init_default, moonbase_commander_v1_ModuleVersion_init_default, moonbase_commander_v1_ModuleVersion_init_default, moonbase_commander_v1_ModuleVersion_init_default, moonbase_commander_v1_ModuleVersion_init_default, moonbase_commander_v1_ModuleVersion_init_default, moonbase_commander_v1_ModuleVersion_init_default, moonbase_commander_v1_ModuleVersion_init_default, moonbase_commander_v1_ModuleVersion_init_default, moonbase_commander_v1_ModuleVersion_init_default, moonbase_commander_v1_ModuleVersion_init_default, moonbase_commander_v1_ModuleVersion_init_default, moonbase_commander_v1_ModuleVersion_init_default}}
 #define moonbase_commander_v1_Hello_init_default {_moonbase_commander_v1_Role_MIN, {0, {0}}, "", 0, _moonbase_commander_v1_LinkMode_MIN, 0}
 #define moonbase_commander_v1_HelloAck_init_default {0, 0, 0}
 #define moonbase_commander_v1_Result_init_default {0, _moonbase_commander_v1_ResultCode_MIN, 0}
@@ -1177,21 +1525,32 @@ extern "C" {
 #define moonbase_commander_v1_KeyFile_init_default {{0, {0}}, _moonbase_commander_v1_FileFormat_MIN, "", 0}
 #define moonbase_commander_v1_KeyFileList_init_default {0, {moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default, moonbase_commander_v1_KeyFile_init_default}, 0, 0, 0}
 #define moonbase_commander_v1_KeyFileDelete_init_default {{0, {0}}}
-#define moonbase_commander_v1_ProfileWrite_init_default {0, 0}
+#define moonbase_commander_v1_ProfileWrite_init_default {0, 0, 0}
 #define moonbase_commander_v1_CameraStill_init_default {"", 0}
-#define moonbase_commander_v1_FirmwareImage_init_default {_moonbase_commander_v1_ModuleType_MIN, 0, {0, {0}}}
+#define moonbase_commander_v1_FirmwareImage_init_default {_moonbase_commander_v1_ModuleType_MIN, 0, {0, {0}}, 0}
+#define moonbase_commander_v1_FirmwareNotes_init_default {0, {0, {0}}, 0}
 #define moonbase_commander_v1_TransferBegin_init_default {0, 0, 0, 0, {moonbase_commander_v1_KeyFile_init_default}}
 #define moonbase_commander_v1_TransferProgress_init_default {0, 0, 0}
 #define moonbase_commander_v1_TransferEnd_init_default {0, _moonbase_commander_v1_ResultCode_MIN}
 #define moonbase_commander_v1_FirmwareInstall_init_default {{0, {0}}, 0}
 #define moonbase_commander_v1_FirmwareStatus_init_default {{0, {0}}, _moonbase_commander_v1_UpdateState_MIN, 0, 0}
+#define moonbase_commander_v1_ReleaseNote_init_default {"", "", "", "", _moonbase_commander_v1_TourTopic_MIN}
+#define moonbase_commander_v1_ReleaseNotes_init_default {0, 0, 0, 0, {moonbase_commander_v1_ReleaseNote_init_default, moonbase_commander_v1_ReleaseNote_init_default, moonbase_commander_v1_ReleaseNote_init_default, moonbase_commander_v1_ReleaseNote_init_default, moonbase_commander_v1_ReleaseNote_init_default, moonbase_commander_v1_ReleaseNote_init_default, moonbase_commander_v1_ReleaseNote_init_default, moonbase_commander_v1_ReleaseNote_init_default}}
+#define moonbase_commander_v1_FirmwareOffer_init_default {0, 0, 0, ""}
+#define moonbase_commander_v1_FirmwareAnswer_init_default {0, 0}
 #define moonbase_commander_v1_PowerContract_init_default {0, 0}
 #define moonbase_commander_v1_EdgePower_init_default {_moonbase_commander_v1_Edge_MIN, 0, 0}
 #define moonbase_commander_v1_PowerStatus_init_default {_moonbase_commander_v1_PowerState_MIN, _moonbase_commander_v1_PortKind_MIN, false, moonbase_commander_v1_PowerContract_init_default, 0, 0, {moonbase_commander_v1_EdgePower_init_default, moonbase_commander_v1_EdgePower_init_default}}
 #define moonbase_commander_v1_BatteryStatus_init_default {{0, {0}}, 0, _moonbase_commander_v1_BatteryState_MIN, 0, _moonbase_commander_v1_ChargeSpeed_MIN}
-#define moonbase_commander_v1_Settings_init_default {false, 0, false, 0, false, 0, false, _moonbase_commander_v1_Language_MIN, false, 0, false, 0, false, 0, false, "", false, _moonbase_commander_v1_Theme_MIN, false, _moonbase_commander_v1_DeckIdle_MIN, false, 0, false, 0, false, 0, false, 0}
+#define moonbase_commander_v1_Settings_init_default {false, 0, false, 0, false, 0, false, _moonbase_commander_v1_Language_MIN, false, 0, false, 0, false, 0, false, "", false, _moonbase_commander_v1_Theme_MIN, false, _moonbase_commander_v1_DeckIdle_MIN, false, 0, false, 0, false, 0, false, 0, false, _moonbase_commander_v1_StartStyle_MIN, false, _moonbase_commander_v1_DeckStart_MIN, false, 0, false, _moonbase_commander_v1_StartSound_MIN, false, 0, false, _moonbase_commander_v1_DemoContent_MIN, false, 0, false, 0, false, 0}
 #define moonbase_commander_v1_FaderCalibrate_init_default {false, moonbase_commander_v1_ControlRef_init_default}
-#define moonbase_commander_v1_FactoryReset_init_default {0}
+#define moonbase_commander_v1_FactoryReset_init_default {0, 0, 0}
+#define moonbase_commander_v1_DemoStart_init_default {_moonbase_commander_v1_DemoContent_MIN, 0, 0}
+#define moonbase_commander_v1_DemoStop_init_default {0}
+#define moonbase_commander_v1_DemoState_init_default {_moonbase_commander_v1_DemoContent_MIN, _moonbase_commander_v1_DemoScene_MIN, 0, 0, 0, 0}
+#define moonbase_commander_v1_TourState_init_default {_moonbase_commander_v1_TourTopic_MIN, 0, 0}
+#define moonbase_commander_v1_ProjectRequest_init_default {_moonbase_commander_v1_ProjectKind_MIN, 0}
+#define moonbase_commander_v1_ProjectStatus_init_default {_moonbase_commander_v1_ProjectKind_MIN, _moonbase_commander_v1_ProjectPhase_MIN}
 #define moonbase_commander_v1_WifiNetwork_init_default {"", 0, 0, 0}
 #define moonbase_commander_v1_WifiScan_init_default {0, {moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default}}
 #define moonbase_commander_v1_WifiJoin_init_default {"", ""}
@@ -1205,6 +1564,7 @@ extern "C" {
 #define moonbase_commander_v1_PairingRemove_init_default {{0, {0}}}
 #define moonbase_commander_v1_ModuleDiagnostics_init_default {{0, {0}}, 0, 0, 0}
 #define moonbase_commander_v1_Diagnostics_init_default {0, 0, 0, 0, 0, 0, {moonbase_commander_v1_ModuleDiagnostics_init_default, moonbase_commander_v1_ModuleDiagnostics_init_default, moonbase_commander_v1_ModuleDiagnostics_init_default, moonbase_commander_v1_ModuleDiagnostics_init_default, moonbase_commander_v1_ModuleDiagnostics_init_default, moonbase_commander_v1_ModuleDiagnostics_init_default, moonbase_commander_v1_ModuleDiagnostics_init_default, moonbase_commander_v1_ModuleDiagnostics_init_default, moonbase_commander_v1_ModuleDiagnostics_init_default, moonbase_commander_v1_ModuleDiagnostics_init_default, moonbase_commander_v1_ModuleDiagnostics_init_default, moonbase_commander_v1_ModuleDiagnostics_init_default, moonbase_commander_v1_ModuleDiagnostics_init_default, moonbase_commander_v1_ModuleDiagnostics_init_default, moonbase_commander_v1_ModuleDiagnostics_init_default, moonbase_commander_v1_ModuleDiagnostics_init_default}}
+#define moonbase_commander_v1_DeviceLog_init_default {0, _moonbase_commander_v1_RestartReason_MIN, 0, 0, _moonbase_commander_v1_StartTest_MIN, 0, 0, 0, 0}
 #define moonbase_commander_v1_Ping_init_default  {0, 0}
 #define moonbase_commander_v1_CommanderMessage_init_default {0, {moonbase_commander_v1_Hello_init_default}}
 #define moonbase_commander_v1_ControlRef_init_zero {{0, {0}}, _moonbase_commander_v1_ControlKind_MIN, 0}
@@ -1212,6 +1572,8 @@ extern "C" {
 #define moonbase_commander_v1_Inventory_init_zero {0, {moonbase_commander_v1_Module_init_zero, moonbase_commander_v1_Module_init_zero, moonbase_commander_v1_Module_init_zero, moonbase_commander_v1_Module_init_zero, moonbase_commander_v1_Module_init_zero, moonbase_commander_v1_Module_init_zero, moonbase_commander_v1_Module_init_zero, moonbase_commander_v1_Module_init_zero, moonbase_commander_v1_Module_init_zero, moonbase_commander_v1_Module_init_zero, moonbase_commander_v1_Module_init_zero, moonbase_commander_v1_Module_init_zero, moonbase_commander_v1_Module_init_zero, moonbase_commander_v1_Module_init_zero, moonbase_commander_v1_Module_init_zero, moonbase_commander_v1_Module_init_zero}, 0}
 #define moonbase_commander_v1_ModuleEvent_init_zero {false, moonbase_commander_v1_Module_init_zero, _moonbase_commander_v1_ModuleFault_MIN}
 #define moonbase_commander_v1_Identify_init_zero {{0, {0}}, 0}
+#define moonbase_commander_v1_ModuleVersion_init_zero {{0, {0}}, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+#define moonbase_commander_v1_Versions_init_zero {0, {moonbase_commander_v1_ModuleVersion_init_zero, moonbase_commander_v1_ModuleVersion_init_zero, moonbase_commander_v1_ModuleVersion_init_zero, moonbase_commander_v1_ModuleVersion_init_zero, moonbase_commander_v1_ModuleVersion_init_zero, moonbase_commander_v1_ModuleVersion_init_zero, moonbase_commander_v1_ModuleVersion_init_zero, moonbase_commander_v1_ModuleVersion_init_zero, moonbase_commander_v1_ModuleVersion_init_zero, moonbase_commander_v1_ModuleVersion_init_zero, moonbase_commander_v1_ModuleVersion_init_zero, moonbase_commander_v1_ModuleVersion_init_zero, moonbase_commander_v1_ModuleVersion_init_zero, moonbase_commander_v1_ModuleVersion_init_zero, moonbase_commander_v1_ModuleVersion_init_zero, moonbase_commander_v1_ModuleVersion_init_zero}}
 #define moonbase_commander_v1_Hello_init_zero    {_moonbase_commander_v1_Role_MIN, {0, {0}}, "", 0, _moonbase_commander_v1_LinkMode_MIN, 0}
 #define moonbase_commander_v1_HelloAck_init_zero {0, 0, 0}
 #define moonbase_commander_v1_Result_init_zero   {0, _moonbase_commander_v1_ResultCode_MIN, 0}
@@ -1245,21 +1607,32 @@ extern "C" {
 #define moonbase_commander_v1_KeyFile_init_zero  {{0, {0}}, _moonbase_commander_v1_FileFormat_MIN, "", 0}
 #define moonbase_commander_v1_KeyFileList_init_zero {0, {moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero, moonbase_commander_v1_KeyFile_init_zero}, 0, 0, 0}
 #define moonbase_commander_v1_KeyFileDelete_init_zero {{0, {0}}}
-#define moonbase_commander_v1_ProfileWrite_init_zero {0, 0}
+#define moonbase_commander_v1_ProfileWrite_init_zero {0, 0, 0}
 #define moonbase_commander_v1_CameraStill_init_zero {"", 0}
-#define moonbase_commander_v1_FirmwareImage_init_zero {_moonbase_commander_v1_ModuleType_MIN, 0, {0, {0}}}
+#define moonbase_commander_v1_FirmwareImage_init_zero {_moonbase_commander_v1_ModuleType_MIN, 0, {0, {0}}, 0}
+#define moonbase_commander_v1_FirmwareNotes_init_zero {0, {0, {0}}, 0}
 #define moonbase_commander_v1_TransferBegin_init_zero {0, 0, 0, 0, {moonbase_commander_v1_KeyFile_init_zero}}
 #define moonbase_commander_v1_TransferProgress_init_zero {0, 0, 0}
 #define moonbase_commander_v1_TransferEnd_init_zero {0, _moonbase_commander_v1_ResultCode_MIN}
 #define moonbase_commander_v1_FirmwareInstall_init_zero {{0, {0}}, 0}
 #define moonbase_commander_v1_FirmwareStatus_init_zero {{0, {0}}, _moonbase_commander_v1_UpdateState_MIN, 0, 0}
+#define moonbase_commander_v1_ReleaseNote_init_zero {"", "", "", "", _moonbase_commander_v1_TourTopic_MIN}
+#define moonbase_commander_v1_ReleaseNotes_init_zero {0, 0, 0, 0, {moonbase_commander_v1_ReleaseNote_init_zero, moonbase_commander_v1_ReleaseNote_init_zero, moonbase_commander_v1_ReleaseNote_init_zero, moonbase_commander_v1_ReleaseNote_init_zero, moonbase_commander_v1_ReleaseNote_init_zero, moonbase_commander_v1_ReleaseNote_init_zero, moonbase_commander_v1_ReleaseNote_init_zero, moonbase_commander_v1_ReleaseNote_init_zero}}
+#define moonbase_commander_v1_FirmwareOffer_init_zero {0, 0, 0, ""}
+#define moonbase_commander_v1_FirmwareAnswer_init_zero {0, 0}
 #define moonbase_commander_v1_PowerContract_init_zero {0, 0}
 #define moonbase_commander_v1_EdgePower_init_zero {_moonbase_commander_v1_Edge_MIN, 0, 0}
 #define moonbase_commander_v1_PowerStatus_init_zero {_moonbase_commander_v1_PowerState_MIN, _moonbase_commander_v1_PortKind_MIN, false, moonbase_commander_v1_PowerContract_init_zero, 0, 0, {moonbase_commander_v1_EdgePower_init_zero, moonbase_commander_v1_EdgePower_init_zero}}
 #define moonbase_commander_v1_BatteryStatus_init_zero {{0, {0}}, 0, _moonbase_commander_v1_BatteryState_MIN, 0, _moonbase_commander_v1_ChargeSpeed_MIN}
-#define moonbase_commander_v1_Settings_init_zero {false, 0, false, 0, false, 0, false, _moonbase_commander_v1_Language_MIN, false, 0, false, 0, false, 0, false, "", false, _moonbase_commander_v1_Theme_MIN, false, _moonbase_commander_v1_DeckIdle_MIN, false, 0, false, 0, false, 0, false, 0}
+#define moonbase_commander_v1_Settings_init_zero {false, 0, false, 0, false, 0, false, _moonbase_commander_v1_Language_MIN, false, 0, false, 0, false, 0, false, "", false, _moonbase_commander_v1_Theme_MIN, false, _moonbase_commander_v1_DeckIdle_MIN, false, 0, false, 0, false, 0, false, 0, false, _moonbase_commander_v1_StartStyle_MIN, false, _moonbase_commander_v1_DeckStart_MIN, false, 0, false, _moonbase_commander_v1_StartSound_MIN, false, 0, false, _moonbase_commander_v1_DemoContent_MIN, false, 0, false, 0, false, 0}
 #define moonbase_commander_v1_FaderCalibrate_init_zero {false, moonbase_commander_v1_ControlRef_init_zero}
-#define moonbase_commander_v1_FactoryReset_init_zero {0}
+#define moonbase_commander_v1_FactoryReset_init_zero {0, 0, 0}
+#define moonbase_commander_v1_DemoStart_init_zero {_moonbase_commander_v1_DemoContent_MIN, 0, 0}
+#define moonbase_commander_v1_DemoStop_init_zero {0}
+#define moonbase_commander_v1_DemoState_init_zero {_moonbase_commander_v1_DemoContent_MIN, _moonbase_commander_v1_DemoScene_MIN, 0, 0, 0, 0}
+#define moonbase_commander_v1_TourState_init_zero {_moonbase_commander_v1_TourTopic_MIN, 0, 0}
+#define moonbase_commander_v1_ProjectRequest_init_zero {_moonbase_commander_v1_ProjectKind_MIN, 0}
+#define moonbase_commander_v1_ProjectStatus_init_zero {_moonbase_commander_v1_ProjectKind_MIN, _moonbase_commander_v1_ProjectPhase_MIN}
 #define moonbase_commander_v1_WifiNetwork_init_zero {"", 0, 0, 0}
 #define moonbase_commander_v1_WifiScan_init_zero {0, {moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero}}
 #define moonbase_commander_v1_WifiJoin_init_zero {"", ""}
@@ -1273,6 +1646,7 @@ extern "C" {
 #define moonbase_commander_v1_PairingRemove_init_zero {{0, {0}}}
 #define moonbase_commander_v1_ModuleDiagnostics_init_zero {{0, {0}}, 0, 0, 0}
 #define moonbase_commander_v1_Diagnostics_init_zero {0, 0, 0, 0, 0, 0, {moonbase_commander_v1_ModuleDiagnostics_init_zero, moonbase_commander_v1_ModuleDiagnostics_init_zero, moonbase_commander_v1_ModuleDiagnostics_init_zero, moonbase_commander_v1_ModuleDiagnostics_init_zero, moonbase_commander_v1_ModuleDiagnostics_init_zero, moonbase_commander_v1_ModuleDiagnostics_init_zero, moonbase_commander_v1_ModuleDiagnostics_init_zero, moonbase_commander_v1_ModuleDiagnostics_init_zero, moonbase_commander_v1_ModuleDiagnostics_init_zero, moonbase_commander_v1_ModuleDiagnostics_init_zero, moonbase_commander_v1_ModuleDiagnostics_init_zero, moonbase_commander_v1_ModuleDiagnostics_init_zero, moonbase_commander_v1_ModuleDiagnostics_init_zero, moonbase_commander_v1_ModuleDiagnostics_init_zero, moonbase_commander_v1_ModuleDiagnostics_init_zero, moonbase_commander_v1_ModuleDiagnostics_init_zero}}
+#define moonbase_commander_v1_DeviceLog_init_zero {0, _moonbase_commander_v1_RestartReason_MIN, 0, 0, _moonbase_commander_v1_StartTest_MIN, 0, 0, 0, 0}
 #define moonbase_commander_v1_Ping_init_zero     {0, 0}
 #define moonbase_commander_v1_CommanderMessage_init_zero {0, {moonbase_commander_v1_Hello_init_zero}}
 
@@ -1298,6 +1672,19 @@ extern "C" {
 #define moonbase_commander_v1_ModuleEvent_fault_tag 2
 #define moonbase_commander_v1_Identify_module_uid_tag 1
 #define moonbase_commander_v1_Identify_duration_ms_tag 2
+#define moonbase_commander_v1_ModuleVersion_module_uid_tag 1
+#define moonbase_commander_v1_ModuleVersion_fw_version_tag 2
+#define moonbase_commander_v1_ModuleVersion_build_commit_tag 3
+#define moonbase_commander_v1_ModuleVersion_build_time_tag 4
+#define moonbase_commander_v1_ModuleVersion_build_modified_tag 5
+#define moonbase_commander_v1_ModuleVersion_previous_fw_version_tag 6
+#define moonbase_commander_v1_ModuleVersion_running_copy_tag 7
+#define moonbase_commander_v1_ModuleVersion_oldest_allowed_tag 8
+#define moonbase_commander_v1_ModuleVersion_needed_fw_version_tag 9
+#define moonbase_commander_v1_ModuleVersion_fader_fw_version_tag 10
+#define moonbase_commander_v1_ModuleVersion_fader_protocol_tag 11
+#define moonbase_commander_v1_ModuleVersion_radio_fw_version_tag 12
+#define moonbase_commander_v1_Versions_modules_tag 1
 #define moonbase_commander_v1_Hello_role_tag     1
 #define moonbase_commander_v1_Hello_device_uid_tag 2
 #define moonbase_commander_v1_Hello_name_tag     3
@@ -1419,11 +1806,16 @@ extern "C" {
 #define moonbase_commander_v1_KeyFileDelete_id_tag 1
 #define moonbase_commander_v1_ProfileWrite_id_tag 1
 #define moonbase_commander_v1_ProfileWrite_base_revision_tag 2
+#define moonbase_commander_v1_ProfileWrite_temporary_tag 3
 #define moonbase_commander_v1_CameraStill_source_id_tag 1
 #define moonbase_commander_v1_CameraStill_number_tag 2
 #define moonbase_commander_v1_FirmwareImage_module_type_tag 1
 #define moonbase_commander_v1_FirmwareImage_fw_version_tag 2
 #define moonbase_commander_v1_FirmwareImage_signature_tag 3
+#define moonbase_commander_v1_FirmwareImage_oldest_allowed_tag 4
+#define moonbase_commander_v1_FirmwareNotes_fw_version_tag 1
+#define moonbase_commander_v1_FirmwareNotes_signature_tag 2
+#define moonbase_commander_v1_FirmwareNotes_oldest_allowed_tag 3
 #define moonbase_commander_v1_TransferBegin_transfer_id_tag 1
 #define moonbase_commander_v1_TransferBegin_total_length_tag 2
 #define moonbase_commander_v1_TransferBegin_crc32_tag 3
@@ -1431,6 +1823,7 @@ extern "C" {
 #define moonbase_commander_v1_TransferBegin_profile_tag 5
 #define moonbase_commander_v1_TransferBegin_still_tag 6
 #define moonbase_commander_v1_TransferBegin_firmware_tag 7
+#define moonbase_commander_v1_TransferBegin_notes_tag 8
 #define moonbase_commander_v1_TransferProgress_transfer_id_tag 1
 #define moonbase_commander_v1_TransferProgress_received_tag 2
 #define moonbase_commander_v1_TransferProgress_window_tag 3
@@ -1442,6 +1835,21 @@ extern "C" {
 #define moonbase_commander_v1_FirmwareStatus_state_tag 2
 #define moonbase_commander_v1_FirmwareStatus_percent_tag 3
 #define moonbase_commander_v1_FirmwareStatus_fw_version_tag 4
+#define moonbase_commander_v1_ReleaseNote_title_pl_tag 1
+#define moonbase_commander_v1_ReleaseNote_title_en_tag 2
+#define moonbase_commander_v1_ReleaseNote_text_pl_tag 3
+#define moonbase_commander_v1_ReleaseNote_text_en_tag 4
+#define moonbase_commander_v1_ReleaseNote_show_tag 5
+#define moonbase_commander_v1_ReleaseNotes_fw_version_tag 1
+#define moonbase_commander_v1_ReleaseNotes_released_tag 2
+#define moonbase_commander_v1_ReleaseNotes_oldest_allowed_tag 3
+#define moonbase_commander_v1_ReleaseNotes_notes_tag 4
+#define moonbase_commander_v1_FirmwareOffer_fw_version_tag 1
+#define moonbase_commander_v1_FirmwareOffer_duration_s_tag 2
+#define moonbase_commander_v1_FirmwareOffer_module_count_tag 3
+#define moonbase_commander_v1_FirmwareOffer_host_name_tag 4
+#define moonbase_commander_v1_FirmwareAnswer_fw_version_tag 1
+#define moonbase_commander_v1_FirmwareAnswer_accepted_tag 2
 #define moonbase_commander_v1_PowerContract_millivolts_tag 1
 #define moonbase_commander_v1_PowerContract_milliamps_tag 2
 #define moonbase_commander_v1_EdgePower_edge_tag 1
@@ -1471,8 +1879,35 @@ extern "C" {
 #define moonbase_commander_v1_Settings_deck_shows_percent_tag 12
 #define moonbase_commander_v1_Settings_deck_shows_time_tag 13
 #define moonbase_commander_v1_Settings_deck_shows_speed_tag 14
+#define moonbase_commander_v1_Settings_start_style_tag 15
+#define moonbase_commander_v1_Settings_deck_start_tag 16
+#define moonbase_commander_v1_Settings_fader_sweep_tag 17
+#define moonbase_commander_v1_Settings_start_sound_tag 18
+#define moonbase_commander_v1_Settings_shop_at_power_on_tag 19
+#define moonbase_commander_v1_Settings_demo_content_tag 20
+#define moonbase_commander_v1_Settings_demo_sound_tag 21
+#define moonbase_commander_v1_Settings_hints_tag 22
+#define moonbase_commander_v1_Settings_reduce_motion_tag 23
 #define moonbase_commander_v1_FaderCalibrate_control_tag 1
-#define moonbase_commander_v1_FactoryReset_keep_pairings_tag 1
+#define moonbase_commander_v1_FactoryReset_settings_tag 2
+#define moonbase_commander_v1_FactoryReset_profiles_tag 3
+#define moonbase_commander_v1_FactoryReset_pairings_tag 4
+#define moonbase_commander_v1_DemoStart_content_tag 1
+#define moonbase_commander_v1_DemoStart_sound_tag 2
+#define moonbase_commander_v1_DemoStart_shop_mode_tag 3
+#define moonbase_commander_v1_DemoState_content_tag 1
+#define moonbase_commander_v1_DemoState_scene_tag 2
+#define moonbase_commander_v1_DemoState_step_tag 3
+#define moonbase_commander_v1_DemoState_sound_tag 4
+#define moonbase_commander_v1_DemoState_shop_mode_tag 5
+#define moonbase_commander_v1_DemoState_shop_code_set_tag 6
+#define moonbase_commander_v1_TourState_topic_tag 1
+#define moonbase_commander_v1_TourState_step_tag 2
+#define moonbase_commander_v1_TourState_steps_tag 3
+#define moonbase_commander_v1_ProjectRequest_kind_tag 1
+#define moonbase_commander_v1_ProjectRequest_open_tag 2
+#define moonbase_commander_v1_ProjectStatus_kind_tag 1
+#define moonbase_commander_v1_ProjectStatus_phase_tag 2
 #define moonbase_commander_v1_WifiNetwork_ssid_tag 1
 #define moonbase_commander_v1_WifiNetwork_rssi_dbm_tag 2
 #define moonbase_commander_v1_WifiNetwork_secured_tag 3
@@ -1507,6 +1942,15 @@ extern "C" {
 #define moonbase_commander_v1_Diagnostics_frames_out_tag 4
 #define moonbase_commander_v1_Diagnostics_crc_errors_tag 5
 #define moonbase_commander_v1_Diagnostics_modules_tag 6
+#define moonbase_commander_v1_DeviceLog_uptime_s_tag 1
+#define moonbase_commander_v1_DeviceLog_last_restart_tag 2
+#define moonbase_commander_v1_DeviceLog_last_restart_time_tag 3
+#define moonbase_commander_v1_DeviceLog_restarts_after_fault_tag 4
+#define moonbase_commander_v1_DeviceLog_last_failed_test_tag 5
+#define moonbase_commander_v1_DeviceLog_last_failed_test_time_tag 6
+#define moonbase_commander_v1_DeviceLog_rollbacks_tag 7
+#define moonbase_commander_v1_DeviceLog_hardware_test_time_tag 8
+#define moonbase_commander_v1_DeviceLog_hardware_test_warnings_tag 9
 #define moonbase_commander_v1_Ping_number_tag    1
 #define moonbase_commander_v1_Ping_reply_tag     2
 #define moonbase_commander_v1_CommanderMessage_hello_tag 1
@@ -1524,6 +1968,7 @@ extern "C" {
 #define moonbase_commander_v1_CommanderMessage_inventory_tag 30
 #define moonbase_commander_v1_CommanderMessage_module_event_tag 31
 #define moonbase_commander_v1_CommanderMessage_identify_tag 32
+#define moonbase_commander_v1_CommanderMessage_versions_tag 33
 #define moonbase_commander_v1_CommanderMessage_profile_list_tag 40
 #define moonbase_commander_v1_CommanderMessage_profile_read_tag 41
 #define moonbase_commander_v1_CommanderMessage_profile_delete_tag 42
@@ -1535,6 +1980,8 @@ extern "C" {
 #define moonbase_commander_v1_CommanderMessage_key_file_delete_tag 54
 #define moonbase_commander_v1_CommanderMessage_firmware_install_tag 60
 #define moonbase_commander_v1_CommanderMessage_firmware_status_tag 61
+#define moonbase_commander_v1_CommanderMessage_firmware_offer_tag 62
+#define moonbase_commander_v1_CommanderMessage_firmware_answer_tag 63
 #define moonbase_commander_v1_CommanderMessage_power_status_tag 70
 #define moonbase_commander_v1_CommanderMessage_battery_status_tag 71
 #define moonbase_commander_v1_CommanderMessage_settings_tag 80
@@ -1550,6 +1997,13 @@ extern "C" {
 #define moonbase_commander_v1_CommanderMessage_pairing_list_tag 102
 #define moonbase_commander_v1_CommanderMessage_pairing_remove_tag 103
 #define moonbase_commander_v1_CommanderMessage_diagnostics_tag 110
+#define moonbase_commander_v1_CommanderMessage_device_log_tag 111
+#define moonbase_commander_v1_CommanderMessage_demo_start_tag 120
+#define moonbase_commander_v1_CommanderMessage_demo_stop_tag 121
+#define moonbase_commander_v1_CommanderMessage_demo_state_tag 122
+#define moonbase_commander_v1_CommanderMessage_tour_state_tag 123
+#define moonbase_commander_v1_CommanderMessage_project_request_tag 124
+#define moonbase_commander_v1_CommanderMessage_project_status_tag 125
 
 /* Struct field encoding specification for nanopb */
 #define moonbase_commander_v1_ControlRef_FIELDLIST(X, a) \
@@ -1594,6 +2048,28 @@ X(a, STATIC,   SINGULAR, BYTES,    module_uid,        1) \
 X(a, STATIC,   SINGULAR, UINT32,   duration_ms,       2)
 #define moonbase_commander_v1_Identify_CALLBACK NULL
 #define moonbase_commander_v1_Identify_DEFAULT NULL
+
+#define moonbase_commander_v1_ModuleVersion_FIELDLIST(X, a) \
+X(a, STATIC,   SINGULAR, BYTES,    module_uid,        1) \
+X(a, STATIC,   SINGULAR, UINT32,   fw_version,        2) \
+X(a, STATIC,   SINGULAR, FIXED32,  build_commit,      3) \
+X(a, STATIC,   SINGULAR, UINT32,   build_time,        4) \
+X(a, STATIC,   SINGULAR, BOOL,     build_modified,    5) \
+X(a, STATIC,   SINGULAR, UINT32,   previous_fw_version,   6) \
+X(a, STATIC,   SINGULAR, UINT32,   running_copy,      7) \
+X(a, STATIC,   SINGULAR, UINT32,   oldest_allowed,    8) \
+X(a, STATIC,   SINGULAR, UINT32,   needed_fw_version,   9) \
+X(a, STATIC,   SINGULAR, UINT32,   fader_fw_version,  10) \
+X(a, STATIC,   SINGULAR, UINT32,   fader_protocol,   11) \
+X(a, STATIC,   SINGULAR, UINT32,   radio_fw_version,  12)
+#define moonbase_commander_v1_ModuleVersion_CALLBACK NULL
+#define moonbase_commander_v1_ModuleVersion_DEFAULT NULL
+
+#define moonbase_commander_v1_Versions_FIELDLIST(X, a) \
+X(a, STATIC,   REPEATED, MESSAGE,  modules,           1)
+#define moonbase_commander_v1_Versions_CALLBACK NULL
+#define moonbase_commander_v1_Versions_DEFAULT NULL
+#define moonbase_commander_v1_Versions_modules_MSGTYPE moonbase_commander_v1_ModuleVersion
 
 #define moonbase_commander_v1_Hello_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, UENUM,    role,              1) \
@@ -1870,7 +2346,8 @@ X(a, STATIC,   SINGULAR, BYTES,    id,                1)
 
 #define moonbase_commander_v1_ProfileWrite_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, UINT32,   id,                1) \
-X(a, STATIC,   SINGULAR, UINT32,   base_revision,     2)
+X(a, STATIC,   SINGULAR, UINT32,   base_revision,     2) \
+X(a, STATIC,   SINGULAR, BOOL,     temporary,         3)
 #define moonbase_commander_v1_ProfileWrite_CALLBACK NULL
 #define moonbase_commander_v1_ProfileWrite_DEFAULT NULL
 
@@ -1883,9 +2360,17 @@ X(a, STATIC,   SINGULAR, UINT32,   number,            2)
 #define moonbase_commander_v1_FirmwareImage_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, UENUM,    module_type,       1) \
 X(a, STATIC,   SINGULAR, UINT32,   fw_version,        2) \
-X(a, STATIC,   SINGULAR, BYTES,    signature,         3)
+X(a, STATIC,   SINGULAR, BYTES,    signature,         3) \
+X(a, STATIC,   SINGULAR, UINT32,   oldest_allowed,    4)
 #define moonbase_commander_v1_FirmwareImage_CALLBACK NULL
 #define moonbase_commander_v1_FirmwareImage_DEFAULT NULL
+
+#define moonbase_commander_v1_FirmwareNotes_FIELDLIST(X, a) \
+X(a, STATIC,   SINGULAR, UINT32,   fw_version,        1) \
+X(a, STATIC,   SINGULAR, BYTES,    signature,         2) \
+X(a, STATIC,   SINGULAR, UINT32,   oldest_allowed,    3)
+#define moonbase_commander_v1_FirmwareNotes_CALLBACK NULL
+#define moonbase_commander_v1_FirmwareNotes_DEFAULT NULL
 
 #define moonbase_commander_v1_TransferBegin_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, UINT32,   transfer_id,       1) \
@@ -1894,13 +2379,15 @@ X(a, STATIC,   SINGULAR, UINT32,   crc32,             3) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (content,key_file,content.key_file),   4) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (content,profile,content.profile),   5) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (content,still,content.still),   6) \
-X(a, STATIC,   ONEOF,    MESSAGE,  (content,firmware,content.firmware),   7)
+X(a, STATIC,   ONEOF,    MESSAGE,  (content,firmware,content.firmware),   7) \
+X(a, STATIC,   ONEOF,    MESSAGE,  (content,notes,content.notes),   8)
 #define moonbase_commander_v1_TransferBegin_CALLBACK NULL
 #define moonbase_commander_v1_TransferBegin_DEFAULT NULL
 #define moonbase_commander_v1_TransferBegin_content_key_file_MSGTYPE moonbase_commander_v1_KeyFile
 #define moonbase_commander_v1_TransferBegin_content_profile_MSGTYPE moonbase_commander_v1_ProfileWrite
 #define moonbase_commander_v1_TransferBegin_content_still_MSGTYPE moonbase_commander_v1_CameraStill
 #define moonbase_commander_v1_TransferBegin_content_firmware_MSGTYPE moonbase_commander_v1_FirmwareImage
+#define moonbase_commander_v1_TransferBegin_content_notes_MSGTYPE moonbase_commander_v1_FirmwareNotes
 
 #define moonbase_commander_v1_TransferProgress_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, UINT32,   transfer_id,       1) \
@@ -1928,6 +2415,38 @@ X(a, STATIC,   SINGULAR, UINT32,   percent,           3) \
 X(a, STATIC,   SINGULAR, UINT32,   fw_version,        4)
 #define moonbase_commander_v1_FirmwareStatus_CALLBACK NULL
 #define moonbase_commander_v1_FirmwareStatus_DEFAULT NULL
+
+#define moonbase_commander_v1_ReleaseNote_FIELDLIST(X, a) \
+X(a, STATIC,   SINGULAR, STRING,   title_pl,          1) \
+X(a, STATIC,   SINGULAR, STRING,   title_en,          2) \
+X(a, STATIC,   SINGULAR, STRING,   text_pl,           3) \
+X(a, STATIC,   SINGULAR, STRING,   text_en,           4) \
+X(a, STATIC,   SINGULAR, UENUM,    show,              5)
+#define moonbase_commander_v1_ReleaseNote_CALLBACK NULL
+#define moonbase_commander_v1_ReleaseNote_DEFAULT NULL
+
+#define moonbase_commander_v1_ReleaseNotes_FIELDLIST(X, a) \
+X(a, STATIC,   SINGULAR, UINT32,   fw_version,        1) \
+X(a, STATIC,   SINGULAR, UINT32,   released,          2) \
+X(a, STATIC,   SINGULAR, UINT32,   oldest_allowed,    3) \
+X(a, STATIC,   REPEATED, MESSAGE,  notes,             4)
+#define moonbase_commander_v1_ReleaseNotes_CALLBACK NULL
+#define moonbase_commander_v1_ReleaseNotes_DEFAULT NULL
+#define moonbase_commander_v1_ReleaseNotes_notes_MSGTYPE moonbase_commander_v1_ReleaseNote
+
+#define moonbase_commander_v1_FirmwareOffer_FIELDLIST(X, a) \
+X(a, STATIC,   SINGULAR, UINT32,   fw_version,        1) \
+X(a, STATIC,   SINGULAR, UINT32,   duration_s,        2) \
+X(a, STATIC,   SINGULAR, UINT32,   module_count,      3) \
+X(a, STATIC,   SINGULAR, STRING,   host_name,         4)
+#define moonbase_commander_v1_FirmwareOffer_CALLBACK NULL
+#define moonbase_commander_v1_FirmwareOffer_DEFAULT NULL
+
+#define moonbase_commander_v1_FirmwareAnswer_FIELDLIST(X, a) \
+X(a, STATIC,   SINGULAR, UINT32,   fw_version,        1) \
+X(a, STATIC,   SINGULAR, BOOL,     accepted,          2)
+#define moonbase_commander_v1_FirmwareAnswer_CALLBACK NULL
+#define moonbase_commander_v1_FirmwareAnswer_DEFAULT NULL
 
 #define moonbase_commander_v1_PowerContract_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, UINT32,   millivolts,        1) \
@@ -1976,7 +2495,16 @@ X(a, STATIC,   OPTIONAL, UENUM,    deck_idle,        10) \
 X(a, STATIC,   OPTIONAL, UINT32,   deck_idle_minutes,  11) \
 X(a, STATIC,   OPTIONAL, BOOL,     deck_shows_percent,  12) \
 X(a, STATIC,   OPTIONAL, BOOL,     deck_shows_time,  13) \
-X(a, STATIC,   OPTIONAL, BOOL,     deck_shows_speed,  14)
+X(a, STATIC,   OPTIONAL, BOOL,     deck_shows_speed,  14) \
+X(a, STATIC,   OPTIONAL, UENUM,    start_style,      15) \
+X(a, STATIC,   OPTIONAL, UENUM,    deck_start,       16) \
+X(a, STATIC,   OPTIONAL, BOOL,     fader_sweep,      17) \
+X(a, STATIC,   OPTIONAL, UENUM,    start_sound,      18) \
+X(a, STATIC,   OPTIONAL, BOOL,     shop_at_power_on,  19) \
+X(a, STATIC,   OPTIONAL, UENUM,    demo_content,     20) \
+X(a, STATIC,   OPTIONAL, BOOL,     demo_sound,       21) \
+X(a, STATIC,   OPTIONAL, BOOL,     hints,            22) \
+X(a, STATIC,   OPTIONAL, BOOL,     reduce_motion,    23)
 #define moonbase_commander_v1_Settings_CALLBACK NULL
 #define moonbase_commander_v1_Settings_DEFAULT NULL
 
@@ -1987,9 +2515,52 @@ X(a, STATIC,   OPTIONAL, MESSAGE,  control,           1)
 #define moonbase_commander_v1_FaderCalibrate_control_MSGTYPE moonbase_commander_v1_ControlRef
 
 #define moonbase_commander_v1_FactoryReset_FIELDLIST(X, a) \
-X(a, STATIC,   SINGULAR, BOOL,     keep_pairings,     1)
+X(a, STATIC,   SINGULAR, BOOL,     settings,          2) \
+X(a, STATIC,   SINGULAR, BOOL,     profiles,          3) \
+X(a, STATIC,   SINGULAR, BOOL,     pairings,          4)
 #define moonbase_commander_v1_FactoryReset_CALLBACK NULL
 #define moonbase_commander_v1_FactoryReset_DEFAULT NULL
+
+#define moonbase_commander_v1_DemoStart_FIELDLIST(X, a) \
+X(a, STATIC,   SINGULAR, UENUM,    content,           1) \
+X(a, STATIC,   SINGULAR, BOOL,     sound,             2) \
+X(a, STATIC,   SINGULAR, BOOL,     shop_mode,         3)
+#define moonbase_commander_v1_DemoStart_CALLBACK NULL
+#define moonbase_commander_v1_DemoStart_DEFAULT NULL
+
+#define moonbase_commander_v1_DemoStop_FIELDLIST(X, a) \
+
+#define moonbase_commander_v1_DemoStop_CALLBACK NULL
+#define moonbase_commander_v1_DemoStop_DEFAULT NULL
+
+#define moonbase_commander_v1_DemoState_FIELDLIST(X, a) \
+X(a, STATIC,   SINGULAR, UENUM,    content,           1) \
+X(a, STATIC,   SINGULAR, UENUM,    scene,             2) \
+X(a, STATIC,   SINGULAR, UINT32,   step,              3) \
+X(a, STATIC,   SINGULAR, BOOL,     sound,             4) \
+X(a, STATIC,   SINGULAR, BOOL,     shop_mode,         5) \
+X(a, STATIC,   SINGULAR, BOOL,     shop_code_set,     6)
+#define moonbase_commander_v1_DemoState_CALLBACK NULL
+#define moonbase_commander_v1_DemoState_DEFAULT NULL
+
+#define moonbase_commander_v1_TourState_FIELDLIST(X, a) \
+X(a, STATIC,   SINGULAR, UENUM,    topic,             1) \
+X(a, STATIC,   SINGULAR, UINT32,   step,              2) \
+X(a, STATIC,   SINGULAR, UINT32,   steps,             3)
+#define moonbase_commander_v1_TourState_CALLBACK NULL
+#define moonbase_commander_v1_TourState_DEFAULT NULL
+
+#define moonbase_commander_v1_ProjectRequest_FIELDLIST(X, a) \
+X(a, STATIC,   SINGULAR, UENUM,    kind,              1) \
+X(a, STATIC,   SINGULAR, BOOL,     open,              2)
+#define moonbase_commander_v1_ProjectRequest_CALLBACK NULL
+#define moonbase_commander_v1_ProjectRequest_DEFAULT NULL
+
+#define moonbase_commander_v1_ProjectStatus_FIELDLIST(X, a) \
+X(a, STATIC,   SINGULAR, UENUM,    kind,              1) \
+X(a, STATIC,   SINGULAR, UENUM,    phase,             2)
+#define moonbase_commander_v1_ProjectStatus_CALLBACK NULL
+#define moonbase_commander_v1_ProjectStatus_DEFAULT NULL
 
 #define moonbase_commander_v1_WifiNetwork_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, STRING,   ssid,              1) \
@@ -2080,6 +2651,19 @@ X(a, STATIC,   REPEATED, MESSAGE,  modules,           6)
 #define moonbase_commander_v1_Diagnostics_DEFAULT NULL
 #define moonbase_commander_v1_Diagnostics_modules_MSGTYPE moonbase_commander_v1_ModuleDiagnostics
 
+#define moonbase_commander_v1_DeviceLog_FIELDLIST(X, a) \
+X(a, STATIC,   SINGULAR, UINT32,   uptime_s,          1) \
+X(a, STATIC,   SINGULAR, UENUM,    last_restart,      2) \
+X(a, STATIC,   SINGULAR, UINT32,   last_restart_time,   3) \
+X(a, STATIC,   SINGULAR, UINT32,   restarts_after_fault,   4) \
+X(a, STATIC,   SINGULAR, UENUM,    last_failed_test,   5) \
+X(a, STATIC,   SINGULAR, UINT32,   last_failed_test_time,   6) \
+X(a, STATIC,   SINGULAR, UINT32,   rollbacks,         7) \
+X(a, STATIC,   SINGULAR, UINT32,   hardware_test_time,   8) \
+X(a, STATIC,   SINGULAR, UINT32,   hardware_test_warnings,   9)
+#define moonbase_commander_v1_DeviceLog_CALLBACK NULL
+#define moonbase_commander_v1_DeviceLog_DEFAULT NULL
+
 #define moonbase_commander_v1_Ping_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, UINT32,   number,            1) \
 X(a, STATIC,   SINGULAR, BOOL,     reply,             2)
@@ -2102,6 +2686,7 @@ X(a, STATIC,   ONEOF,    MESSAGE,  (body,session_state,body.session_state),  22)
 X(a, STATIC,   ONEOF,    MESSAGE,  (body,inventory,body.inventory),  30) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (body,module_event,body.module_event),  31) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (body,identify,body.identify),  32) \
+X(a, STATIC,   ONEOF,    MESSAGE,  (body,versions,body.versions),  33) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (body,profile_list,body.profile_list),  40) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (body,profile_read,body.profile_read),  41) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (body,profile_delete,body.profile_delete),  42) \
@@ -2113,6 +2698,8 @@ X(a, STATIC,   ONEOF,    MESSAGE,  (body,key_file_list,body.key_file_list),  53)
 X(a, STATIC,   ONEOF,    MESSAGE,  (body,key_file_delete,body.key_file_delete),  54) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (body,firmware_install,body.firmware_install),  60) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (body,firmware_status,body.firmware_status),  61) \
+X(a, STATIC,   ONEOF,    MESSAGE,  (body,firmware_offer,body.firmware_offer),  62) \
+X(a, STATIC,   ONEOF,    MESSAGE,  (body,firmware_answer,body.firmware_answer),  63) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (body,power_status,body.power_status),  70) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (body,battery_status,body.battery_status),  71) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (body,settings,body.settings),  80) \
@@ -2127,7 +2714,14 @@ X(a, STATIC,   ONEOF,    MESSAGE,  (body,pairing_offer,body.pairing_offer), 100)
 X(a, STATIC,   ONEOF,    MESSAGE,  (body,pairing_status,body.pairing_status), 101) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (body,pairing_list,body.pairing_list), 102) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (body,pairing_remove,body.pairing_remove), 103) \
-X(a, STATIC,   ONEOF,    MESSAGE,  (body,diagnostics,body.diagnostics), 110)
+X(a, STATIC,   ONEOF,    MESSAGE,  (body,diagnostics,body.diagnostics), 110) \
+X(a, STATIC,   ONEOF,    MESSAGE,  (body,device_log,body.device_log), 111) \
+X(a, STATIC,   ONEOF,    MESSAGE,  (body,demo_start,body.demo_start), 120) \
+X(a, STATIC,   ONEOF,    MESSAGE,  (body,demo_stop,body.demo_stop), 121) \
+X(a, STATIC,   ONEOF,    MESSAGE,  (body,demo_state,body.demo_state), 122) \
+X(a, STATIC,   ONEOF,    MESSAGE,  (body,tour_state,body.tour_state), 123) \
+X(a, STATIC,   ONEOF,    MESSAGE,  (body,project_request,body.project_request), 124) \
+X(a, STATIC,   ONEOF,    MESSAGE,  (body,project_status,body.project_status), 125)
 #define moonbase_commander_v1_CommanderMessage_CALLBACK NULL
 #define moonbase_commander_v1_CommanderMessage_DEFAULT NULL
 #define moonbase_commander_v1_CommanderMessage_body_hello_MSGTYPE moonbase_commander_v1_Hello
@@ -2145,6 +2739,7 @@ X(a, STATIC,   ONEOF,    MESSAGE,  (body,diagnostics,body.diagnostics), 110)
 #define moonbase_commander_v1_CommanderMessage_body_inventory_MSGTYPE moonbase_commander_v1_Inventory
 #define moonbase_commander_v1_CommanderMessage_body_module_event_MSGTYPE moonbase_commander_v1_ModuleEvent
 #define moonbase_commander_v1_CommanderMessage_body_identify_MSGTYPE moonbase_commander_v1_Identify
+#define moonbase_commander_v1_CommanderMessage_body_versions_MSGTYPE moonbase_commander_v1_Versions
 #define moonbase_commander_v1_CommanderMessage_body_profile_list_MSGTYPE moonbase_commander_v1_ProfileList
 #define moonbase_commander_v1_CommanderMessage_body_profile_read_MSGTYPE moonbase_commander_v1_ProfileRead
 #define moonbase_commander_v1_CommanderMessage_body_profile_delete_MSGTYPE moonbase_commander_v1_ProfileDelete
@@ -2156,6 +2751,8 @@ X(a, STATIC,   ONEOF,    MESSAGE,  (body,diagnostics,body.diagnostics), 110)
 #define moonbase_commander_v1_CommanderMessage_body_key_file_delete_MSGTYPE moonbase_commander_v1_KeyFileDelete
 #define moonbase_commander_v1_CommanderMessage_body_firmware_install_MSGTYPE moonbase_commander_v1_FirmwareInstall
 #define moonbase_commander_v1_CommanderMessage_body_firmware_status_MSGTYPE moonbase_commander_v1_FirmwareStatus
+#define moonbase_commander_v1_CommanderMessage_body_firmware_offer_MSGTYPE moonbase_commander_v1_FirmwareOffer
+#define moonbase_commander_v1_CommanderMessage_body_firmware_answer_MSGTYPE moonbase_commander_v1_FirmwareAnswer
 #define moonbase_commander_v1_CommanderMessage_body_power_status_MSGTYPE moonbase_commander_v1_PowerStatus
 #define moonbase_commander_v1_CommanderMessage_body_battery_status_MSGTYPE moonbase_commander_v1_BatteryStatus
 #define moonbase_commander_v1_CommanderMessage_body_settings_MSGTYPE moonbase_commander_v1_Settings
@@ -2171,12 +2768,21 @@ X(a, STATIC,   ONEOF,    MESSAGE,  (body,diagnostics,body.diagnostics), 110)
 #define moonbase_commander_v1_CommanderMessage_body_pairing_list_MSGTYPE moonbase_commander_v1_PairingList
 #define moonbase_commander_v1_CommanderMessage_body_pairing_remove_MSGTYPE moonbase_commander_v1_PairingRemove
 #define moonbase_commander_v1_CommanderMessage_body_diagnostics_MSGTYPE moonbase_commander_v1_Diagnostics
+#define moonbase_commander_v1_CommanderMessage_body_device_log_MSGTYPE moonbase_commander_v1_DeviceLog
+#define moonbase_commander_v1_CommanderMessage_body_demo_start_MSGTYPE moonbase_commander_v1_DemoStart
+#define moonbase_commander_v1_CommanderMessage_body_demo_stop_MSGTYPE moonbase_commander_v1_DemoStop
+#define moonbase_commander_v1_CommanderMessage_body_demo_state_MSGTYPE moonbase_commander_v1_DemoState
+#define moonbase_commander_v1_CommanderMessage_body_tour_state_MSGTYPE moonbase_commander_v1_TourState
+#define moonbase_commander_v1_CommanderMessage_body_project_request_MSGTYPE moonbase_commander_v1_ProjectRequest
+#define moonbase_commander_v1_CommanderMessage_body_project_status_MSGTYPE moonbase_commander_v1_ProjectStatus
 
 extern const pb_msgdesc_t moonbase_commander_v1_ControlRef_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_Module_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_Inventory_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_ModuleEvent_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_Identify_msg;
+extern const pb_msgdesc_t moonbase_commander_v1_ModuleVersion_msg;
+extern const pb_msgdesc_t moonbase_commander_v1_Versions_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_Hello_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_HelloAck_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_Result_msg;
@@ -2213,11 +2819,16 @@ extern const pb_msgdesc_t moonbase_commander_v1_KeyFileDelete_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_ProfileWrite_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_CameraStill_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_FirmwareImage_msg;
+extern const pb_msgdesc_t moonbase_commander_v1_FirmwareNotes_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_TransferBegin_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_TransferProgress_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_TransferEnd_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_FirmwareInstall_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_FirmwareStatus_msg;
+extern const pb_msgdesc_t moonbase_commander_v1_ReleaseNote_msg;
+extern const pb_msgdesc_t moonbase_commander_v1_ReleaseNotes_msg;
+extern const pb_msgdesc_t moonbase_commander_v1_FirmwareOffer_msg;
+extern const pb_msgdesc_t moonbase_commander_v1_FirmwareAnswer_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_PowerContract_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_EdgePower_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_PowerStatus_msg;
@@ -2225,6 +2836,12 @@ extern const pb_msgdesc_t moonbase_commander_v1_BatteryStatus_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_Settings_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_FaderCalibrate_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_FactoryReset_msg;
+extern const pb_msgdesc_t moonbase_commander_v1_DemoStart_msg;
+extern const pb_msgdesc_t moonbase_commander_v1_DemoStop_msg;
+extern const pb_msgdesc_t moonbase_commander_v1_DemoState_msg;
+extern const pb_msgdesc_t moonbase_commander_v1_TourState_msg;
+extern const pb_msgdesc_t moonbase_commander_v1_ProjectRequest_msg;
+extern const pb_msgdesc_t moonbase_commander_v1_ProjectStatus_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_WifiNetwork_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_WifiScan_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_WifiJoin_msg;
@@ -2238,6 +2855,7 @@ extern const pb_msgdesc_t moonbase_commander_v1_PairingList_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_PairingRemove_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_ModuleDiagnostics_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_Diagnostics_msg;
+extern const pb_msgdesc_t moonbase_commander_v1_DeviceLog_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_Ping_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_CommanderMessage_msg;
 
@@ -2247,6 +2865,8 @@ extern const pb_msgdesc_t moonbase_commander_v1_CommanderMessage_msg;
 #define moonbase_commander_v1_Inventory_fields &moonbase_commander_v1_Inventory_msg
 #define moonbase_commander_v1_ModuleEvent_fields &moonbase_commander_v1_ModuleEvent_msg
 #define moonbase_commander_v1_Identify_fields &moonbase_commander_v1_Identify_msg
+#define moonbase_commander_v1_ModuleVersion_fields &moonbase_commander_v1_ModuleVersion_msg
+#define moonbase_commander_v1_Versions_fields &moonbase_commander_v1_Versions_msg
 #define moonbase_commander_v1_Hello_fields &moonbase_commander_v1_Hello_msg
 #define moonbase_commander_v1_HelloAck_fields &moonbase_commander_v1_HelloAck_msg
 #define moonbase_commander_v1_Result_fields &moonbase_commander_v1_Result_msg
@@ -2283,11 +2903,16 @@ extern const pb_msgdesc_t moonbase_commander_v1_CommanderMessage_msg;
 #define moonbase_commander_v1_ProfileWrite_fields &moonbase_commander_v1_ProfileWrite_msg
 #define moonbase_commander_v1_CameraStill_fields &moonbase_commander_v1_CameraStill_msg
 #define moonbase_commander_v1_FirmwareImage_fields &moonbase_commander_v1_FirmwareImage_msg
+#define moonbase_commander_v1_FirmwareNotes_fields &moonbase_commander_v1_FirmwareNotes_msg
 #define moonbase_commander_v1_TransferBegin_fields &moonbase_commander_v1_TransferBegin_msg
 #define moonbase_commander_v1_TransferProgress_fields &moonbase_commander_v1_TransferProgress_msg
 #define moonbase_commander_v1_TransferEnd_fields &moonbase_commander_v1_TransferEnd_msg
 #define moonbase_commander_v1_FirmwareInstall_fields &moonbase_commander_v1_FirmwareInstall_msg
 #define moonbase_commander_v1_FirmwareStatus_fields &moonbase_commander_v1_FirmwareStatus_msg
+#define moonbase_commander_v1_ReleaseNote_fields &moonbase_commander_v1_ReleaseNote_msg
+#define moonbase_commander_v1_ReleaseNotes_fields &moonbase_commander_v1_ReleaseNotes_msg
+#define moonbase_commander_v1_FirmwareOffer_fields &moonbase_commander_v1_FirmwareOffer_msg
+#define moonbase_commander_v1_FirmwareAnswer_fields &moonbase_commander_v1_FirmwareAnswer_msg
 #define moonbase_commander_v1_PowerContract_fields &moonbase_commander_v1_PowerContract_msg
 #define moonbase_commander_v1_EdgePower_fields &moonbase_commander_v1_EdgePower_msg
 #define moonbase_commander_v1_PowerStatus_fields &moonbase_commander_v1_PowerStatus_msg
@@ -2295,6 +2920,12 @@ extern const pb_msgdesc_t moonbase_commander_v1_CommanderMessage_msg;
 #define moonbase_commander_v1_Settings_fields &moonbase_commander_v1_Settings_msg
 #define moonbase_commander_v1_FaderCalibrate_fields &moonbase_commander_v1_FaderCalibrate_msg
 #define moonbase_commander_v1_FactoryReset_fields &moonbase_commander_v1_FactoryReset_msg
+#define moonbase_commander_v1_DemoStart_fields &moonbase_commander_v1_DemoStart_msg
+#define moonbase_commander_v1_DemoStop_fields &moonbase_commander_v1_DemoStop_msg
+#define moonbase_commander_v1_DemoState_fields &moonbase_commander_v1_DemoState_msg
+#define moonbase_commander_v1_TourState_fields &moonbase_commander_v1_TourState_msg
+#define moonbase_commander_v1_ProjectRequest_fields &moonbase_commander_v1_ProjectRequest_msg
+#define moonbase_commander_v1_ProjectStatus_fields &moonbase_commander_v1_ProjectStatus_msg
 #define moonbase_commander_v1_WifiNetwork_fields &moonbase_commander_v1_WifiNetwork_msg
 #define moonbase_commander_v1_WifiScan_fields &moonbase_commander_v1_WifiScan_msg
 #define moonbase_commander_v1_WifiJoin_fields &moonbase_commander_v1_WifiJoin_msg
@@ -2308,6 +2939,7 @@ extern const pb_msgdesc_t moonbase_commander_v1_CommanderMessage_msg;
 #define moonbase_commander_v1_PairingRemove_fields &moonbase_commander_v1_PairingRemove_msg
 #define moonbase_commander_v1_ModuleDiagnostics_fields &moonbase_commander_v1_ModuleDiagnostics_msg
 #define moonbase_commander_v1_Diagnostics_fields &moonbase_commander_v1_Diagnostics_msg
+#define moonbase_commander_v1_DeviceLog_fields &moonbase_commander_v1_DeviceLog_msg
 #define moonbase_commander_v1_Ping_fields &moonbase_commander_v1_Ping_msg
 #define moonbase_commander_v1_CommanderMessage_fields &moonbase_commander_v1_CommanderMessage_msg
 
@@ -2320,17 +2952,24 @@ extern const pb_msgdesc_t moonbase_commander_v1_CommanderMessage_msg;
 #define moonbase_commander_v1_CommanderMessage_size 2308
 #define moonbase_commander_v1_ControlRef_size    18
 #define moonbase_commander_v1_ControlState_size  70
+#define moonbase_commander_v1_DemoStart_size     6
+#define moonbase_commander_v1_DemoState_size     16
+#define moonbase_commander_v1_DemoStop_size      0
+#define moonbase_commander_v1_DeviceLog_size     46
 #define moonbase_commander_v1_Diagnostics_size   510
 #define moonbase_commander_v1_Director_size      60
 #define moonbase_commander_v1_EdgePower_size     10
 #define moonbase_commander_v1_EncoderEvent_size  28
 #define moonbase_commander_v1_EncoderValue_size  10
-#define moonbase_commander_v1_FactoryReset_size  2
+#define moonbase_commander_v1_FactoryReset_size  6
 #define moonbase_commander_v1_FaderCalibrate_size 20
 #define moonbase_commander_v1_FaderEvent_size    28
 #define moonbase_commander_v1_FaderValue_size    8
-#define moonbase_commander_v1_FirmwareImage_size 74
+#define moonbase_commander_v1_FirmwareAnswer_size 8
+#define moonbase_commander_v1_FirmwareImage_size 80
 #define moonbase_commander_v1_FirmwareInstall_size 16
+#define moonbase_commander_v1_FirmwareNotes_size 78
+#define moonbase_commander_v1_FirmwareOffer_size 52
 #define moonbase_commander_v1_FirmwareStatus_size 24
 #define moonbase_commander_v1_HelloAck_size      19
 #define moonbase_commander_v1_Hello_size         60
@@ -2348,6 +2987,7 @@ extern const pb_msgdesc_t moonbase_commander_v1_CommanderMessage_msg;
 #define moonbase_commander_v1_Mapping_size       166
 #define moonbase_commander_v1_ModuleDiagnostics_size 28
 #define moonbase_commander_v1_ModuleEvent_size   72
+#define moonbase_commander_v1_ModuleVersion_size 71
 #define moonbase_commander_v1_Module_size        68
 #define moonbase_commander_v1_Output_size        8
 #define moonbase_commander_v1_PairingList_size   456
@@ -2363,18 +3003,24 @@ extern const pb_msgdesc_t moonbase_commander_v1_CommanderMessage_msg;
 #define moonbase_commander_v1_ProfileInfo_size   52
 #define moonbase_commander_v1_ProfileList_size   438
 #define moonbase_commander_v1_ProfileRead_size   6
-#define moonbase_commander_v1_ProfileWrite_size  12
+#define moonbase_commander_v1_ProfileWrite_size  14
 #define moonbase_commander_v1_Profile_size       31604
+#define moonbase_commander_v1_ProjectRequest_size 4
+#define moonbase_commander_v1_ProjectStatus_size 4
+#define moonbase_commander_v1_ReleaseNote_size   428
+#define moonbase_commander_v1_ReleaseNotes_size  3466
 #define moonbase_commander_v1_Request_size       2
 #define moonbase_commander_v1_Result_size        14
 #define moonbase_commander_v1_RouteSettings_size 24
 #define moonbase_commander_v1_SessionState_size  472
-#define moonbase_commander_v1_Settings_size      72
+#define moonbase_commander_v1_Settings_size      98
 #define moonbase_commander_v1_StateUpdate_size   2304
-#define moonbase_commander_v1_TransferBegin_size 94
+#define moonbase_commander_v1_TourState_size     14
+#define moonbase_commander_v1_TransferBegin_size 100
 #define moonbase_commander_v1_TransferEnd_size   8
 #define moonbase_commander_v1_TransferProgress_size 18
 #define moonbase_commander_v1_ValueRange_size    20
+#define moonbase_commander_v1_Versions_size      1168
 #define moonbase_commander_v1_Widget_size        26
 #define moonbase_commander_v1_WifiForget_size    34
 #define moonbase_commander_v1_WifiJoin_size      100

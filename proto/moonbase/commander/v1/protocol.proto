@@ -101,6 +101,34 @@ message Identify {
   uint32 duration_ms = 2;
 }
 
+// What runs in one module. Versions as in Hello.fw_version, 0 = unknown or none.
+message ModuleVersion {
+  bytes module_uid = 1;
+  uint32 fw_version = 2;
+  // The commit of the build: its first 8 hexadecimal digits as a number, and its time (Unix, seconds).
+  fixed32 build_commit = 3;
+  uint32 build_time = 4;
+  // Built from files that differ from the commit.
+  bool build_modified = 5;
+  // The program in the other copy, if it is whole and signed.
+  uint32 previous_fw_version = 6;
+  // Number of the copy that runs, from 0. For a service report, not for a user.
+  uint32 running_copy = 7;
+  // Nothing older than this can be installed any more.
+  uint32 oldest_allowed = 8;
+  // The core works with this version of the module or a newer one. An older one is due for an update.
+  uint32 needed_fw_version = 9;
+  // Strips: the FaderBuddy behind the module. The protocol is (major << 8) | minor.
+  uint32 fader_fw_version = 10;
+  uint32 fader_protocol = 11;
+  // Core: its ESP32-C6.
+  uint32 radio_fw_version = 12;
+}
+
+message Versions {
+  repeated ModuleVersion modules = 1;
+}
+
 // ---- Handshake and results ----
 
 enum LinkMode {
@@ -142,6 +170,10 @@ enum ResultCode {
   RESULT_CODE_ON_AIR = 12;
   RESULT_CODE_FAILED = 13;
   RESULT_CODE_ABORTED = 14;
+  // Older than the oldest version that the device still takes.
+  RESULT_CODE_TOO_OLD = 15;
+  // The shop mode is on.
+  RESULT_CODE_LOCKED = 16;
 }
 
 // Answer to the frame with this envelope seq.
@@ -162,6 +194,9 @@ enum RequestKind {
   REQUEST_KIND_PAIRING_LIST = 7;
   REQUEST_KIND_DIAGNOSTICS = 8;
   REQUEST_KIND_POWER = 9;
+  REQUEST_KIND_VERSIONS = 10;
+  REQUEST_KIND_LOG = 11;
+  REQUEST_KIND_DEMO = 12;
 }
 
 // Ask the device to send the message of this kind.
@@ -546,6 +581,9 @@ message ProfileWrite {
   uint32 id = 1;
   // Revision that the host has read. Another one on the device is a conflict.
   uint32 base_revision = 2;
+  // For the project of a demo or a tour: active at once, never stored, in no list, gone with the project.
+  // `id` and `base_revision` stay 0.
+  bool temporary = 3;
 }
 
 message CameraStill {
@@ -557,6 +595,15 @@ message FirmwareImage {
   ModuleType module_type = 1;
   uint32 fw_version = 2;
   bytes signature = 3;
+  // Part of what is signed: from this version nobody goes back further than to that one.
+  uint32 oldest_allowed = 4;
+}
+
+// The content of the transfer is ReleaseNotes.
+message FirmwareNotes {
+  uint32 fw_version = 1;
+  bytes signature = 2;
+  uint32 oldest_allowed = 3;
 }
 
 message TransferBegin {
@@ -568,6 +615,7 @@ message TransferBegin {
     ProfileWrite profile = 5;
     CameraStill still = 6;
     FirmwareImage firmware = 7;
+    FirmwareNotes notes = 8;
   }
 }
 
@@ -606,6 +654,41 @@ message FirmwareStatus {
   UpdateState state = 2;
   uint32 percent = 3;
   uint32 fw_version = 4;
+}
+
+message ReleaseNote {
+  string title_pl = 1;
+  string title_en = 2;
+  string text_pl = 3;
+  string text_en = 4;
+  // The device can show this function: the topic of the tour.
+  TourTopic show = 5;
+}
+
+// Not a member of CommanderMessage: it travels as the content of a transfer.
+message ReleaseNotes {
+  uint32 fw_version = 1;
+  // Unix time in seconds
+  uint32 released = 2;
+  uint32 oldest_allowed = 3;
+  repeated ReleaseNote notes = 4;
+}
+
+// The host has a newer version. The screen of the device tells it and asks; the notes come before, as a transfer.
+message FirmwareOffer {
+  // 0 takes the offer back.
+  uint32 fw_version = 1;
+  // How long the whole update will take, and for how many modules.
+  uint32 duration_s = 2;
+  uint32 module_count = 3;
+  // Who has the file, as the user knows it.
+  string host_name = 4;
+}
+
+// What the user has chosen on the device. After `accepted` the host begins the update.
+message FirmwareAnswer {
+  uint32 fw_version = 1;
+  bool accepted = 2;
 }
 
 // ---- Power ----
@@ -673,7 +756,6 @@ enum Language {
   LANGUAGE_ENGLISH = 2;
 }
 
-// Only the fields that are present are written. The device answers with all of them.
 // What the keys of a deck do while they have no host and nobody uses them.
 enum DeckIdle {
   DECK_IDLE_UNSPECIFIED = 0;
@@ -682,6 +764,31 @@ enum DeckIdle {
   DECK_IDLE_BRIGHT = 3;
 }
 
+enum StartStyle {
+  START_STYLE_UNSPECIFIED = 0;
+  START_STYLE_DEFAULT = 1;
+  START_STYLE_SUNRISE = 2;
+  START_STYLE_TELEMETRY = 3;
+}
+
+enum DeckStart {
+  DECK_START_UNSPECIFIED = 0;
+  // Default: sign, sunrise: wordmark, telemetry: tests
+  DECK_START_AS_CORE = 1;
+  DECK_START_SIGN = 2;
+  DECK_START_WORDMARK = 3;
+  DECK_START_TESTS = 4;
+}
+
+enum StartSound {
+  START_SOUND_UNSPECIFIED = 0;
+  START_SOUND_OFF = 1;
+  START_SOUND_SIGNAL = 2;
+  START_SOUND_PULSE = 3;
+  START_SOUND_ORBIT = 4;
+}
+
+// Only the fields that are present are written. The device answers with all of them.
 message Settings {
   optional uint32 brightness_percent = 1;
   optional bool brightness_auto = 2;
@@ -699,14 +806,127 @@ message Settings {
   optional bool deck_shows_percent = 12;
   optional bool deck_shows_time = 13;
   optional bool deck_shows_speed = 14;
+  optional StartStyle start_style = 15;
+  optional DeckStart deck_start = 16;
+  // The faders go up and down once after the start, with full power only.
+  optional bool fader_sweep = 17;
+  // The device plays a sound that is written here.
+  optional StartSound start_sound = 18;
+  // The device starts in the shop mode. Needs the exit code, so NOT_ALLOWED before it is set.
+  optional bool shop_at_power_on = 19;
+  // What a demo plays when the keys start it, and whether the speaker takes part.
+  optional DemoContent demo_content = 20;
+  optional bool demo_sound = 21;
+  // The tour of the first start and the cards of new modules.
+  optional bool hints = 22;
+  optional bool reduce_motion = 23;
 }
 
 message FaderCalibrate {
   ControlRef control = 1;
 }
 
+// Erases what is chosen and restarts. Nothing chosen: BAD_VALUE. The program and the UID stay.
 message FactoryReset {
-  bool keep_pairings = 1;
+  reserved 1;
+  bool settings = 2;
+  // All except the one of the factory, with the files of the keys
+  bool profiles = 3;
+  // With the shop mode and its codes
+  bool pairings = 4;
+}
+
+// ---- Demo, shop mode and tour ----
+
+enum DemoContent {
+  DEMO_CONTENT_UNSPECIFIED = 0;
+  DEMO_CONTENT_SHOW = 1;
+  DEMO_CONTENT_PLAYGROUND = 2;
+  DEMO_CONTENT_GUIDE = 3;
+  // Needs a project of the host.
+  DEMO_CONTENT_SESSION = 4;
+}
+
+enum DemoScene {
+  DEMO_SCENE_UNSPECIFIED = 0;
+  DEMO_SCENE_BREATH = 1;
+  DEMO_SCENE_WAVE = 2;
+  DEMO_SCENE_MIRROR = 3;
+  DEMO_SCENE_CHASE = 4;
+  DEMO_SCENE_MIX = 5;
+}
+
+message DemoStart {
+  DemoContent content = 1;
+  bool sound = 2;
+  // Locks the settings, pairings and profiles. Needs the exit code, which is set on the device only.
+  bool shop_mode = 3;
+}
+
+message DemoStop {}
+
+// Sent when it changes, and after the handshake.
+message DemoState {
+  // DEMO_CONTENT_UNSPECIFIED: no demo runs.
+  DemoContent content = 1;
+  // Of the show
+  DemoScene scene = 2;
+  // Of the guide, from 1
+  uint32 step = 3;
+  bool sound = 4;
+  bool shop_mode = 5;
+  bool shop_code_set = 6;
+}
+
+enum TourTopic {
+  TOUR_TOPIC_UNSPECIFIED = 0;
+  TOUR_TOPIC_WELCOME = 1;
+  TOUR_TOPIC_TABS = 2;
+  TOUR_TOPIC_STATUS_BAR = 3;
+  TOUR_TOPIC_CORE_KEYS = 4;
+  TOUR_TOPIC_FADER = 5;
+  TOUR_TOPIC_KNOB = 6;
+  TOUR_TOPIC_DECK = 7;
+  TOUR_TOPIC_ENCODER_DECK = 8;
+  TOUR_TOPIC_LIVE_SCENE = 9;
+  TOUR_TOPIC_LIVE_MIX = 10;
+  TOUR_TOPIC_LINK = 11;
+  TOUR_TOPIC_END = 12;
+}
+
+// Sent when it changes, and after the handshake.
+message TourState {
+  // TOUR_TOPIC_UNSPECIFIED: no tour runs.
+  TourTopic topic = 1;
+  // Place in this tour, from 1, and its length: they depend on the modules and on the host.
+  uint32 step = 2;
+  uint32 steps = 3;
+}
+
+enum ProjectKind {
+  PROJECT_KIND_UNSPECIFIED = 0;
+  PROJECT_KIND_DEMO = 1;
+  PROJECT_KIND_TOUR = 2;
+}
+
+// The device asks the host to put the project of the user aside and to open its own one, or to end that.
+message ProjectRequest {
+  ProjectKind kind = 1;
+  bool open = 2;
+}
+
+enum ProjectPhase {
+  PROJECT_PHASE_UNSPECIFIED = 0;
+  PROJECT_PHASE_OPENING = 1;
+  PROJECT_PHASE_READY = 2;
+  // The project and the profile of the user are back.
+  PROJECT_PHASE_CLOSED = 3;
+  PROJECT_PHASE_REFUSED = 4;
+}
+
+message ProjectStatus {
+  ProjectKind kind = 1;
+  ProjectPhase phase = 2;
 }
 
 // ---- Wi-Fi and pairing ----
@@ -808,6 +1028,42 @@ message Diagnostics {
   repeated ModuleDiagnostics modules = 6;
 }
 
+enum RestartReason {
+  RESTART_REASON_UNSPECIFIED = 0;
+  RESTART_REASON_POWER = 1;
+  RESTART_REASON_USER = 2;
+  RESTART_REASON_UPDATE = 3;
+  RESTART_REASON_ROLLBACK = 4;
+  RESTART_REASON_FAULT = 5;
+  RESTART_REASON_WATCHDOG = 6;
+  RESTART_REASON_BROWNOUT = 7;
+}
+
+enum StartTest {
+  START_TEST_UNSPECIFIED = 0;
+  START_TEST_SCREEN = 1;
+  START_TEST_TOUCH = 2;
+  START_TEST_BUS = 3;
+  START_TEST_RADIO = 4;
+  START_TEST_POWER = 5;
+  START_TEST_MEMORY = 6;
+  START_TEST_SOFTWARE = 7;
+  START_TEST_MODULES = 8;
+}
+
+// For a service report. Times are Unix seconds, 0 = the device did not know the time or it never happened.
+message DeviceLog {
+  uint32 uptime_s = 1;
+  RestartReason last_restart = 2;
+  uint32 last_restart_time = 3;
+  uint32 restarts_after_fault = 4;
+  StartTest last_failed_test = 5;
+  uint32 last_failed_test_time = 6;
+  uint32 rollbacks = 7;
+  uint32 hardware_test_time = 8;
+  uint32 hardware_test_warnings = 9;
+}
+
 // The receiver sends the same number back. Measures the latency of the link.
 message Ping {
   uint32 number = 1;
@@ -836,6 +1092,7 @@ message CommanderMessage {
     Inventory inventory = 30;
     ModuleEvent module_event = 31;
     Identify identify = 32;
+    Versions versions = 33;
 
     ProfileList profile_list = 40;
     ProfileRead profile_read = 41;
@@ -850,6 +1107,8 @@ message CommanderMessage {
 
     FirmwareInstall firmware_install = 60;
     FirmwareStatus firmware_status = 61;
+    FirmwareOffer firmware_offer = 62;
+    FirmwareAnswer firmware_answer = 63;
 
     PowerStatus power_status = 70;
     BatteryStatus battery_status = 71;
@@ -870,5 +1129,13 @@ message CommanderMessage {
     PairingRemove pairing_remove = 103;
 
     Diagnostics diagnostics = 110;
+    DeviceLog device_log = 111;
+
+    DemoStart demo_start = 120;
+    DemoStop demo_stop = 121;
+    DemoState demo_state = 122;
+    TourState tour_state = 123;
+    ProjectRequest project_request = 124;
+    ProjectStatus project_status = 125;
   }
 }

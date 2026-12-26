@@ -44,3 +44,16 @@ pairing_list
 pairing_remove
 diagnostics
 settings_deck
+versions
+settings_start
+transfer_notes
+transfer_temporary_profile
+firmware_offer
+firmware_answer
+demo_start
+demo_stop
+demo_state
+tour_state
+project_request
+project_status
+device_log

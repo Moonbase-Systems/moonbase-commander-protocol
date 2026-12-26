@@ -134,6 +134,11 @@ static void check_fields(void) {
         fail("settings of the deck");
     }
     free(frame);
+    if (!open_message("versions", &frame, &body, &len, &flags, &seq) || g_message.body.versions.modules_count != 2 ||
+        g_message.body.versions.modules[0].build_commit != 0xa3f91c2b || g_message.body.versions.modules[1].fader_protocol != 0x0600) {
+        fail("versions");
+    }
+    free(frame);
     if (!open_message("hello_unknown_field", &frame, &body, &len, &flags, &seq) ||
         g_message.which_body != moonbase_commander_v1_CommanderMessage_hello_tag ||
         strcmp(g_message.body.hello.name, "Commander") != 0) {
@@ -367,12 +372,12 @@ static void check_update(void) {
         fail("update file");
         return;
     }
-    mb_update_header(header, moonbase_commander_v1_ModuleType_MODULE_TYPE_STRIP_MASTER, 0x000300, 300);
+    mb_update_header(header, moonbase_commander_v1_ModuleType_MODULE_TYPE_STRIP_MASTER, 0x000300, 300, 0x000200);
     const size_t second = MB_UPDATE_HEADER_SIZE + MB_UPDATE_SIGNATURE_SIZE + 300;
-    if (length != second + MB_UPDATE_HEADER_SIZE + MB_UPDATE_SIGNATURE_SIZE + 1000 || memcmp(set, header, sizeof header) != 0) {
+    if (length <= second + MB_UPDATE_HEADER_SIZE + MB_UPDATE_SIGNATURE_SIZE + 1000 || memcmp(set, header, sizeof header) != 0) {
         fail("update header");
     }
-    mb_update_header(header, moonbase_commander_v1_ModuleType_MODULE_TYPE_CORE, 0x010200, 1000);
+    mb_update_header(header, moonbase_commander_v1_ModuleType_MODULE_TYPE_CORE, 0x010200, 1000, 0x010000);
     if (memcmp(set + second, header, sizeof header) != 0) {
         fail("second update header");
     }

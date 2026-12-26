@@ -6,8 +6,11 @@ import {
   ChargeSpeed,
   CommanderMessageSchema,
   ControlKind,
-  DeckIdle,
   Curve,
+  DeckIdle,
+  DeckStart,
+  DemoContent,
+  DemoScene,
   DirectorMode,
   Edge,
   FaceKind,
@@ -26,12 +29,19 @@ import {
   PortKind,
   PowerState,
   ProfileSchema,
+  ProjectKind,
+  ProjectPhase,
   RequestKind,
+  RestartReason,
   ResultCode,
   RingStyle,
   Role,
   SessionLayout,
+  StartSound,
+  StartStyle,
+  StartTest,
   Theme,
+  TourTopic,
   UpdateState,
   WidgetKind,
 } from "./gen/protocol_pb.js";
@@ -286,6 +296,7 @@ const bodies: Array<[string, Body]> = [
             moduleType: ModuleType.STRIP_CHANNEL,
             fwVersion: 0x00020001,
             signature: Uint8Array.from({ length: 64 }, (_, index) => index),
+            oldestAllowed: 0x00020000,
           },
         },
       },
@@ -340,7 +351,7 @@ const bodies: Array<[string, Body]> = [
   // sounds is false on purpose: a present field with the default value must reach the wire.
   ["settings", { case: "settings", value: { brightnessPercent: 70, sounds: false, language: Language.POLISH, theme: Theme.HOST } }],
   ["fader_calibrate", { case: "faderCalibrate", value: { control: fader } }],
-  ["factory_reset", { case: "factoryReset", value: { keepPairings: true } }],
+  ["factory_reset", { case: "factoryReset", value: { settings: true, profiles: true } }],
   [
     "wifi_scan",
     { case: "wifiScan", value: { networks: [{ ssid: "Studio", rssiDbm: -61, secured: true, saved: true }] } },
@@ -393,6 +404,118 @@ const bodies: Array<[string, Body]> = [
     {
       case: "settings",
       value: { deckIdle: DeckIdle.DIM, deckIdleMinutes: 0, deckShowsPercent: true, deckShowsTime: false, deckShowsSpeed: true },
+    },
+  ],
+  [
+    "versions",
+    {
+      case: "versions",
+      value: {
+        modules: [
+          {
+            moduleUid: core,
+            fwVersion: 0x00010400,
+            buildCommit: 0xa3f91c2b,
+            buildTime: 1798070400,
+            previousFwVersion: 0x00010302,
+            runningCopy: 1,
+            oldestAllowed: 0x00010300,
+            radioFwVersion: 0x00020301,
+          },
+          {
+            moduleUid: strip,
+            fwVersion: 0x00010302,
+            buildCommit: 0x77c0e1b4,
+            buildTime: 1796428800,
+            buildModified: true,
+            neededFwVersion: 0x00010400,
+            faderFwVersion: 0x00020100,
+            faderProtocol: 0x0600,
+          },
+        ],
+      },
+    },
+  ],
+  [
+    "settings_start",
+    {
+      case: "settings",
+      value: {
+        startStyle: StartStyle.TELEMETRY,
+        deckStart: DeckStart.AS_CORE,
+        faderSweep: false,
+        startSound: StartSound.PULSE,
+        shopAtPowerOn: false,
+        demoContent: DemoContent.GUIDE,
+        demoSound: true,
+        hints: false,
+        reduceMotion: true,
+      },
+    },
+  ],
+  [
+    "transfer_notes",
+    {
+      case: "transferBegin",
+      value: {
+        transferId: 9,
+        totalLength: 412,
+        crc32: 0x89abcdef,
+        content: {
+          case: "notes",
+          value: {
+            fwVersion: 0x00010500,
+            oldestAllowed: 0x00010400,
+            signature: Uint8Array.from({ length: 64 }, (_, index) => 64 - index),
+          },
+        },
+      },
+    },
+  ],
+  [
+    "transfer_temporary_profile",
+    {
+      case: "transferBegin",
+      value: {
+        transferId: 11,
+        totalLength: profileContent().length,
+        crc32: crc32(profileContent()),
+        content: { case: "profile", value: { temporary: true } },
+      },
+    },
+  ],
+  [
+    "firmware_offer",
+    { case: "firmwareOffer", value: { fwVersion: 0x00010500, durationS: 240, moduleCount: 7, hostName: "Studio" } },
+  ],
+  ["firmware_answer", { case: "firmwareAnswer", value: { fwVersion: 0x00010500, accepted: true } }],
+  ["demo_start", { case: "demoStart", value: { content: DemoContent.SHOW, sound: true, shopMode: true } }],
+  ["demo_stop", { case: "demoStop", value: {} }],
+  [
+    "demo_state",
+    {
+      case: "demoState",
+      value: { content: DemoContent.SHOW, scene: DemoScene.WAVE, sound: true, shopMode: true, shopCodeSet: true },
+    },
+  ],
+  ["tour_state", { case: "tourState", value: { topic: TourTopic.LIVE_SCENE, step: 8, steps: 9 } }],
+  ["project_request", { case: "projectRequest", value: { kind: ProjectKind.TOUR, open: true } }],
+  ["project_status", { case: "projectStatus", value: { kind: ProjectKind.TOUR, phase: ProjectPhase.READY } }],
+  [
+    "device_log",
+    {
+      case: "deviceLog",
+      value: {
+        uptimeS: 11520,
+        lastRestart: RestartReason.UPDATE,
+        lastRestartTime: 1798070400,
+        restartsAfterFault: 1,
+        lastFailedTest: StartTest.RADIO,
+        lastFailedTestTime: 1797033600,
+        rollbacks: 1,
+        hardwareTestTime: 1798074000,
+        hardwareTestWarnings: 1,
+      },
     },
   ],
 ];

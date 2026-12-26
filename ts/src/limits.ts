@@ -18,6 +18,10 @@ export const LIMITS = {
   deviceName: 32,
   ssid: 32,
   password: 64,
+  releaseNotes: 8,
+  releaseNoteTitle: 48,
+  releaseNoteText: 160,
+  hostName: 32,
 } as const;
 
 const encoder = new TextEncoder();

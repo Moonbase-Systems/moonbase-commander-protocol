@@ -21,6 +21,12 @@ PB_BIND(moonbase_commander_v1_ModuleEvent, moonbase_commander_v1_ModuleEvent, AU
 PB_BIND(moonbase_commander_v1_Identify, moonbase_commander_v1_Identify, AUTO)
 
 
+PB_BIND(moonbase_commander_v1_ModuleVersion, moonbase_commander_v1_ModuleVersion, AUTO)
+
+
+PB_BIND(moonbase_commander_v1_Versions, moonbase_commander_v1_Versions, 2)
+
+
 PB_BIND(moonbase_commander_v1_Hello, moonbase_commander_v1_Hello, AUTO)
 
 
@@ -129,6 +135,9 @@ PB_BIND(moonbase_commander_v1_CameraStill, moonbase_commander_v1_CameraStill, AU
 PB_BIND(moonbase_commander_v1_FirmwareImage, moonbase_commander_v1_FirmwareImage, AUTO)
 
 
+PB_BIND(moonbase_commander_v1_FirmwareNotes, moonbase_commander_v1_FirmwareNotes, AUTO)
+
+
 PB_BIND(moonbase_commander_v1_TransferBegin, moonbase_commander_v1_TransferBegin, AUTO)
 
 
@@ -142,6 +151,18 @@ PB_BIND(moonbase_commander_v1_FirmwareInstall, moonbase_commander_v1_FirmwareIns
 
 
 PB_BIND(moonbase_commander_v1_FirmwareStatus, moonbase_commander_v1_FirmwareStatus, AUTO)
+
+
+PB_BIND(moonbase_commander_v1_ReleaseNote, moonbase_commander_v1_ReleaseNote, 2)
+
+
+PB_BIND(moonbase_commander_v1_ReleaseNotes, moonbase_commander_v1_ReleaseNotes, 2)
+
+
+PB_BIND(moonbase_commander_v1_FirmwareOffer, moonbase_commander_v1_FirmwareOffer, AUTO)
+
+
+PB_BIND(moonbase_commander_v1_FirmwareAnswer, moonbase_commander_v1_FirmwareAnswer, AUTO)
 
 
 PB_BIND(moonbase_commander_v1_PowerContract, moonbase_commander_v1_PowerContract, AUTO)
@@ -163,6 +184,24 @@ PB_BIND(moonbase_commander_v1_FaderCalibrate, moonbase_commander_v1_FaderCalibra
 
 
 PB_BIND(moonbase_commander_v1_FactoryReset, moonbase_commander_v1_FactoryReset, AUTO)
+
+
+PB_BIND(moonbase_commander_v1_DemoStart, moonbase_commander_v1_DemoStart, AUTO)
+
+
+PB_BIND(moonbase_commander_v1_DemoStop, moonbase_commander_v1_DemoStop, AUTO)
+
+
+PB_BIND(moonbase_commander_v1_DemoState, moonbase_commander_v1_DemoState, AUTO)
+
+
+PB_BIND(moonbase_commander_v1_TourState, moonbase_commander_v1_TourState, AUTO)
+
+
+PB_BIND(moonbase_commander_v1_ProjectRequest, moonbase_commander_v1_ProjectRequest, AUTO)
+
+
+PB_BIND(moonbase_commander_v1_ProjectStatus, moonbase_commander_v1_ProjectStatus, AUTO)
 
 
 PB_BIND(moonbase_commander_v1_WifiNetwork, moonbase_commander_v1_WifiNetwork, AUTO)
@@ -204,10 +243,33 @@ PB_BIND(moonbase_commander_v1_ModuleDiagnostics, moonbase_commander_v1_ModuleDia
 PB_BIND(moonbase_commander_v1_Diagnostics, moonbase_commander_v1_Diagnostics, 2)
 
 
+PB_BIND(moonbase_commander_v1_DeviceLog, moonbase_commander_v1_DeviceLog, AUTO)
+
+
 PB_BIND(moonbase_commander_v1_Ping, moonbase_commander_v1_Ping, AUTO)
 
 
 PB_BIND(moonbase_commander_v1_CommanderMessage, moonbase_commander_v1_CommanderMessage, 2)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

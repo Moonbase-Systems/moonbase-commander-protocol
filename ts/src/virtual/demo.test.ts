@@ -1,0 +1,168 @@
+import { create, toBinary } from "@bufbuild/protobuf";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  ControlKind,
+  DemoContent,
+  DemoScene,
+  LinkError,
+  ModuleType,
+  OutputState,
+  ProfileSchema,
+  ProjectKind,
+  ProjectPhase,
+  PROTOCOL_VERSION,
+  ResultCode,
+  TourTopic,
+  type CommanderMessage,
+  type MessageCase,
+  type MessageValue,
+} from "../index.js";
+import { VirtualCommander } from "./device.js";
+import { virtualModule, virtualUid } from "./kit.js";
+import { VirtualWire } from "./wire.js";
+
+beforeEach(() => void vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"] }));
+afterEach(() => void vi.useRealTimers());
+
+const later = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
+const key = { moduleUid: virtualUid(1), kind: ControlKind.KEY, index: 0 };
+
+async function code(result: Promise<unknown>): Promise<ResultCode> {
+  const settled = result.then(
+    (value) => (typeof value === "number" ? (value as ResultCode) : ResultCode.OK),
+    (error: unknown) => {
+      if (error instanceof LinkError && error.reason === "refused") {
+        return error.code;
+      }
+      throw error;
+    },
+  );
+  void settled.catch(() => {});
+  // SHA-256 of the device runs outside of the fake clock.
+  for (let turn = 0; turn < 20; turn++) {
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+  return settled;
+}
+
+async function connected(device = new VirtualCommander()) {
+  const seen: CommanderMessage[] = [];
+  const wire: VirtualWire = new VirtualWire(device, {
+    onMessage: (message) => {
+      seen.push(message);
+      if (message.body.case === "hello") {
+        wire.host.send({ case: "helloAck", value: { protocolVersion: PROTOCOL_VERSION, accepted: true } });
+      }
+    },
+  });
+  await later();
+  const all = <Case extends MessageCase>(name: Case) =>
+    seen.filter(({ body }) => body.case === name).map(({ body }) => body.value as MessageValue<Case>);
+  const { host } = wire;
+  const start = (content: DemoContent, shopMode = false) =>
+    code(host.command({ case: "demoStart", value: { content, sound: true, shopMode } }));
+  const stream = async (state: OutputState) => {
+    host.send({ case: "sessionState", value: { stream: { state } } });
+    await later();
+  };
+  return { device, wire, host, start, stream, all, last: <Case extends MessageCase>(name: Case) => all(name).at(-1) };
+}
+
+describe("the demo", () => {
+  it("plays its scenes, tells the host what the faders show, and gives the controls to a hand", async () => {
+    const { device, start, all, last } = await connected();
+    expect(last("demoState")).toMatchObject({ content: DemoContent.UNSPECIFIED });
+    expect(await start(DemoContent.SHOW)).toBe(ResultCode.OK);
+    await later(20_000);
+    expect(last("demoState")).toMatchObject({ content: DemoContent.SHOW, scene: DemoScene.WAVE });
+    expect(last("stateUpdate")?.controls).toHaveLength(5);
+    device.pressKey(key);
+    await later();
+    expect(last("demoState")).toMatchObject({ content: DemoContent.PLAYGROUND, scene: DemoScene.UNSPECIFIED });
+    expect(all("keyEvent")).toEqual([]);
+  });
+
+  it("needs a module to play with, and no stream", async () => {
+    const { start, stream, last } = await connected(new VirtualCommander({ modules: [virtualModule(ModuleType.CORE, 1)] }));
+    expect(await start(DemoContent.PLAYGROUND)).toBe(ResultCode.NOT_FOUND);
+    expect(await start(DemoContent.GUIDE)).toBe(ResultCode.OK);
+    await stream(OutputState.LIVE);
+    expect(last("demoState")).toMatchObject({ content: DemoContent.UNSPECIFIED });
+    expect(await start(DemoContent.GUIDE)).toBe(ResultCode.ON_AIR);
+  });
+
+  it("steers a project of the host with a profile that is never stored", async () => {
+    const { device, host, start, all, last } = await connected();
+    const profile = toBinary(ProfileSchema, create(ProfileSchema, { name: "Demo", keyPages: 1 }));
+    const send = () => code(host.transfer({ case: "profile", value: { temporary: true } }, profile).done);
+    expect(await send()).toBe(ResultCode.NOT_ALLOWED);
+    expect(await start(DemoContent.SESSION)).toBe(ResultCode.OK);
+    expect(last("projectRequest")).toMatchObject({ kind: ProjectKind.DEMO, open: true });
+    expect(await send()).toBe(ResultCode.OK);
+    expect(device.profile?.name).toBe("Demo");
+    device.pressKey(key);
+    await later();
+    expect(all("keyEvent")).toHaveLength(1);
+    expect(await code(host.command({ case: "demoStop", value: {} }))).toBe(ResultCode.OK);
+    expect(last("projectRequest")).toMatchObject({ kind: ProjectKind.DEMO, open: false });
+    expect(device.profile?.name).not.toBe("Demo");
+    expect(last("profileList")?.profiles).toHaveLength(1);
+  });
+
+  it("ends when the host has no project for it", async () => {
+    const { host, start, last } = await connected();
+    await start(DemoContent.SESSION);
+    host.send({ case: "projectStatus", value: { kind: ProjectKind.DEMO, phase: ProjectPhase.REFUSED } });
+    await later();
+    expect(last("demoState")).toMatchObject({ content: DemoContent.UNSPECIFIED });
+  });
+});
+
+describe("the shop mode", () => {
+  it("needs an exit code, and then refuses the host", async () => {
+    const { device, host, start } = await connected();
+    expect(await start(DemoContent.SHOW, true)).toBe(ResultCode.NOT_ALLOWED);
+    device.demo.shopCodeSet = true;
+    expect(await start(DemoContent.SHOW, true)).toBe(ResultCode.OK);
+    expect(await code(host.command({ case: "settings", value: { sounds: true } }))).toBe(ResultCode.LOCKED);
+    expect(await code(host.command({ case: "factoryReset", value: { pairings: true } }))).toBe(ResultCode.LOCKED);
+    expect(await code(host.command({ case: "demoStop", value: {} }))).toBe(ResultCode.LOCKED);
+    const image = { case: "firmware" as const, value: { moduleType: ModuleType.CORE, fwVersion: 0x000300 } };
+    expect(await code(host.transfer(image, new Uint8Array(10)).done)).toBe(ResultCode.LOCKED);
+  });
+
+  it("stays locked through a stream and goes on after it", async () => {
+    const { device, start, stream, last } = await connected();
+    device.demo.shopCodeSet = true;
+    await start(DemoContent.SHOW, true);
+    await stream(OutputState.LIVE);
+    expect(last("demoState")).toMatchObject({ content: DemoContent.UNSPECIFIED, shopMode: true });
+    await stream(OutputState.IDLE);
+    expect(last("demoState")).toMatchObject({ content: DemoContent.SHOW, shopMode: true });
+  });
+
+  it("shows something else when the host of the session is gone", async () => {
+    const { device, wire, start } = await connected();
+    device.demo.shopCodeSet = true;
+    await start(DemoContent.SESSION, true);
+    wire.unplug();
+    expect(device.demo).toMatchObject({ content: DemoContent.SHOW, shopMode: true });
+  });
+});
+
+describe("the tour", () => {
+  it("asks for a project only for the steps in Studio", async () => {
+    const { device, last, all } = await connected();
+    device.demo.showTour(TourTopic.FADER, 5, 9);
+    await later();
+    expect(last("tourState")).toMatchObject({ topic: TourTopic.FADER, step: 5, steps: 9 });
+    expect(all("projectRequest")).toEqual([]);
+    device.demo.showTour(TourTopic.LIVE_SCENE, 8, 9);
+    await later();
+    expect(last("projectRequest")).toMatchObject({ kind: ProjectKind.TOUR, open: true });
+    device.demo.endTour();
+    await later();
+    expect(last("projectRequest")).toMatchObject({ kind: ProjectKind.TOUR, open: false });
+    expect(last("tourState")).toMatchObject({ topic: TourTopic.UNSPECIFIED });
+  });
+});
