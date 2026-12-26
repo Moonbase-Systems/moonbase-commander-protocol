@@ -2484,21 +2484,12 @@ const Settings$json = {
       '17': true
     },
     {
-      '1': 'shop_at_power_on',
-      '3': 19,
-      '4': 1,
-      '5': 8,
-      '9': 18,
-      '10': 'shopAtPowerOn',
-      '17': true
-    },
-    {
       '1': 'demo_content',
       '3': 20,
       '4': 1,
       '5': 14,
       '6': '.moonbase.commander.v1.DemoContent',
-      '9': 19,
+      '9': 18,
       '10': 'demoContent',
       '17': true
     },
@@ -2507,17 +2498,17 @@ const Settings$json = {
       '3': 21,
       '4': 1,
       '5': 8,
-      '9': 20,
+      '9': 19,
       '10': 'demoSound',
       '17': true
     },
-    {'1': 'hints', '3': 22, '4': 1, '5': 8, '9': 21, '10': 'hints', '17': true},
+    {'1': 'hints', '3': 22, '4': 1, '5': 8, '9': 20, '10': 'hints', '17': true},
     {
       '1': 'reduce_motion',
       '3': 23,
       '4': 1,
       '5': 8,
-      '9': 22,
+      '9': 21,
       '10': 'reduceMotion',
       '17': true
     },
@@ -2541,11 +2532,13 @@ const Settings$json = {
     {'1': '_deck_start'},
     {'1': '_fader_sweep'},
     {'1': '_start_sound'},
-    {'1': '_shop_at_power_on'},
     {'1': '_demo_content'},
     {'1': '_demo_sound'},
     {'1': '_hints'},
     {'1': '_reduce_motion'},
+  ],
+  '9': [
+    {'1': 19, '2': 20},
   ],
 };
 
@@ -2568,18 +2561,17 @@ final $typed_data.Uint8List settingsDescriptor = $convert.base64Decode(
     'RAoKZGVja19zdGFydBgQIAEoDjIgLm1vb25iYXNlLmNvbW1hbmRlci52MS5EZWNrU3RhcnRID1'
     'IJZGVja1N0YXJ0iAEBEiQKC2ZhZGVyX3N3ZWVwGBEgASgISBBSCmZhZGVyU3dlZXCIAQESRwoL'
     'c3RhcnRfc291bmQYEiABKA4yIS5tb29uYmFzZS5jb21tYW5kZXIudjEuU3RhcnRTb3VuZEgRUg'
-    'pzdGFydFNvdW5kiAEBEiwKEHNob3BfYXRfcG93ZXJfb24YEyABKAhIElINc2hvcEF0UG93ZXJP'
-    'bogBARJKCgxkZW1vX2NvbnRlbnQYFCABKA4yIi5tb29uYmFzZS5jb21tYW5kZXIudjEuRGVtb0'
-    'NvbnRlbnRIE1ILZGVtb0NvbnRlbnSIAQESIgoKZGVtb19zb3VuZBgVIAEoCEgUUglkZW1vU291'
-    'bmSIAQESGQoFaGludHMYFiABKAhIFVIFaGludHOIAQESKAoNcmVkdWNlX21vdGlvbhgXIAEoCE'
-    'gWUgxyZWR1Y2VNb3Rpb26IAQFCFQoTX2JyaWdodG5lc3NfcGVyY2VudEISChBfYnJpZ2h0bmVz'
-    'c19hdXRvQgkKB19zb3VuZHNCCwoJX2xhbmd1YWdlQhMKEV9kZWNrX2Z1bGxfY2hhcmdlQhUKE1'
-    '9kZWNrX3NsZWVwX21pbnV0ZXNCEwoRX3Jhd19tZWFzdXJlbWVudHNCDgoMX2RldmljZV9uYW1l'
-    'QggKBl90aGVtZUIMCgpfZGVja19pZGxlQhQKEl9kZWNrX2lkbGVfbWludXRlc0IVChNfZGVja1'
-    '9zaG93c19wZXJjZW50QhIKEF9kZWNrX3Nob3dzX3RpbWVCEwoRX2RlY2tfc2hvd3Nfc3BlZWRC'
-    'DgoMX3N0YXJ0X3N0eWxlQg0KC19kZWNrX3N0YXJ0Qg4KDF9mYWRlcl9zd2VlcEIOCgxfc3Rhcn'
-    'Rfc291bmRCEwoRX3Nob3BfYXRfcG93ZXJfb25CDwoNX2RlbW9fY29udGVudEINCgtfZGVtb19z'
-    'b3VuZEIICgZfaGludHNCEAoOX3JlZHVjZV9tb3Rpb24=');
+    'pzdGFydFNvdW5kiAEBEkoKDGRlbW9fY29udGVudBgUIAEoDjIiLm1vb25iYXNlLmNvbW1hbmRl'
+    'ci52MS5EZW1vQ29udGVudEgSUgtkZW1vQ29udGVudIgBARIiCgpkZW1vX3NvdW5kGBUgASgISB'
+    'NSCWRlbW9Tb3VuZIgBARIZCgVoaW50cxgWIAEoCEgUUgVoaW50c4gBARIoCg1yZWR1Y2VfbW90'
+    'aW9uGBcgASgISBVSDHJlZHVjZU1vdGlvbogBAUIVChNfYnJpZ2h0bmVzc19wZXJjZW50QhIKEF'
+    '9icmlnaHRuZXNzX2F1dG9CCQoHX3NvdW5kc0ILCglfbGFuZ3VhZ2VCEwoRX2RlY2tfZnVsbF9j'
+    'aGFyZ2VCFQoTX2RlY2tfc2xlZXBfbWludXRlc0ITChFfcmF3X21lYXN1cmVtZW50c0IOCgxfZG'
+    'V2aWNlX25hbWVCCAoGX3RoZW1lQgwKCl9kZWNrX2lkbGVCFAoSX2RlY2tfaWRsZV9taW51dGVz'
+    'QhUKE19kZWNrX3Nob3dzX3BlcmNlbnRCEgoQX2RlY2tfc2hvd3NfdGltZUITChFfZGVja19zaG'
+    '93c19zcGVlZEIOCgxfc3RhcnRfc3R5bGVCDQoLX2RlY2tfc3RhcnRCDgoMX2ZhZGVyX3N3ZWVw'
+    'Qg4KDF9zdGFydF9zb3VuZEIPCg1fZGVtb19jb250ZW50Qg0KC19kZW1vX3NvdW5kQggKBl9oaW'
+    '50c0IQCg5fcmVkdWNlX21vdGlvbkoECBMQFA==');
 
 @$core.Deprecated('Use faderCalibrateDescriptor instead')
 const FaderCalibrate$json = {

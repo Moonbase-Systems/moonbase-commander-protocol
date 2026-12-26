@@ -445,7 +445,6 @@ const bodies: Array<[string, Body]> = [
         deckStart: DeckStart.AS_CORE,
         faderSweep: false,
         startSound: StartSound.PULSE,
-        shopAtPowerOn: false,
         demoContent: DemoContent.GUIDE,
         demoSound: true,
         hints: false,

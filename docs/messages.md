@@ -94,7 +94,7 @@ Obraz idzie transferem z `FirmwareImage`. `FirmwareInstall` wgrywa go do wskazan
 - `Settings.theme`: motyw ekranu 7" i twarzy klawiszy. Ciemny (domyślny), jasny albo `THEME_HOST`, czyli jak w Studio. Studio podaje swój motyw w `SessionState.host_theme`, w pierwszym stanie po połączeniu i po każdej zmianie. Bez łącza zostaje ostatnio użyty.
 - `Settings.deck_idle`: co robią klawisze decka, który nie ma hosta i nikt go nie używa przez `deck_idle_minutes` minut: gasną (domyślnie, po 2 minutach), przygasają albo świecą dalej. Klawisz, zmiana zasilania i host przywracają jasność. `deck_shows_percent`, `deck_shows_time` i `deck_shows_speed` wybierają, co taki deck pokazuje obok stanu ogniwa: procent, szacowany czas i klasę szybkości ładowania.
 - `Settings.start_style`, `deck_start`, `fader_sweep`, `start_sound`, `reduce_motion`: wygląd i dźwięk startu. Zapisany `start_sound` urządzenie od razu odtwarza, jeśli dźwięki są włączone.
-- `Settings.hints`: samouczek przy pierwszym uruchomieniu i karty nowych modułów. `demo_content` i `demo_sound`: co włącza skrót na klawiszach. `shop_at_power_on`: opis w rozdziale o demo.
+- `Settings.hints`: samouczek przy pierwszym uruchomieniu i karty nowych modułów. `demo_content` i `demo_sound`: co włącza skrót na klawiszach.
 - `FaderCalibrate`.
 - `FactoryReset`: trzy zakresy do wyboru, ustawienia, profile (poza fabrycznym, razem z plikami klawiszy) i parowania razem z trybem sklepowym i jego kodami. Bez żadnego zakresu `BAD_VALUE`. Potem urządzenie startuje od nowa. Program i UID zostają.
 - `WifiScan`, `WifiJoin`, `WifiForget`, `WifiStatus`, `RouteSettings`. `WifiJoin` niesie hasło, więc jest dozwolone tylko po kablu i w sesji szyfrowanej. Urządzenie nigdy nie odsyła hasła.
@@ -110,8 +110,9 @@ Obraz idzie transferem z `FirmwareImage`. `FirmwareInstall` wgrywa go do wskazan
 | `NOT_FOUND` | pokaz albo plac zabaw, a przy `core` nie ma modułów |
 | `NOT_ALLOWED` | tryb sklepowy bez ustawionego kodu wyjścia |
 | `LOCKED` | tryb sklepowy już działa |
+| `BUSY` | urządzenie jest w trakcie startu, konfiguracji albo aktualizacji |
 
-W czasie demo urządzenie nie wysyła zdarzeń swoich elementów, więc nic nie zmienia sesji hosta. Wysyła za to `StateUpdate` z tym, co pokazują fadery, pierścienie i klawisze, do 10 razy na sekundę, żeby obraz zestawu u hosta ruszał się razem z nim. Gdy rusza transmisja albo nagranie, demo kończy się samo, a host wysyła pełny stan jeszcze raz.
+W czasie demo urządzenie nie wysyła zdarzeń swoich elementów, więc nic nie zmienia sesji hosta. Wysyła za to `StateUpdate` z tym, co pokazują fadery, pierścienie i klawisze, do 10 razy na sekundę, żeby obraz zestawu u hosta ruszał się razem z nim. Gdy rusza transmisja albo nagranie, demo kończy się samo. Po każdym końcu demo host wysyła pełny stan jeszcze raz.
 
 **Projekt hosta.** Treść `DEMO_CONTENT_SESSION` i dwa kroki samouczka (`LIVE_SCENE`, `LIVE_MIX`) potrzebują projektu w Studio:
 
@@ -122,7 +123,7 @@ W czasie demo urządzenie nie wysyła zdarzeń swoich elementów, więc nic nie 
 
 `TourState` podaje temat, numer kroku i ich liczbę. Zależą od podłączonych modułów i hosta.
 
-**Tryb sklepowy** to demo z blokadą. Zaczyna się tylko wtedy, gdy na urządzeniu ustawiono kod wyjścia (`shop_code_set`). Samego kodu nie niesie żadna wiadomość. W tym trybie zmiany ustawień, profili, plików, parowań, sieci i firmware dostają `LOCKED`, a odczyt działa dalej. Transmisja i nagranie wstrzymują treść, ale nie zdejmują blokady, bo o nich mówi host.
+**Tryb sklepowy** to demo z blokadą. Zaczyna się tylko wtedy, gdy na urządzeniu ustawiono kod wyjścia (`shop_code_set`). Samego kodu nie niesie żadna wiadomość. W tym trybie zmiany ustawień, profili, plików, parowań, sieci i firmware oraz `DemoStop` dostają `LOCKED`, a odczyt działa dalej. Transmisja i nagranie wstrzymują treść, ale nie zdejmują blokady, bo o nich mówi host. Blokada trwa do wyjścia kodem, także po zaniku zasilania i restarcie: urządzenie startuje wtedy z tą samą treścią i od pierwszego `DemoState` podaje `shop_mode`.
 
 ## Diagnostyka
 

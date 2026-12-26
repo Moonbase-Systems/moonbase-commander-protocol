@@ -111,7 +111,6 @@ function defaultSettings(): Settings {
     deckStart: DeckStart.AS_CORE,
     faderSweep: true,
     startSound: StartSound.SIGNAL,
-    shopAtPowerOn: false,
     demoContent: DemoContent.SHOW,
     demoSound: true,
     hints: true,
@@ -600,10 +599,6 @@ export class VirtualCommander {
   private writeSettings(change: Settings, answer: (code: ResultCode) => void): void {
     if ((change.brightnessPercent ?? 0) > 100 || !(Theme[change.theme ?? Theme.DARK] && change.theme !== Theme.UNSPECIFIED) || textBytes(change.deviceName ?? "") > LIMITS.deviceName) {
       answer(ResultCode.BAD_VALUE);
-      return;
-    }
-    if (change.shopAtPowerOn && !this.demo.shopCodeSet) {
-      answer(ResultCode.NOT_ALLOWED);
       return;
     }
     const written = Object.entries(change).filter(([name, value]) => !name.startsWith("$") && value !== undefined);

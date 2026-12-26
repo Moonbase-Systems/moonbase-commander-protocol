@@ -790,6 +790,7 @@ enum StartSound {
 
 // Only the fields that are present are written. The device answers with all of them.
 message Settings {
+  reserved 19;
   optional uint32 brightness_percent = 1;
   optional bool brightness_auto = 2;
   optional bool sounds = 3;
@@ -812,8 +813,6 @@ message Settings {
   optional bool fader_sweep = 17;
   // The device plays a sound that is written here.
   optional StartSound start_sound = 18;
-  // The device starts in the shop mode. Needs the exit code, so NOT_ALLOWED before it is set.
-  optional bool shop_at_power_on = 19;
   // What a demo plays when the keys start it, and whether the speaker takes part.
   optional DemoContent demo_content = 20;
   optional bool demo_sound = 21;
