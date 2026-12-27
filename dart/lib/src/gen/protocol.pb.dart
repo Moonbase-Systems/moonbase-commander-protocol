@@ -6030,6 +6030,286 @@ class DemoState extends $pb.GeneratedMessage {
   void clearShopCodeSet() => $_clearField(6);
 }
 
+/// Answer to REQUEST_KIND_UNLOCK_CHALLENGE. The proof of Unlock belongs to these numbers: docs/unlock.md.
+class UnlockChallenge extends $pb.GeneratedMessage {
+  factory UnlockChallenge({
+    $core.List<$core.int>? nonce,
+    $core.List<$core.int>? salt,
+    $core.List<$core.int>? serviceNonce,
+    $core.int? pauseS,
+  }) {
+    final result = UnlockChallenge._();
+    if (nonce != null) result.nonce = nonce;
+    if (salt != null) result.salt = salt;
+    if (serviceNonce != null) result.serviceNonce = serviceNonce;
+    if (pauseS != null) result.pauseS = pauseS;
+    return result;
+  }
+
+  UnlockChallenge._();
+
+  factory UnlockChallenge.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      UnlockChallenge()..mergeFromBuffer(data, registry);
+  factory UnlockChallenge.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      UnlockChallenge()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'UnlockChallenge',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'moonbase.commander.v1'),
+      createEmptyInstance: UnlockChallenge.$_createMessage)
+    ..a<$core.List<$core.int>>(
+        1, _omitFieldNames ? '' : 'nonce', $pb.PbFieldType.OY)
+    ..a<$core.List<$core.int>>(
+        2, _omitFieldNames ? '' : 'salt', $pb.PbFieldType.OY)
+    ..a<$core.List<$core.int>>(
+        3, _omitFieldNames ? '' : 'serviceNonce', $pb.PbFieldType.OY)
+    ..aI(4, _omitFieldNames ? '' : 'pauseS', fieldType: $pb.PbFieldType.OU3)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  UnlockChallenge clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  UnlockChallenge copyWith(void Function(UnlockChallenge) updates) =>
+      super.copyWith((message) => updates(message as UnlockChallenge))
+          as UnlockChallenge;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use UnlockChallenge() / UnlockChallenge.new instead')
+  static UnlockChallenge create() => UnlockChallenge._();
+  static $pb.GeneratedMessage $_createMessage() => UnlockChallenge._();
+  @$core.override
+  UnlockChallenge createEmptyInstance() => UnlockChallenge._();
+  @$core.pragma('dart2js:noInline')
+  static UnlockChallenge getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<UnlockChallenge>(
+          UnlockChallenge.$_createMessage);
+  static UnlockChallenge? _defaultInstance;
+
+  /// For a pairing and for the recovery code. Good for one Unlock.
+  @$pb.TagNumber(1)
+  $core.List<$core.int> get nonce => $_getN(0);
+  @$pb.TagNumber(1)
+  set nonce($core.List<$core.int> value) => $_setBytes(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasNonce() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearNonce() => $_clearField(1);
+
+  /// Of the recovery code
+  @$pb.TagNumber(2)
+  $core.List<$core.int> get salt => $_getN(1);
+  @$pb.TagNumber(2)
+  set salt($core.List<$core.int> value) => $_setBytes(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasSalt() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearSalt() => $_clearField(2);
+
+  /// For the service code. It stays the same, also after a restart, until a service code has been taken.
+  @$pb.TagNumber(3)
+  $core.List<$core.int> get serviceNonce => $_getN(2);
+  @$pb.TagNumber(3)
+  set serviceNonce($core.List<$core.int> value) => $_setBytes(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasServiceNonce() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearServiceNonce() => $_clearField(3);
+
+  /// The device takes no recovery code for so long.
+  @$pb.TagNumber(4)
+  $core.int get pauseS => $_getIZ(3);
+  @$pb.TagNumber(4)
+  set pauseS($core.int value) => $_setUnsignedInt32(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasPauseS() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearPauseS() => $_clearField(4);
+}
+
+class PairingProof extends $pb.GeneratedMessage {
+  factory PairingProof({
+    $core.List<$core.int>? pairingId,
+    $core.List<$core.int>? mac,
+  }) {
+    final result = PairingProof._();
+    if (pairingId != null) result.pairingId = pairingId;
+    if (mac != null) result.mac = mac;
+    return result;
+  }
+
+  PairingProof._();
+
+  factory PairingProof.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PairingProof()..mergeFromBuffer(data, registry);
+  factory PairingProof.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PairingProof()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'PairingProof',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'moonbase.commander.v1'),
+      createEmptyInstance: PairingProof.$_createMessage)
+    ..a<$core.List<$core.int>>(
+        1, _omitFieldNames ? '' : 'pairingId', $pb.PbFieldType.OY)
+    ..a<$core.List<$core.int>>(
+        2, _omitFieldNames ? '' : 'mac', $pb.PbFieldType.OY)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PairingProof clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PairingProof copyWith(void Function(PairingProof) updates) =>
+      super.copyWith((message) => updates(message as PairingProof))
+          as PairingProof;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use PairingProof() / PairingProof.new instead')
+  static PairingProof create() => PairingProof._();
+  static $pb.GeneratedMessage $_createMessage() => PairingProof._();
+  @$core.override
+  PairingProof createEmptyInstance() => PairingProof._();
+  @$core.pragma('dart2js:noInline')
+  static PairingProof getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<PairingProof>(
+          PairingProof.$_createMessage);
+  static PairingProof? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.List<$core.int> get pairingId => $_getN(0);
+  @$pb.TagNumber(1)
+  set pairingId($core.List<$core.int> value) => $_setBytes(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasPairingId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearPairingId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.List<$core.int> get mac => $_getN(1);
+  @$pb.TagNumber(2)
+  set mac($core.List<$core.int> value) => $_setBytes(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasMac() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearMac() => $_clearField(2);
+}
+
+enum Unlock_Proof { pairing, recovery, service, notSet }
+
+/// Ends the shop mode without the exit code.
+class Unlock extends $pb.GeneratedMessage {
+  factory Unlock({
+    PairingProof? pairing,
+    $core.List<$core.int>? recovery,
+    $core.List<$core.int>? service,
+  }) {
+    final result = Unlock._();
+    if (pairing != null) result.pairing = pairing;
+    if (recovery != null) result.recovery = recovery;
+    if (service != null) result.service = service;
+    return result;
+  }
+
+  Unlock._();
+
+  factory Unlock.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      Unlock()..mergeFromBuffer(data, registry);
+  factory Unlock.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      Unlock()..mergeFromJson(json, registry);
+
+  static const $core.Map<$core.int, Unlock_Proof> _Unlock_ProofByTag = {
+    1: Unlock_Proof.pairing,
+    2: Unlock_Proof.recovery,
+    3: Unlock_Proof.service,
+    0: Unlock_Proof.notSet
+  };
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'Unlock',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'moonbase.commander.v1'),
+      createEmptyInstance: Unlock.$_createMessage)
+    ..oo(0, [1, 2, 3])
+    ..aOM<PairingProof>(1, _omitFieldNames ? '' : 'pairing',
+        subBuilder: PairingProof.$_createMessage)
+    ..a<$core.List<$core.int>>(
+        2, _omitFieldNames ? '' : 'recovery', $pb.PbFieldType.OY)
+    ..a<$core.List<$core.int>>(
+        3, _omitFieldNames ? '' : 'service', $pb.PbFieldType.OY)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  Unlock clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  Unlock copyWith(void Function(Unlock) updates) =>
+      super.copyWith((message) => updates(message as Unlock)) as Unlock;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use Unlock() / Unlock.new instead')
+  static Unlock create() => Unlock._();
+  static $pb.GeneratedMessage $_createMessage() => Unlock._();
+  @$core.override
+  Unlock createEmptyInstance() => Unlock._();
+  @$core.pragma('dart2js:noInline')
+  static Unlock getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<Unlock>(Unlock.$_createMessage);
+  static Unlock? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  @$pb.TagNumber(2)
+  @$pb.TagNumber(3)
+  Unlock_Proof whichProof() => _Unlock_ProofByTag[$_whichOneof(0)]!;
+  @$pb.TagNumber(1)
+  @$pb.TagNumber(2)
+  @$pb.TagNumber(3)
+  void clearProof() => $_clearField($_whichOneof(0));
+
+  @$pb.TagNumber(1)
+  PairingProof get pairing => $_getN(0);
+  @$pb.TagNumber(1)
+  set pairing(PairingProof value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasPairing() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearPairing() => $_clearField(1);
+  @$pb.TagNumber(1)
+  PairingProof ensurePairing() => $_ensure(0);
+
+  /// MAC with the hash of the recovery code as the key. The code itself is never sent.
+  @$pb.TagNumber(2)
+  $core.List<$core.int> get recovery => $_getN(1);
+  @$pb.TagNumber(2)
+  set recovery($core.List<$core.int> value) => $_setBytes(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasRecovery() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearRecovery() => $_clearField(2);
+
+  /// Signature of Moonbase
+  @$pb.TagNumber(3)
+  $core.List<$core.int> get service => $_getN(2);
+  @$pb.TagNumber(3)
+  set service($core.List<$core.int> value) => $_setBytes(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasService() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearService() => $_clearField(3);
+}
+
 /// Sent when it changes, and after the handshake.
 class TourState extends $pb.GeneratedMessage {
   factory TourState({
@@ -7528,6 +7808,8 @@ enum CommanderMessage_Body {
   tourState,
   projectRequest,
   projectStatus,
+  unlockChallenge,
+  unlock,
   notSet
 }
 
@@ -7584,6 +7866,8 @@ class CommanderMessage extends $pb.GeneratedMessage {
     TourState? tourState,
     ProjectRequest? projectRequest,
     ProjectStatus? projectStatus,
+    UnlockChallenge? unlockChallenge,
+    Unlock? unlock,
   }) {
     final result$ = CommanderMessage._();
     if (hello != null) result$.hello = hello;
@@ -7637,6 +7921,8 @@ class CommanderMessage extends $pb.GeneratedMessage {
     if (tourState != null) result$.tourState = tourState;
     if (projectRequest != null) result$.projectRequest = projectRequest;
     if (projectStatus != null) result$.projectStatus = projectStatus;
+    if (unlockChallenge != null) result$.unlockChallenge = unlockChallenge;
+    if (unlock != null) result$.unlock = unlock;
     return result$;
   }
 
@@ -7702,6 +7988,8 @@ class CommanderMessage extends $pb.GeneratedMessage {
     123: CommanderMessage_Body.tourState,
     124: CommanderMessage_Body.projectRequest,
     125: CommanderMessage_Body.projectStatus,
+    126: CommanderMessage_Body.unlockChallenge,
+    127: CommanderMessage_Body.unlock,
     0: CommanderMessage_Body.notSet
   };
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
@@ -7760,7 +8048,9 @@ class CommanderMessage extends $pb.GeneratedMessage {
       122,
       123,
       124,
-      125
+      125,
+      126,
+      127
     ])
     ..aOM<Hello>(1, _omitFieldNames ? '' : 'hello',
         subBuilder: Hello.$_createMessage)
@@ -7864,6 +8154,10 @@ class CommanderMessage extends $pb.GeneratedMessage {
         subBuilder: ProjectRequest.$_createMessage)
     ..aOM<ProjectStatus>(125, _omitFieldNames ? '' : 'projectStatus',
         subBuilder: ProjectStatus.$_createMessage)
+    ..aOM<UnlockChallenge>(126, _omitFieldNames ? '' : 'unlockChallenge',
+        subBuilder: UnlockChallenge.$_createMessage)
+    ..aOM<Unlock>(127, _omitFieldNames ? '' : 'unlock',
+        subBuilder: Unlock.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -7939,6 +8233,8 @@ class CommanderMessage extends $pb.GeneratedMessage {
   @$pb.TagNumber(123)
   @$pb.TagNumber(124)
   @$pb.TagNumber(125)
+  @$pb.TagNumber(126)
+  @$pb.TagNumber(127)
   CommanderMessage_Body whichBody() =>
       _CommanderMessage_BodyByTag[$_whichOneof(0)]!;
   @$pb.TagNumber(1)
@@ -7992,6 +8288,8 @@ class CommanderMessage extends $pb.GeneratedMessage {
   @$pb.TagNumber(123)
   @$pb.TagNumber(124)
   @$pb.TagNumber(125)
+  @$pb.TagNumber(126)
+  @$pb.TagNumber(127)
   void clearBody() => $_clearField($_whichOneof(0));
 
   @$pb.TagNumber(1)
@@ -8554,6 +8852,28 @@ class CommanderMessage extends $pb.GeneratedMessage {
   void clearProjectStatus() => $_clearField(125);
   @$pb.TagNumber(125)
   ProjectStatus ensureProjectStatus() => $_ensure(50);
+
+  @$pb.TagNumber(126)
+  UnlockChallenge get unlockChallenge => $_getN(51);
+  @$pb.TagNumber(126)
+  set unlockChallenge(UnlockChallenge value) => $_setField(126, value);
+  @$pb.TagNumber(126)
+  $core.bool hasUnlockChallenge() => $_has(51);
+  @$pb.TagNumber(126)
+  void clearUnlockChallenge() => $_clearField(126);
+  @$pb.TagNumber(126)
+  UnlockChallenge ensureUnlockChallenge() => $_ensure(51);
+
+  @$pb.TagNumber(127)
+  Unlock get unlock => $_getN(52);
+  @$pb.TagNumber(127)
+  set unlock(Unlock value) => $_setField(127, value);
+  @$pb.TagNumber(127)
+  $core.bool hasUnlock() => $_has(52);
+  @$pb.TagNumber(127)
+  void clearUnlock() => $_clearField(127);
+  @$pb.TagNumber(127)
+  Unlock ensureUnlock() => $_ensure(52);
 }
 
 const $core.bool _omitFieldNames =

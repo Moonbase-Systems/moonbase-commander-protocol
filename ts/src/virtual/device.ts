@@ -44,6 +44,7 @@ import {
   type FactoryReset,
   type FirmwareOffer,
   type Level,
+  type LongTermKey,
   type MessageBody,
   type Module,
   type PowerStatus,
@@ -51,10 +52,12 @@ import {
   type SessionState,
   type Settings,
   type TransferBegin,
+  type Unlock,
 } from "../index.js";
 import { VirtualDemo } from "./demo.js";
 import { fullKit, uidText, VIRTUAL_OLDEST } from "./kit.js";
 import { factoryProfile, profileFits } from "./profile.js";
+import { VirtualUnlock } from "./unlock.js";
 
 /** Size of the `storage` partition of the deck. */
 export const DECK_STORAGE_BYTES = 0x9e0000;
@@ -159,12 +162,14 @@ export class VirtualCommander {
   hostAccepted = false;
   identified?: Uint8Array;
   readonly demo: VirtualDemo;
+  readonly unlock: VirtualUnlock;
   /** The update that the host offers on the screen, until answerOffer(). */
   offer?: FirmwareOffer;
   /** The profile of a demo or tour project. It is active while it is here. */
   temporaryProfile?: Profile;
 
   private modules: Module[];
+  private readonly pairingKeys = new Map<string, LongTermKey>();
   private hostTheme = Theme.DARK;
   private link?: Link;
   private readonly listeners = new Set<() => void>();
@@ -184,6 +189,10 @@ export class VirtualCommander {
     this.updateStepMs = options.updateStepMs ?? 100;
     this.power = this.powerStatus(PowerState.FULL);
     this.profiles.set(1, factoryProfile(this.modules));
+    this.unlock = new VirtualUnlock(
+      () => this.core.uid,
+      (id) => (this.pairings.has(id) ? this.pairingKeys.get(id) : undefined),
+    );
     this.demo = new VirtualDemo({
       emit: (body) => this.emit(body),
       changed: () => this.changed(),
@@ -270,6 +279,7 @@ export class VirtualCommander {
         link.close();
         if (this.link === link) {
           this.link = undefined;
+          this.unlock.disconnected();
           this.hostAccepted = false;
           this.session = undefined;
           this.levels = [];
@@ -409,7 +419,7 @@ export class VirtualCommander {
       this.changed();
       return;
     }
-    const answer = (code: ResultCode) => link.result(seq, code);
+    const answer = (code: ResultCode, detail?: number) => link.result(seq, code, detail);
     if (!this.hostAccepted) {
       answer(ResultCode.BAD_VERSION);
       return;
@@ -516,6 +526,9 @@ export class VirtualCommander {
       case "routeSettings":
         answer(ResultCode.OK);
         break;
+      case "unlock":
+        void this.leaveShop(body.value, answer);
+        break;
       case "pairingOffer":
         void this.pair(body.value.publicKey, body.value.name, answer);
         break;
@@ -551,6 +564,11 @@ export class VirtualCommander {
         return this.sendVersions();
       case RequestKind.DEMO:
         return this.demo.report();
+      case RequestKind.UNLOCK_CHALLENGE:
+        if (!this.demo.shopMode) {
+          return answer(ResultCode.NOT_ALLOWED);
+        }
+        return this.emit({ case: "unlockChallenge", value: this.unlock.challenge() });
       case RequestKind.LOG:
         return this.emit({
           case: "deviceLog",
@@ -625,6 +643,18 @@ export class VirtualCommander {
     }
   }
 
+  private async leaveShop(unlock: Unlock, answer: (code: ResultCode, detail?: number) => void): Promise<void> {
+    if (!this.demo.shopMode) {
+      answer(ResultCode.NOT_ALLOWED);
+      return;
+    }
+    const { code, detail } = await this.unlock.check(unlock);
+    answer(code, detail);
+    if (code === ResultCode.OK) {
+      this.demo.stop();
+    }
+  }
+
   /** The keys are real, but nothing opens a session with them: the virtual device is always on its cable. */
   private async pair(publicKey: Uint8Array, name: string, answer: (code: ResultCode) => void): Promise<void> {
     if (this.pairings.size >= 8) {
@@ -632,14 +662,16 @@ export class VirtualCommander {
       return;
     }
     const pairing = await startCablePairing("device");
-    let id: Uint8Array;
+    let key: LongTermKey;
     try {
-      ({ id } = await pairing.finish(publicKey));
+      key = await pairing.finish(publicKey);
     } catch {
       answer(ResultCode.BAD_VALUE);
       return;
     }
     answer(ResultCode.OK);
+    const { id } = key;
+    this.pairingKeys.set(uidText(id), key);
     this.pairings.set(uidText(id), { id, name, lastSeenMs: BigInt(Date.now()) });
     this.emit({ case: "pairingOffer", value: { publicKey: pairing.publicKey, name: this.settings.deviceName } });
     this.emit({ case: "pairingStatus", value: { state: PairingState.PAIRED } });

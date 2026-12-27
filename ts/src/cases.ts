@@ -497,6 +497,27 @@ const bodies: Array<[string, Body]> = [
       value: { content: DemoContent.SHOW, scene: DemoScene.WAVE, sound: true, shopMode: true, shopCodeSet: true },
     },
   ],
+  [
+    "unlock_challenge",
+    {
+      case: "unlockChallenge",
+      value: {
+        nonce: Uint8Array.from({ length: 16 }, (_, index) => index),
+        salt: Uint8Array.from({ length: 16 }, (_, index) => 0xf0 + index),
+        serviceNonce: Uint8Array.of(1, 2, 3, 4, 5),
+        pauseS: 30,
+      },
+    },
+  ],
+  [
+    "unlock_pairing",
+    {
+      case: "unlock",
+      value: { proof: { case: "pairing", value: { pairingId: icon, mac: new Uint8Array(32).fill(0xa5) } } },
+    },
+  ],
+  ["unlock_recovery", { case: "unlock", value: { proof: { case: "recovery", value: new Uint8Array(32).fill(0x5a) } } }],
+  ["unlock_service", { case: "unlock", value: { proof: { case: "service", value: new Uint8Array(64).fill(0x3c) } } }],
   ["tour_state", { case: "tourState", value: { topic: TourTopic.LIVE_SCENE, step: 8, steps: 9 } }],
   ["project_request", { case: "projectRequest", value: { kind: ProjectKind.TOUR, open: true } }],
   ["project_status", { case: "projectStatus", value: { kind: ProjectKind.TOUR, phase: ProjectPhase.READY } }],

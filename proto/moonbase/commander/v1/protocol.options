@@ -69,6 +69,13 @@ moonbase.commander.v1.Pairing.id max_size:8
 moonbase.commander.v1.Pairing.name max_length:32
 moonbase.commander.v1.PairingList.pairings max_count:8
 moonbase.commander.v1.PairingRemove.id max_size:8
+moonbase.commander.v1.UnlockChallenge.nonce max_size:16
+moonbase.commander.v1.UnlockChallenge.salt max_size:16
+moonbase.commander.v1.UnlockChallenge.service_nonce max_size:5
+moonbase.commander.v1.PairingProof.pairing_id max_size:8
+moonbase.commander.v1.PairingProof.mac max_size:32
+moonbase.commander.v1.Unlock.recovery max_size:32
+moonbase.commander.v1.Unlock.service max_size:64
 
 moonbase.commander.v1.ModuleDiagnostics.module_uid max_size:8
 moonbase.commander.v1.Diagnostics.modules max_count:16

@@ -317,6 +317,10 @@ class RequestKind extends $pb.ProtobufEnum {
   static const RequestKind REQUEST_KIND_DEMO =
       RequestKind._(12, _omitEnumNames ? '' : 'REQUEST_KIND_DEMO');
 
+  /// Only in the shop mode, NOT_ALLOWED without it.
+  static const RequestKind REQUEST_KIND_UNLOCK_CHALLENGE =
+      RequestKind._(13, _omitEnumNames ? '' : 'REQUEST_KIND_UNLOCK_CHALLENGE');
+
   static const $core.List<RequestKind> values = <RequestKind>[
     REQUEST_KIND_UNSPECIFIED,
     REQUEST_KIND_INVENTORY,
@@ -331,10 +335,11 @@ class RequestKind extends $pb.ProtobufEnum {
     REQUEST_KIND_VERSIONS,
     REQUEST_KIND_LOG,
     REQUEST_KIND_DEMO,
+    REQUEST_KIND_UNLOCK_CHALLENGE,
   ];
 
   static final $core.List<RequestKind?> _byValue =
-      $pb.ProtobufEnum.$_initByValueList(values, 12);
+      $pb.ProtobufEnum.$_initByValueList(values, 13);
   static RequestKind? valueOf($core.int value) =>
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 
