@@ -195,6 +195,15 @@ PB_BIND(moonbase_commander_v1_DemoStop, moonbase_commander_v1_DemoStop, AUTO)
 PB_BIND(moonbase_commander_v1_DemoState, moonbase_commander_v1_DemoState, AUTO)
 
 
+PB_BIND(moonbase_commander_v1_UnlockChallenge, moonbase_commander_v1_UnlockChallenge, AUTO)
+
+
+PB_BIND(moonbase_commander_v1_PairingProof, moonbase_commander_v1_PairingProof, AUTO)
+
+
+PB_BIND(moonbase_commander_v1_Unlock, moonbase_commander_v1_Unlock, AUTO)
+
+
 PB_BIND(moonbase_commander_v1_TourState, moonbase_commander_v1_TourState, AUTO)
 
 

@@ -3,6 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { protoCases, vectorFiles } from "./cases.js";
 import { deliveryText, secureVectorFiles } from "./secure-cases.js";
+import { unlockVectorFiles } from "./unlock-cases.js";
 import { updateVectorFiles } from "./update-cases.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -34,4 +35,12 @@ for (const [name, bytes] of Object.entries(updateFiles)) {
   writeFileSync(resolve(updateDir, `${name}.bin`), bytes);
 }
 
-console.log(`wrote ${[files, secureFiles, updateFiles].flatMap(Object.keys).length} vectors to ${dir}`);
+// The proofs that end the shop mode, with a fixed challenge.
+const unlockDir = resolve(dir, "unlock");
+mkdirSync(unlockDir);
+const unlockFiles = await unlockVectorFiles();
+for (const [name, bytes] of Object.entries(unlockFiles)) {
+  writeFileSync(resolve(unlockDir, name), bytes);
+}
+
+console.log(`wrote ${[files, secureFiles, updateFiles, unlockFiles].flatMap(Object.keys).length} vectors to ${dir}`);

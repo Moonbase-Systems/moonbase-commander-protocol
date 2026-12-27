@@ -197,6 +197,8 @@ enum RequestKind {
   REQUEST_KIND_VERSIONS = 10;
   REQUEST_KIND_LOG = 11;
   REQUEST_KIND_DEMO = 12;
+  // Only in the shop mode, NOT_ALLOWED without it.
+  REQUEST_KIND_UNLOCK_CHALLENGE = 13;
 }
 
 // Ask the device to send the message of this kind.
@@ -877,6 +879,34 @@ message DemoState {
   bool shop_code_set = 6;
 }
 
+// Answer to REQUEST_KIND_UNLOCK_CHALLENGE. The proof of Unlock belongs to these numbers: docs/unlock.md.
+message UnlockChallenge {
+  // For a pairing and for the recovery code. Good for one Unlock.
+  bytes nonce = 1;
+  // Of the recovery code
+  bytes salt = 2;
+  // For the service code. It stays the same, also after a restart, until a service code has been taken.
+  bytes service_nonce = 3;
+  // The device takes no recovery code for so long.
+  uint32 pause_s = 4;
+}
+
+message PairingProof {
+  bytes pairing_id = 1;
+  bytes mac = 2;
+}
+
+// Ends the shop mode without the exit code.
+message Unlock {
+  oneof proof {
+    PairingProof pairing = 1;
+    // MAC with the hash of the recovery code as the key. The code itself is never sent.
+    bytes recovery = 2;
+    // Signature of Moonbase
+    bytes service = 3;
+  }
+}
+
 enum TourTopic {
   TOUR_TOPIC_UNSPECIFIED = 0;
   TOUR_TOPIC_WELCOME = 1;
@@ -1136,5 +1166,7 @@ message CommanderMessage {
     TourState tour_state = 123;
     ProjectRequest project_request = 124;
     ProjectStatus project_status = 125;
+    UnlockChallenge unlock_challenge = 126;
+    Unlock unlock = 127;
   }
 }

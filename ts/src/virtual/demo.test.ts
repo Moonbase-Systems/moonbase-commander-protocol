@@ -11,7 +11,12 @@ import {
   ProjectKind,
   ProjectPhase,
   PROTOCOL_VERSION,
+  proveRecovery,
+  provePairing,
+  RequestKind,
   ResultCode,
+  serviceMessage,
+  startCablePairing,
   TourTopic,
   type CommanderMessage,
   type MessageCase,
@@ -139,6 +144,58 @@ describe("the shop mode", () => {
     expect(last("demoState")).toMatchObject({ content: DemoContent.UNSPECIFIED, shopMode: true });
     await stream(OutputState.IDLE);
     expect(last("demoState")).toMatchObject({ content: DemoContent.SHOW, shopMode: true });
+  });
+
+  it("ends with the key of a pairing, the recovery code or a service code", async () => {
+    const { device, host, start, last, wire } = await connected();
+    const uid = device.inventory[0]!.uid;
+    const ask = () => code(host.command({ case: "request", value: { kind: RequestKind.UNLOCK_CHALLENGE } }));
+    const unlock = async (prove: (challenge: MessageValue<"unlockChallenge">) => MessageValue<"unlock"> | object) => {
+      const known = last("unlockChallenge");
+      host.send({ case: "request", value: { kind: RequestKind.UNLOCK_CHALLENGE } });
+      await later();
+      expect(last("unlockChallenge")).not.toBe(known);
+      return code(host.command({ case: "unlock", value: await prove(last("unlockChallenge")!) }));
+    };
+    expect(await ask()).toBe(ResultCode.NOT_ALLOWED);
+    device.demo.shopCodeSet = true;
+    device.unlock.recoveryCode = "40719925";
+
+    const pairing = await startCablePairing("app");
+    expect(await code(host.command({ case: "pairingOffer", value: { publicKey: pairing.publicKey, name: "Studio" } }))).toBe(ResultCode.OK);
+    const longTerm = await pairing.finish(last("pairingOffer")!.publicKey);
+    await start(DemoContent.SHOW, true);
+    const stranger = { ...longTerm, id: new Uint8Array(8) };
+    expect(await unlock((challenge) => provePairing(uid, challenge, stranger))).toBe(ResultCode.NOT_FOUND);
+    const old = last("unlockChallenge")!;
+    expect(await unlock(() => provePairing(uid, old, longTerm))).toBe(ResultCode.BAD_VALUE);
+    expect(await code(host.command({ case: "unlock", value: await provePairing(uid, last("unlockChallenge")!, longTerm) }))).toBe(ResultCode.NOT_ALLOWED);
+    expect(await unlock((challenge) => provePairing(uid, challenge, longTerm))).toBe(ResultCode.OK);
+    expect(last("demoState")).toMatchObject({ content: DemoContent.UNSPECIFIED, shopMode: false });
+
+    await start(DemoContent.SHOW, true);
+    for (let i = 0; i < 5; i++) {
+      expect(await unlock((challenge) => proveRecovery(uid, challenge, "11111111"))).toBe(ResultCode.BAD_VALUE);
+    }
+    expect(await unlock((challenge) => proveRecovery(uid, challenge, "4071-9925"))).toBe(ResultCode.BUSY);
+    await later(30_000);
+    expect(await unlock((challenge) => proveRecovery(uid, challenge, "4071-9925"))).toBe(ResultCode.OK);
+    expect(device.demo.shopMode).toBe(false);
+
+    await start(DemoContent.SHOW, true);
+    const service = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+    const sign = async ({ serviceNonce }: { serviceNonce: Uint8Array }) => {
+      const signature = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, service.privateKey, serviceMessage(uid, serviceNonce));
+      return { proof: { case: "service" as const, value: new Uint8Array(signature) } };
+    };
+    expect(await unlock(sign)).toBe(ResultCode.NOT_ALLOWED);
+    device.unlock.serviceKey = new Uint8Array(await crypto.subtle.exportKey("raw", service.publicKey));
+    const used = await sign(last("unlockChallenge")!);
+    expect(await unlock(() => used)).toBe(ResultCode.OK);
+    await start(DemoContent.SHOW, true);
+    expect(await unlock(() => used)).toBe(ResultCode.BAD_VALUE);
+    expect(device.demo.shopMode).toBe(true);
+    wire.unplug();
   });
 
   it("shows something else when the host of the session is gone", async () => {

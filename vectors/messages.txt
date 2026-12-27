@@ -53,6 +53,10 @@ firmware_answer
 demo_start
 demo_stop
 demo_state
+unlock_challenge
+unlock_pairing
+unlock_recovery
+unlock_service
 tour_state
 project_request
 project_status
