@@ -688,6 +688,23 @@ final $typed_data.Uint8List startSoundDescriptor = $convert.base64Decode(
     'RfT0ZGEAESFgoSU1RBUlRfU09VTkRfU0lHTkFMEAISFQoRU1RBUlRfU09VTkRfUFVMU0UQAxIV'
     'ChFTVEFSVF9TT1VORF9PUkJJVBAE');
 
+@$core.Deprecated('Use keyCaptionsDescriptor instead')
+const KeyCaptions$json = {
+  '1': 'KeyCaptions',
+  '2': [
+    {'1': 'KEY_CAPTIONS_UNSPECIFIED', '2': 0},
+    {'1': 'KEY_CAPTIONS_ALWAYS', '2': 1},
+    {'1': 'KEY_CAPTIONS_BRIEFLY', '2': 2},
+    {'1': 'KEY_CAPTIONS_NEVER', '2': 3},
+  ],
+};
+
+/// Descriptor for `KeyCaptions`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List keyCaptionsDescriptor = $convert.base64Decode(
+    'CgtLZXlDYXB0aW9ucxIcChhLRVlfQ0FQVElPTlNfVU5TUEVDSUZJRUQQABIXChNLRVlfQ0FQVE'
+    'lPTlNfQUxXQVlTEAESGAoUS0VZX0NBUFRJT05TX0JSSUVGTFkQAhIWChJLRVlfQ0FQVElPTlNf'
+    'TkVWRVIQAw==');
+
 @$core.Deprecated('Use demoContentDescriptor instead')
 const DemoContent$json = {
   '1': 'DemoContent',
@@ -2514,6 +2531,16 @@ const Settings$json = {
       '10': 'reduceMotion',
       '17': true
     },
+    {
+      '1': 'key_captions',
+      '3': 24,
+      '4': 1,
+      '5': 14,
+      '6': '.moonbase.commander.v1.KeyCaptions',
+      '9': 22,
+      '10': 'keyCaptions',
+      '17': true
+    },
   ],
   '8': [
     {'1': '_brightness_percent'},
@@ -2538,6 +2565,7 @@ const Settings$json = {
     {'1': '_demo_sound'},
     {'1': '_hints'},
     {'1': '_reduce_motion'},
+    {'1': '_key_captions'},
   ],
   '9': [
     {'1': 19, '2': 20},
@@ -2566,14 +2594,16 @@ final $typed_data.Uint8List settingsDescriptor = $convert.base64Decode(
     'pzdGFydFNvdW5kiAEBEkoKDGRlbW9fY29udGVudBgUIAEoDjIiLm1vb25iYXNlLmNvbW1hbmRl'
     'ci52MS5EZW1vQ29udGVudEgSUgtkZW1vQ29udGVudIgBARIiCgpkZW1vX3NvdW5kGBUgASgISB'
     'NSCWRlbW9Tb3VuZIgBARIZCgVoaW50cxgWIAEoCEgUUgVoaW50c4gBARIoCg1yZWR1Y2VfbW90'
-    'aW9uGBcgASgISBVSDHJlZHVjZU1vdGlvbogBAUIVChNfYnJpZ2h0bmVzc19wZXJjZW50QhIKEF'
-    '9icmlnaHRuZXNzX2F1dG9CCQoHX3NvdW5kc0ILCglfbGFuZ3VhZ2VCEwoRX2RlY2tfZnVsbF9j'
-    'aGFyZ2VCFQoTX2RlY2tfc2xlZXBfbWludXRlc0ITChFfcmF3X21lYXN1cmVtZW50c0IOCgxfZG'
-    'V2aWNlX25hbWVCCAoGX3RoZW1lQgwKCl9kZWNrX2lkbGVCFAoSX2RlY2tfaWRsZV9taW51dGVz'
-    'QhUKE19kZWNrX3Nob3dzX3BlcmNlbnRCEgoQX2RlY2tfc2hvd3NfdGltZUITChFfZGVja19zaG'
-    '93c19zcGVlZEIOCgxfc3RhcnRfc3R5bGVCDQoLX2RlY2tfc3RhcnRCDgoMX2ZhZGVyX3N3ZWVw'
-    'Qg4KDF9zdGFydF9zb3VuZEIPCg1fZGVtb19jb250ZW50Qg0KC19kZW1vX3NvdW5kQggKBl9oaW'
-    '50c0IQCg5fcmVkdWNlX21vdGlvbkoECBMQFA==');
+    'aW9uGBcgASgISBVSDHJlZHVjZU1vdGlvbogBARJKCgxrZXlfY2FwdGlvbnMYGCABKA4yIi5tb2'
+    '9uYmFzZS5jb21tYW5kZXIudjEuS2V5Q2FwdGlvbnNIFlILa2V5Q2FwdGlvbnOIAQFCFQoTX2Jy'
+    'aWdodG5lc3NfcGVyY2VudEISChBfYnJpZ2h0bmVzc19hdXRvQgkKB19zb3VuZHNCCwoJX2xhbm'
+    'd1YWdlQhMKEV9kZWNrX2Z1bGxfY2hhcmdlQhUKE19kZWNrX3NsZWVwX21pbnV0ZXNCEwoRX3Jh'
+    'd19tZWFzdXJlbWVudHNCDgoMX2RldmljZV9uYW1lQggKBl90aGVtZUIMCgpfZGVja19pZGxlQh'
+    'QKEl9kZWNrX2lkbGVfbWludXRlc0IVChNfZGVja19zaG93c19wZXJjZW50QhIKEF9kZWNrX3No'
+    'b3dzX3RpbWVCEwoRX2RlY2tfc2hvd3Nfc3BlZWRCDgoMX3N0YXJ0X3N0eWxlQg0KC19kZWNrX3'
+    'N0YXJ0Qg4KDF9mYWRlcl9zd2VlcEIOCgxfc3RhcnRfc291bmRCDwoNX2RlbW9fY29udGVudEIN'
+    'CgtfZGVtb19zb3VuZEIICgZfaGludHNCEAoOX3JlZHVjZV9tb3Rpb25CDwoNX2tleV9jYXB0aW'
+    '9uc0oECBMQFA==');
 
 @$core.Deprecated('Use faderCalibrateDescriptor instead')
 const FaderCalibrate$json = {

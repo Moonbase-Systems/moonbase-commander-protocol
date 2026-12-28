@@ -11,6 +11,7 @@ import {
   FADER_POSITION_MAX,
   FileFormat,
   Gesture,
+  KeyCaptions,
   Language,
   LIMITS,
   Link,
@@ -118,6 +119,7 @@ function defaultSettings(): Settings {
     demoSound: true,
     hints: true,
     reduceMotion: false,
+    keyCaptions: KeyCaptions.ALWAYS,
   });
 }
 

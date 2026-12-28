@@ -1102,6 +1102,33 @@ class StartSound extends $pb.ProtobufEnum {
   const StartSound._(super.value, super.name);
 }
 
+class KeyCaptions extends $pb.ProtobufEnum {
+  static const KeyCaptions KEY_CAPTIONS_UNSPECIFIED =
+      KeyCaptions._(0, _omitEnumNames ? '' : 'KEY_CAPTIONS_UNSPECIFIED');
+  static const KeyCaptions KEY_CAPTIONS_ALWAYS =
+      KeyCaptions._(1, _omitEnumNames ? '' : 'KEY_CAPTIONS_ALWAYS');
+
+  /// For some seconds after they have changed, or when a finger pulls them down
+  static const KeyCaptions KEY_CAPTIONS_BRIEFLY =
+      KeyCaptions._(2, _omitEnumNames ? '' : 'KEY_CAPTIONS_BRIEFLY');
+  static const KeyCaptions KEY_CAPTIONS_NEVER =
+      KeyCaptions._(3, _omitEnumNames ? '' : 'KEY_CAPTIONS_NEVER');
+
+  static const $core.List<KeyCaptions> values = <KeyCaptions>[
+    KEY_CAPTIONS_UNSPECIFIED,
+    KEY_CAPTIONS_ALWAYS,
+    KEY_CAPTIONS_BRIEFLY,
+    KEY_CAPTIONS_NEVER,
+  ];
+
+  static final $core.List<KeyCaptions?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 3);
+  static KeyCaptions? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const KeyCaptions._(super.value, super.name);
+}
+
 class DemoContent extends $pb.ProtobufEnum {
   static const DemoContent DEMO_CONTENT_UNSPECIFIED =
       DemoContent._(0, _omitEnumNames ? '' : 'DEMO_CONTENT_UNSPECIFIED');

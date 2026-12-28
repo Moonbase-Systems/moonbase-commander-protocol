@@ -5341,6 +5341,7 @@ class Settings extends $pb.GeneratedMessage {
     $core.bool? demoSound,
     $core.bool? hints,
     $core.bool? reduceMotion,
+    KeyCaptions? keyCaptions,
   }) {
     final result = Settings._();
     if (brightnessPercent != null) result.brightnessPercent = brightnessPercent;
@@ -5365,6 +5366,7 @@ class Settings extends $pb.GeneratedMessage {
     if (demoSound != null) result.demoSound = demoSound;
     if (hints != null) result.hints = hints;
     if (reduceMotion != null) result.reduceMotion = reduceMotion;
+    if (keyCaptions != null) result.keyCaptions = keyCaptions;
     return result;
   }
 
@@ -5413,6 +5415,8 @@ class Settings extends $pb.GeneratedMessage {
     ..aOB(21, _omitFieldNames ? '' : 'demoSound')
     ..aOB(22, _omitFieldNames ? '' : 'hints')
     ..aOB(23, _omitFieldNames ? '' : 'reduceMotion')
+    ..aE<KeyCaptions>(24, _omitFieldNames ? '' : 'keyCaptions',
+        enumValues: KeyCaptions.values)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -5638,6 +5642,16 @@ class Settings extends $pb.GeneratedMessage {
   $core.bool hasReduceMotion() => $_has(21);
   @$pb.TagNumber(23)
   void clearReduceMotion() => $_clearField(23);
+
+  /// The captions of the six keys at the upper edge of the 7" screen
+  @$pb.TagNumber(24)
+  KeyCaptions get keyCaptions => $_getN(22);
+  @$pb.TagNumber(24)
+  set keyCaptions(KeyCaptions value) => $_setField(24, value);
+  @$pb.TagNumber(24)
+  $core.bool hasKeyCaptions() => $_has(22);
+  @$pb.TagNumber(24)
+  void clearKeyCaptions() => $_clearField(24);
 }
 
 class FaderCalibrate extends $pb.GeneratedMessage {
