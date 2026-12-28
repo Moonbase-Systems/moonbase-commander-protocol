@@ -821,6 +821,8 @@ message Settings {
   // The tour of the first start and the cards of new modules.
   optional bool hints = 22;
   optional bool reduce_motion = 23;
+  // The captions of the six keys at the upper edge of the 7" screen
+  optional KeyCaptions key_captions = 24;
 }
 
 message FaderCalibrate {
@@ -838,6 +840,14 @@ message FactoryReset {
 }
 
 // ---- Demo, shop mode and tour ----
+
+enum KeyCaptions {
+  KEY_CAPTIONS_UNSPECIFIED = 0;
+  KEY_CAPTIONS_ALWAYS = 1;
+  // For some seconds after they have changed, or when a finger pulls them down
+  KEY_CAPTIONS_BRIEFLY = 2;
+  KEY_CAPTIONS_NEVER = 3;
+}
 
 enum DemoContent {
   DEMO_CONTENT_UNSPECIFIED = 0;

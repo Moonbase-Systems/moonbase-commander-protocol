@@ -335,6 +335,14 @@ typedef enum _moonbase_commander_v1_StartSound {
     moonbase_commander_v1_StartSound_START_SOUND_ORBIT = 4
 } moonbase_commander_v1_StartSound;
 
+typedef enum _moonbase_commander_v1_KeyCaptions {
+    moonbase_commander_v1_KeyCaptions_KEY_CAPTIONS_UNSPECIFIED = 0,
+    moonbase_commander_v1_KeyCaptions_KEY_CAPTIONS_ALWAYS = 1,
+    /* For some seconds after they have changed, or when a finger pulls them down */
+    moonbase_commander_v1_KeyCaptions_KEY_CAPTIONS_BRIEFLY = 2,
+    moonbase_commander_v1_KeyCaptions_KEY_CAPTIONS_NEVER = 3
+} moonbase_commander_v1_KeyCaptions;
+
 typedef enum _moonbase_commander_v1_DemoContent {
     moonbase_commander_v1_DemoContent_DEMO_CONTENT_UNSPECIFIED = 0,
     moonbase_commander_v1_DemoContent_DEMO_CONTENT_SHOW = 1,
@@ -959,6 +967,9 @@ typedef struct _moonbase_commander_v1_Settings {
     bool hints;
     bool has_reduce_motion;
     bool reduce_motion;
+    /* The captions of the six keys at the upper edge of the 7" screen */
+    bool has_key_captions;
+    moonbase_commander_v1_KeyCaptions key_captions;
 } moonbase_commander_v1_Settings;
 
 typedef struct _moonbase_commander_v1_FaderCalibrate {
@@ -1351,6 +1362,10 @@ extern "C" {
 #define _moonbase_commander_v1_StartSound_MAX moonbase_commander_v1_StartSound_START_SOUND_ORBIT
 #define _moonbase_commander_v1_StartSound_ARRAYSIZE ((moonbase_commander_v1_StartSound)(moonbase_commander_v1_StartSound_START_SOUND_ORBIT+1))
 
+#define _moonbase_commander_v1_KeyCaptions_MIN moonbase_commander_v1_KeyCaptions_KEY_CAPTIONS_UNSPECIFIED
+#define _moonbase_commander_v1_KeyCaptions_MAX moonbase_commander_v1_KeyCaptions_KEY_CAPTIONS_NEVER
+#define _moonbase_commander_v1_KeyCaptions_ARRAYSIZE ((moonbase_commander_v1_KeyCaptions)(moonbase_commander_v1_KeyCaptions_KEY_CAPTIONS_NEVER+1))
+
 #define _moonbase_commander_v1_DemoContent_MIN moonbase_commander_v1_DemoContent_DEMO_CONTENT_UNSPECIFIED
 #define _moonbase_commander_v1_DemoContent_MAX moonbase_commander_v1_DemoContent_DEMO_CONTENT_SESSION
 #define _moonbase_commander_v1_DemoContent_ARRAYSIZE ((moonbase_commander_v1_DemoContent)(moonbase_commander_v1_DemoContent_DEMO_CONTENT_SESSION+1))
@@ -1482,6 +1497,7 @@ extern "C" {
 #define moonbase_commander_v1_Settings_deck_start_ENUMTYPE moonbase_commander_v1_DeckStart
 #define moonbase_commander_v1_Settings_start_sound_ENUMTYPE moonbase_commander_v1_StartSound
 #define moonbase_commander_v1_Settings_demo_content_ENUMTYPE moonbase_commander_v1_DemoContent
+#define moonbase_commander_v1_Settings_key_captions_ENUMTYPE moonbase_commander_v1_KeyCaptions
 
 
 
@@ -1582,7 +1598,7 @@ extern "C" {
 #define moonbase_commander_v1_EdgePower_init_default {_moonbase_commander_v1_Edge_MIN, 0, 0}
 #define moonbase_commander_v1_PowerStatus_init_default {_moonbase_commander_v1_PowerState_MIN, _moonbase_commander_v1_PortKind_MIN, false, moonbase_commander_v1_PowerContract_init_default, 0, 0, {moonbase_commander_v1_EdgePower_init_default, moonbase_commander_v1_EdgePower_init_default}}
 #define moonbase_commander_v1_BatteryStatus_init_default {{0, {0}}, 0, _moonbase_commander_v1_BatteryState_MIN, 0, _moonbase_commander_v1_ChargeSpeed_MIN}
-#define moonbase_commander_v1_Settings_init_default {false, 0, false, 0, false, 0, false, _moonbase_commander_v1_Language_MIN, false, 0, false, 0, false, 0, false, "", false, _moonbase_commander_v1_Theme_MIN, false, _moonbase_commander_v1_DeckIdle_MIN, false, 0, false, 0, false, 0, false, 0, false, _moonbase_commander_v1_StartStyle_MIN, false, _moonbase_commander_v1_DeckStart_MIN, false, 0, false, _moonbase_commander_v1_StartSound_MIN, false, _moonbase_commander_v1_DemoContent_MIN, false, 0, false, 0, false, 0}
+#define moonbase_commander_v1_Settings_init_default {false, 0, false, 0, false, 0, false, _moonbase_commander_v1_Language_MIN, false, 0, false, 0, false, 0, false, "", false, _moonbase_commander_v1_Theme_MIN, false, _moonbase_commander_v1_DeckIdle_MIN, false, 0, false, 0, false, 0, false, 0, false, _moonbase_commander_v1_StartStyle_MIN, false, _moonbase_commander_v1_DeckStart_MIN, false, 0, false, _moonbase_commander_v1_StartSound_MIN, false, _moonbase_commander_v1_DemoContent_MIN, false, 0, false, 0, false, 0, false, _moonbase_commander_v1_KeyCaptions_MIN}
 #define moonbase_commander_v1_FaderCalibrate_init_default {false, moonbase_commander_v1_ControlRef_init_default}
 #define moonbase_commander_v1_FactoryReset_init_default {0, 0, 0}
 #define moonbase_commander_v1_DemoStart_init_default {_moonbase_commander_v1_DemoContent_MIN, 0, 0}
@@ -1667,7 +1683,7 @@ extern "C" {
 #define moonbase_commander_v1_EdgePower_init_zero {_moonbase_commander_v1_Edge_MIN, 0, 0}
 #define moonbase_commander_v1_PowerStatus_init_zero {_moonbase_commander_v1_PowerState_MIN, _moonbase_commander_v1_PortKind_MIN, false, moonbase_commander_v1_PowerContract_init_zero, 0, 0, {moonbase_commander_v1_EdgePower_init_zero, moonbase_commander_v1_EdgePower_init_zero}}
 #define moonbase_commander_v1_BatteryStatus_init_zero {{0, {0}}, 0, _moonbase_commander_v1_BatteryState_MIN, 0, _moonbase_commander_v1_ChargeSpeed_MIN}
-#define moonbase_commander_v1_Settings_init_zero {false, 0, false, 0, false, 0, false, _moonbase_commander_v1_Language_MIN, false, 0, false, 0, false, 0, false, "", false, _moonbase_commander_v1_Theme_MIN, false, _moonbase_commander_v1_DeckIdle_MIN, false, 0, false, 0, false, 0, false, 0, false, _moonbase_commander_v1_StartStyle_MIN, false, _moonbase_commander_v1_DeckStart_MIN, false, 0, false, _moonbase_commander_v1_StartSound_MIN, false, _moonbase_commander_v1_DemoContent_MIN, false, 0, false, 0, false, 0}
+#define moonbase_commander_v1_Settings_init_zero {false, 0, false, 0, false, 0, false, _moonbase_commander_v1_Language_MIN, false, 0, false, 0, false, 0, false, "", false, _moonbase_commander_v1_Theme_MIN, false, _moonbase_commander_v1_DeckIdle_MIN, false, 0, false, 0, false, 0, false, 0, false, _moonbase_commander_v1_StartStyle_MIN, false, _moonbase_commander_v1_DeckStart_MIN, false, 0, false, _moonbase_commander_v1_StartSound_MIN, false, _moonbase_commander_v1_DemoContent_MIN, false, 0, false, 0, false, 0, false, _moonbase_commander_v1_KeyCaptions_MIN}
 #define moonbase_commander_v1_FaderCalibrate_init_zero {false, moonbase_commander_v1_ControlRef_init_zero}
 #define moonbase_commander_v1_FactoryReset_init_zero {0, 0, 0}
 #define moonbase_commander_v1_DemoStart_init_zero {_moonbase_commander_v1_DemoContent_MIN, 0, 0}
@@ -1933,6 +1949,7 @@ extern "C" {
 #define moonbase_commander_v1_Settings_demo_sound_tag 21
 #define moonbase_commander_v1_Settings_hints_tag 22
 #define moonbase_commander_v1_Settings_reduce_motion_tag 23
+#define moonbase_commander_v1_Settings_key_captions_tag 24
 #define moonbase_commander_v1_FaderCalibrate_control_tag 1
 #define moonbase_commander_v1_FactoryReset_settings_tag 2
 #define moonbase_commander_v1_FactoryReset_profiles_tag 3
@@ -2559,7 +2576,8 @@ X(a, STATIC,   OPTIONAL, UENUM,    start_sound,      18) \
 X(a, STATIC,   OPTIONAL, UENUM,    demo_content,     20) \
 X(a, STATIC,   OPTIONAL, BOOL,     demo_sound,       21) \
 X(a, STATIC,   OPTIONAL, BOOL,     hints,            22) \
-X(a, STATIC,   OPTIONAL, BOOL,     reduce_motion,    23)
+X(a, STATIC,   OPTIONAL, BOOL,     reduce_motion,    23) \
+X(a, STATIC,   OPTIONAL, UENUM,    key_captions,     24)
 #define moonbase_commander_v1_Settings_CALLBACK NULL
 #define moonbase_commander_v1_Settings_DEFAULT NULL
 
@@ -3101,7 +3119,7 @@ extern const pb_msgdesc_t moonbase_commander_v1_CommanderMessage_msg;
 #define moonbase_commander_v1_Result_size        14
 #define moonbase_commander_v1_RouteSettings_size 24
 #define moonbase_commander_v1_SessionState_size  472
-#define moonbase_commander_v1_Settings_size      95
+#define moonbase_commander_v1_Settings_size      98
 #define moonbase_commander_v1_StateUpdate_size   2304
 #define moonbase_commander_v1_TourState_size     14
 #define moonbase_commander_v1_TransferBegin_size 100
