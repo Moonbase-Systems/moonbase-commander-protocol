@@ -823,6 +823,9 @@ message Settings {
   optional bool reduce_motion = 23;
   // The captions of the six keys at the upper edge of the 7" screen
   optional KeyCaptions key_captions = 24;
+  // 0 to 100, for brightness_auto: 50 is the curve of the light sensor as it is, 0 half as bright, 100 twice as bright.
+  // brightness_percent stays the brightness without the sensor.
+  optional uint32 brightness_sensitivity = 25;
 }
 
 message FaderCalibrate {
