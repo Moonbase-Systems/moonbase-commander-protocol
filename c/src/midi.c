@@ -41,6 +41,7 @@ bool mb_midi_is_device_action(int action_kind) {
     case moonbase_commander_v1_ActionKind_ACTION_KIND_SESSION_LAYOUT:
     case moonbase_commander_v1_ActionKind_ACTION_KIND_SCREEN_VIEW:
     case moonbase_commander_v1_ActionKind_ACTION_KIND_BRIGHTNESS:
+    case moonbase_commander_v1_ActionKind_ACTION_KIND_BRIGHTNESS_AUTO_TOGGLE:
         return true;
     default:
         return false;

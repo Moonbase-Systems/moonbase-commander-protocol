@@ -401,7 +401,10 @@ enum ActionKind {
   ACTION_KIND_ENCODER_BANK_NEXT = 114;
   ACTION_KIND_SESSION_LAYOUT = 115;
   ACTION_KIND_SCREEN_VIEW = 116;
+  // `number` 0-100: brightness_percent, or brightness_sensitivity while the automatic brightness is on.
   ACTION_KIND_BRIGHTNESS = 117;
+  // Turns Settings.brightness_auto on and off.
+  ACTION_KIND_BRIGHTNESS_AUTO_TOGGLE = 118;
 }
 
 message Action {

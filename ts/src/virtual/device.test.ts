@@ -136,6 +136,28 @@ describe("the whole way of a host", () => {
     expect(last("keyEvent")).toMatchObject({ down: true, page: 0, control: { index: 0 } });
     expect(last("keyPage")).toMatchObject({ page: 1 });
   });
+
+  it("changes the brightness, or the sensitivity while it is automatic", async () => {
+    const { host, device, last } = await connected();
+    const profile = device.profiles.get(1)!;
+    profile.mappings.push(
+      ...create(ProfileSchema, {
+        mappings: [
+          { control: deckKey(0), gesture: Gesture.PRESS, action: { kind: ActionKind.BRIGHTNESS, number: 30 } },
+          { control: deckKey(1), gesture: Gesture.PRESS, action: { kind: ActionKind.BRIGHTNESS_AUTO_TOGGLE } },
+        ],
+      }).mappings,
+    );
+    const write = { case: "profile" as const, value: { id: 1, baseRevision: 1 } };
+    expect(await code(host.transfer(write, toBinary(ProfileSchema, profile)).done)).toBe(ResultCode.OK);
+    device.pressKey(deckKey(0));
+    await later();
+    expect(last("settings")).toMatchObject({ brightnessAuto: true, brightnessSensitivity: 30, brightnessPercent: 70 });
+    device.pressKey(deckKey(1));
+    device.pressKey(deckKey(0));
+    await later();
+    expect(last("settings")).toMatchObject({ brightnessAuto: false, brightnessSensitivity: 30, brightnessPercent: 30 });
+  });
 });
 
 describe("profiles", () => {

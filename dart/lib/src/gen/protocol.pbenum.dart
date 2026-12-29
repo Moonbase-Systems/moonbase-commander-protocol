@@ -580,8 +580,14 @@ class ActionKind extends $pb.ProtobufEnum {
       ActionKind._(115, _omitEnumNames ? '' : 'ACTION_KIND_SESSION_LAYOUT');
   static const ActionKind ACTION_KIND_SCREEN_VIEW =
       ActionKind._(116, _omitEnumNames ? '' : 'ACTION_KIND_SCREEN_VIEW');
+
+  /// `number` 0-100: brightness_percent, or brightness_sensitivity while the automatic brightness is on.
   static const ActionKind ACTION_KIND_BRIGHTNESS =
       ActionKind._(117, _omitEnumNames ? '' : 'ACTION_KIND_BRIGHTNESS');
+
+  /// Turns Settings.brightness_auto on and off.
+  static const ActionKind ACTION_KIND_BRIGHTNESS_AUTO_TOGGLE = ActionKind._(
+      118, _omitEnumNames ? '' : 'ACTION_KIND_BRIGHTNESS_AUTO_TOGGLE');
 
   static const $core.List<ActionKind> values = <ActionKind>[
     ACTION_KIND_UNSPECIFIED,
@@ -629,6 +635,7 @@ class ActionKind extends $pb.ProtobufEnum {
     ACTION_KIND_SESSION_LAYOUT,
     ACTION_KIND_SCREEN_VIEW,
     ACTION_KIND_BRIGHTNESS,
+    ACTION_KIND_BRIGHTNESS_AUTO_TOGGLE,
   ];
 
   static final $core.Map<$core.int, ActionKind> _byValue =
