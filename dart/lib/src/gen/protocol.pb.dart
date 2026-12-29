@@ -5342,6 +5342,7 @@ class Settings extends $pb.GeneratedMessage {
     $core.bool? hints,
     $core.bool? reduceMotion,
     KeyCaptions? keyCaptions,
+    $core.int? brightnessSensitivity,
   }) {
     final result = Settings._();
     if (brightnessPercent != null) result.brightnessPercent = brightnessPercent;
@@ -5367,6 +5368,8 @@ class Settings extends $pb.GeneratedMessage {
     if (hints != null) result.hints = hints;
     if (reduceMotion != null) result.reduceMotion = reduceMotion;
     if (keyCaptions != null) result.keyCaptions = keyCaptions;
+    if (brightnessSensitivity != null)
+      result.brightnessSensitivity = brightnessSensitivity;
     return result;
   }
 
@@ -5417,6 +5420,8 @@ class Settings extends $pb.GeneratedMessage {
     ..aOB(23, _omitFieldNames ? '' : 'reduceMotion')
     ..aE<KeyCaptions>(24, _omitFieldNames ? '' : 'keyCaptions',
         enumValues: KeyCaptions.values)
+    ..aI(25, _omitFieldNames ? '' : 'brightnessSensitivity',
+        fieldType: $pb.PbFieldType.OU3)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -5652,6 +5657,17 @@ class Settings extends $pb.GeneratedMessage {
   $core.bool hasKeyCaptions() => $_has(22);
   @$pb.TagNumber(24)
   void clearKeyCaptions() => $_clearField(24);
+
+  /// 0 to 100, for brightness_auto: 50 is the curve of the light sensor as it is, 0 half as bright, 100 twice as bright.
+  /// brightness_percent stays the brightness without the sensor.
+  @$pb.TagNumber(25)
+  $core.int get brightnessSensitivity => $_getIZ(23);
+  @$pb.TagNumber(25)
+  set brightnessSensitivity($core.int value) => $_setUnsignedInt32(23, value);
+  @$pb.TagNumber(25)
+  $core.bool hasBrightnessSensitivity() => $_has(23);
+  @$pb.TagNumber(25)
+  void clearBrightnessSensitivity() => $_clearField(25);
 }
 
 class FaderCalibrate extends $pb.GeneratedMessage {

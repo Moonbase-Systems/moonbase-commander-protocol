@@ -120,6 +120,7 @@ function defaultSettings(): Settings {
     hints: true,
     reduceMotion: false,
     keyCaptions: KeyCaptions.ALWAYS,
+    brightnessSensitivity: 50,
   });
 }
 
@@ -617,7 +618,7 @@ export class VirtualCommander {
   }
 
   private writeSettings(change: Settings, answer: (code: ResultCode) => void): void {
-    if ((change.brightnessPercent ?? 0) > 100 || !(Theme[change.theme ?? Theme.DARK] && change.theme !== Theme.UNSPECIFIED) || textBytes(change.deviceName ?? "") > LIMITS.deviceName) {
+    if ((change.brightnessPercent ?? 0) > 100 || (change.brightnessSensitivity ?? 0) > 100 || !(Theme[change.theme ?? Theme.DARK] && change.theme !== Theme.UNSPECIFIED) || textBytes(change.deviceName ?? "") > LIMITS.deviceName) {
       answer(ResultCode.BAD_VALUE);
       return;
     }

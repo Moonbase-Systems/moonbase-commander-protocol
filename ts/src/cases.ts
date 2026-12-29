@@ -451,6 +451,7 @@ const bodies: Array<[string, Body]> = [
         hints: false,
         reduceMotion: true,
         keyCaptions: KeyCaptions.BRIEFLY,
+        brightnessSensitivity: 65,
       },
     },
   ],

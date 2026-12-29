@@ -2541,6 +2541,15 @@ const Settings$json = {
       '10': 'keyCaptions',
       '17': true
     },
+    {
+      '1': 'brightness_sensitivity',
+      '3': 25,
+      '4': 1,
+      '5': 13,
+      '9': 23,
+      '10': 'brightnessSensitivity',
+      '17': true
+    },
   ],
   '8': [
     {'1': '_brightness_percent'},
@@ -2566,6 +2575,7 @@ const Settings$json = {
     {'1': '_hints'},
     {'1': '_reduce_motion'},
     {'1': '_key_captions'},
+    {'1': '_brightness_sensitivity'},
   ],
   '9': [
     {'1': 19, '2': 20},
@@ -2595,15 +2605,16 @@ final $typed_data.Uint8List settingsDescriptor = $convert.base64Decode(
     'ci52MS5EZW1vQ29udGVudEgSUgtkZW1vQ29udGVudIgBARIiCgpkZW1vX3NvdW5kGBUgASgISB'
     'NSCWRlbW9Tb3VuZIgBARIZCgVoaW50cxgWIAEoCEgUUgVoaW50c4gBARIoCg1yZWR1Y2VfbW90'
     'aW9uGBcgASgISBVSDHJlZHVjZU1vdGlvbogBARJKCgxrZXlfY2FwdGlvbnMYGCABKA4yIi5tb2'
-    '9uYmFzZS5jb21tYW5kZXIudjEuS2V5Q2FwdGlvbnNIFlILa2V5Q2FwdGlvbnOIAQFCFQoTX2Jy'
-    'aWdodG5lc3NfcGVyY2VudEISChBfYnJpZ2h0bmVzc19hdXRvQgkKB19zb3VuZHNCCwoJX2xhbm'
-    'd1YWdlQhMKEV9kZWNrX2Z1bGxfY2hhcmdlQhUKE19kZWNrX3NsZWVwX21pbnV0ZXNCEwoRX3Jh'
-    'd19tZWFzdXJlbWVudHNCDgoMX2RldmljZV9uYW1lQggKBl90aGVtZUIMCgpfZGVja19pZGxlQh'
-    'QKEl9kZWNrX2lkbGVfbWludXRlc0IVChNfZGVja19zaG93c19wZXJjZW50QhIKEF9kZWNrX3No'
-    'b3dzX3RpbWVCEwoRX2RlY2tfc2hvd3Nfc3BlZWRCDgoMX3N0YXJ0X3N0eWxlQg0KC19kZWNrX3'
-    'N0YXJ0Qg4KDF9mYWRlcl9zd2VlcEIOCgxfc3RhcnRfc291bmRCDwoNX2RlbW9fY29udGVudEIN'
-    'CgtfZGVtb19zb3VuZEIICgZfaGludHNCEAoOX3JlZHVjZV9tb3Rpb25CDwoNX2tleV9jYXB0aW'
-    '9uc0oECBMQFA==');
+    '9uYmFzZS5jb21tYW5kZXIudjEuS2V5Q2FwdGlvbnNIFlILa2V5Q2FwdGlvbnOIAQESOgoWYnJp'
+    'Z2h0bmVzc19zZW5zaXRpdml0eRgZIAEoDUgXUhVicmlnaHRuZXNzU2Vuc2l0aXZpdHmIAQFCFQ'
+    'oTX2JyaWdodG5lc3NfcGVyY2VudEISChBfYnJpZ2h0bmVzc19hdXRvQgkKB19zb3VuZHNCCwoJ'
+    'X2xhbmd1YWdlQhMKEV9kZWNrX2Z1bGxfY2hhcmdlQhUKE19kZWNrX3NsZWVwX21pbnV0ZXNCEw'
+    'oRX3Jhd19tZWFzdXJlbWVudHNCDgoMX2RldmljZV9uYW1lQggKBl90aGVtZUIMCgpfZGVja19p'
+    'ZGxlQhQKEl9kZWNrX2lkbGVfbWludXRlc0IVChNfZGVja19zaG93c19wZXJjZW50QhIKEF9kZW'
+    'NrX3Nob3dzX3RpbWVCEwoRX2RlY2tfc2hvd3Nfc3BlZWRCDgoMX3N0YXJ0X3N0eWxlQg0KC19k'
+    'ZWNrX3N0YXJ0Qg4KDF9mYWRlcl9zd2VlcEIOCgxfc3RhcnRfc291bmRCDwoNX2RlbW9fY29udG'
+    'VudEINCgtfZGVtb19zb3VuZEIICgZfaGludHNCEAoOX3JlZHVjZV9tb3Rpb25CDwoNX2tleV9j'
+    'YXB0aW9uc0IZChdfYnJpZ2h0bmVzc19zZW5zaXRpdml0eUoECBMQFA==');
 
 @$core.Deprecated('Use faderCalibrateDescriptor instead')
 const FaderCalibrate$json = {
