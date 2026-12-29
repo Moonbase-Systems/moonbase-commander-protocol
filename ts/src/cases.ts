@@ -537,6 +537,19 @@ const bodies: Array<[string, Body]> = [
   ],
   ["project_request", { case: "projectRequest", value: { kind: ProjectKind.TOUR, open: true } }],
   ["project_status", { case: "projectStatus", value: { kind: ProjectKind.TOUR, phase: ProjectPhase.READY } }],
+  ["project_offer", { case: "projectOffer", value: { kind: ProjectKind.TOUR, open: true } }],
+  [
+    "session_rehearsal",
+    {
+      case: "sessionState",
+      value: {
+        activeScene: "Wywiad",
+        stream: { state: OutputState.IDLE },
+        recording: { state: OutputState.IDLE },
+        rehearsal: { stream: { state: OutputState.LIVE, elapsedS: 12 }, recording: { state: OutputState.IDLE } },
+      },
+    },
+  ],
   [
     "device_log",
     {

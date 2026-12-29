@@ -1250,6 +1250,10 @@ class TourTopic extends $pb.ProtobufEnum {
   static const TourTopic TOUR_TOPIC_END =
       TourTopic._(12, _omitEnumNames ? '' : 'TOUR_TOPIC_END');
 
+  /// Comes after LIVE_MIX: a stream in the project of the host, started and ended as a rehearsal.
+  static const TourTopic TOUR_TOPIC_LIVE_OUTPUT =
+      TourTopic._(13, _omitEnumNames ? '' : 'TOUR_TOPIC_LIVE_OUTPUT');
+
   static const $core.List<TourTopic> values = <TourTopic>[
     TOUR_TOPIC_UNSPECIFIED,
     TOUR_TOPIC_WELCOME,
@@ -1264,10 +1268,11 @@ class TourTopic extends $pb.ProtobufEnum {
     TOUR_TOPIC_LIVE_MIX,
     TOUR_TOPIC_LINK,
     TOUR_TOPIC_END,
+    TOUR_TOPIC_LIVE_OUTPUT,
   ];
 
   static final $core.List<TourTopic?> _byValue =
-      $pb.ProtobufEnum.$_initByValueList(values, 12);
+      $pb.ProtobufEnum.$_initByValueList(values, 13);
   static TourTopic? valueOf($core.int value) =>
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 

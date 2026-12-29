@@ -384,7 +384,9 @@ typedef enum _moonbase_commander_v1_TourTopic {
     moonbase_commander_v1_TourTopic_TOUR_TOPIC_LIVE_SCENE = 9,
     moonbase_commander_v1_TourTopic_TOUR_TOPIC_LIVE_MIX = 10,
     moonbase_commander_v1_TourTopic_TOUR_TOPIC_LINK = 11,
-    moonbase_commander_v1_TourTopic_TOUR_TOPIC_END = 12
+    moonbase_commander_v1_TourTopic_TOUR_TOPIC_END = 12,
+    /* Comes after LIVE_MIX: a stream in the project of the host, started and ended as a rehearsal. */
+    moonbase_commander_v1_TourTopic_TOUR_TOPIC_LIVE_OUTPUT = 13
 } moonbase_commander_v1_TourTopic;
 
 typedef enum _moonbase_commander_v1_ProjectKind {
@@ -642,9 +644,18 @@ typedef struct _moonbase_commander_v1_Channel {
     uint32_t color;
 } moonbase_commander_v1_Channel;
 
+/* Outputs that the host only pretends in a tutorial. Nothing goes out. */
+typedef struct _moonbase_commander_v1_Rehearsal {
+    bool has_stream;
+    moonbase_commander_v1_Output stream;
+    bool has_recording;
+    moonbase_commander_v1_Output recording;
+} moonbase_commander_v1_Rehearsal;
+
 typedef struct _moonbase_commander_v1_SessionState {
     char active_scene[49];
     char next_scene[49];
+    /* Always the real outputs */
     bool has_stream;
     moonbase_commander_v1_Output stream;
     bool has_recording;
@@ -655,6 +666,9 @@ typedef struct _moonbase_commander_v1_SessionState {
     moonbase_commander_v1_Channel channels[8];
     /* What Studio shows now: THEME_DARK or THEME_LIGHT. */
     moonbase_commander_v1_Theme host_theme;
+    /* Only while a tutorial teaches the outputs. It closes nothing on the device. */
+    bool has_rehearsal;
+    moonbase_commander_v1_Rehearsal rehearsal;
 } moonbase_commander_v1_SessionState;
 
 typedef struct _moonbase_commander_v1_Action {
@@ -1099,6 +1113,13 @@ typedef struct _moonbase_commander_v1_ProjectStatus {
     moonbase_commander_v1_ProjectPhase phase;
 } moonbase_commander_v1_ProjectStatus;
 
+/* The host leads a tutorial of its own (PROJECT_KIND_TOUR) and lends the device a profile for it. After OK the temporary profile may
+ come. The device ends it with ProjectRequest, as a project that it has asked for itself. */
+typedef struct _moonbase_commander_v1_ProjectOffer {
+    moonbase_commander_v1_ProjectKind kind;
+    bool open;
+} moonbase_commander_v1_ProjectOffer;
+
 typedef struct _moonbase_commander_v1_WifiNetwork {
     char ssid[33];
     int32_t rssi_dbm;
@@ -1260,6 +1281,7 @@ typedef struct _moonbase_commander_v1_CommanderMessage {
         moonbase_commander_v1_Unlock unlock;
         moonbase_commander_v1_TourStop tour_stop;
         moonbase_commander_v1_LockState lock_state;
+        moonbase_commander_v1_ProjectOffer project_offer;
     } body;
 } moonbase_commander_v1_CommanderMessage;
 
@@ -1414,8 +1436,8 @@ extern "C" {
 #define _moonbase_commander_v1_LockKind_ARRAYSIZE ((moonbase_commander_v1_LockKind)(moonbase_commander_v1_LockKind_LOCK_KIND_PATTERN+1))
 
 #define _moonbase_commander_v1_TourTopic_MIN moonbase_commander_v1_TourTopic_TOUR_TOPIC_UNSPECIFIED
-#define _moonbase_commander_v1_TourTopic_MAX moonbase_commander_v1_TourTopic_TOUR_TOPIC_END
-#define _moonbase_commander_v1_TourTopic_ARRAYSIZE ((moonbase_commander_v1_TourTopic)(moonbase_commander_v1_TourTopic_TOUR_TOPIC_END+1))
+#define _moonbase_commander_v1_TourTopic_MAX moonbase_commander_v1_TourTopic_TOUR_TOPIC_LIVE_OUTPUT
+#define _moonbase_commander_v1_TourTopic_ARRAYSIZE ((moonbase_commander_v1_TourTopic)(moonbase_commander_v1_TourTopic_TOUR_TOPIC_LIVE_OUTPUT+1))
 
 #define _moonbase_commander_v1_ProjectKind_MIN moonbase_commander_v1_ProjectKind_PROJECT_KIND_UNSPECIFIED
 #define _moonbase_commander_v1_ProjectKind_MAX moonbase_commander_v1_ProjectKind_PROJECT_KIND_TOUR
@@ -1476,6 +1498,7 @@ extern "C" {
 #define moonbase_commander_v1_Output_state_ENUMTYPE moonbase_commander_v1_OutputState
 
 #define moonbase_commander_v1_Director_mode_ENUMTYPE moonbase_commander_v1_DirectorMode
+
 
 
 #define moonbase_commander_v1_SessionState_host_theme_ENUMTYPE moonbase_commander_v1_Theme
@@ -1559,6 +1582,8 @@ extern "C" {
 #define moonbase_commander_v1_ProjectStatus_kind_ENUMTYPE moonbase_commander_v1_ProjectKind
 #define moonbase_commander_v1_ProjectStatus_phase_ENUMTYPE moonbase_commander_v1_ProjectPhase
 
+#define moonbase_commander_v1_ProjectOffer_kind_ENUMTYPE moonbase_commander_v1_ProjectKind
+
 
 
 
@@ -1607,7 +1632,8 @@ extern "C" {
 #define moonbase_commander_v1_Output_init_default {_moonbase_commander_v1_OutputState_MIN, 0}
 #define moonbase_commander_v1_Director_init_default {_moonbase_commander_v1_DirectorMode_MIN, 0, "", 0}
 #define moonbase_commander_v1_Channel_init_default {"", 0, 0}
-#define moonbase_commander_v1_SessionState_init_default {"", "", false, moonbase_commander_v1_Output_init_default, false, moonbase_commander_v1_Output_init_default, false, moonbase_commander_v1_Director_init_default, 0, {moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default}, _moonbase_commander_v1_Theme_MIN}
+#define moonbase_commander_v1_Rehearsal_init_default {false, moonbase_commander_v1_Output_init_default, false, moonbase_commander_v1_Output_init_default}
+#define moonbase_commander_v1_SessionState_init_default {"", "", false, moonbase_commander_v1_Output_init_default, false, moonbase_commander_v1_Output_init_default, false, moonbase_commander_v1_Director_init_default, 0, {moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default, moonbase_commander_v1_Channel_init_default}, _moonbase_commander_v1_Theme_MIN, false, moonbase_commander_v1_Rehearsal_init_default}
 #define moonbase_commander_v1_Action_init_default {_moonbase_commander_v1_ActionKind_MIN, "", 0, ""}
 #define moonbase_commander_v1_ValueRange_init_default {0, 0, 0, _moonbase_commander_v1_Curve_MIN}
 #define moonbase_commander_v1_Mapping_init_default {false, moonbase_commander_v1_ControlRef_init_default, 0, _moonbase_commander_v1_Gesture_MIN, false, moonbase_commander_v1_Action_init_default, "", 0, 0, false, moonbase_commander_v1_ValueRange_init_default}
@@ -1654,6 +1680,7 @@ extern "C" {
 #define moonbase_commander_v1_TourStop_init_default {0}
 #define moonbase_commander_v1_ProjectRequest_init_default {_moonbase_commander_v1_ProjectKind_MIN, 0}
 #define moonbase_commander_v1_ProjectStatus_init_default {_moonbase_commander_v1_ProjectKind_MIN, _moonbase_commander_v1_ProjectPhase_MIN}
+#define moonbase_commander_v1_ProjectOffer_init_default {_moonbase_commander_v1_ProjectKind_MIN, 0}
 #define moonbase_commander_v1_WifiNetwork_init_default {"", 0, 0, 0}
 #define moonbase_commander_v1_WifiScan_init_default {0, {moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default, moonbase_commander_v1_WifiNetwork_init_default}}
 #define moonbase_commander_v1_WifiJoin_init_default {"", ""}
@@ -1694,7 +1721,8 @@ extern "C" {
 #define moonbase_commander_v1_Output_init_zero   {_moonbase_commander_v1_OutputState_MIN, 0}
 #define moonbase_commander_v1_Director_init_zero {_moonbase_commander_v1_DirectorMode_MIN, 0, "", 0}
 #define moonbase_commander_v1_Channel_init_zero  {"", 0, 0}
-#define moonbase_commander_v1_SessionState_init_zero {"", "", false, moonbase_commander_v1_Output_init_zero, false, moonbase_commander_v1_Output_init_zero, false, moonbase_commander_v1_Director_init_zero, 0, {moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero}, _moonbase_commander_v1_Theme_MIN}
+#define moonbase_commander_v1_Rehearsal_init_zero {false, moonbase_commander_v1_Output_init_zero, false, moonbase_commander_v1_Output_init_zero}
+#define moonbase_commander_v1_SessionState_init_zero {"", "", false, moonbase_commander_v1_Output_init_zero, false, moonbase_commander_v1_Output_init_zero, false, moonbase_commander_v1_Director_init_zero, 0, {moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero, moonbase_commander_v1_Channel_init_zero}, _moonbase_commander_v1_Theme_MIN, false, moonbase_commander_v1_Rehearsal_init_zero}
 #define moonbase_commander_v1_Action_init_zero   {_moonbase_commander_v1_ActionKind_MIN, "", 0, ""}
 #define moonbase_commander_v1_ValueRange_init_zero {0, 0, 0, _moonbase_commander_v1_Curve_MIN}
 #define moonbase_commander_v1_Mapping_init_zero  {false, moonbase_commander_v1_ControlRef_init_zero, 0, _moonbase_commander_v1_Gesture_MIN, false, moonbase_commander_v1_Action_init_zero, "", 0, 0, false, moonbase_commander_v1_ValueRange_init_zero}
@@ -1741,6 +1769,7 @@ extern "C" {
 #define moonbase_commander_v1_TourStop_init_zero {0}
 #define moonbase_commander_v1_ProjectRequest_init_zero {_moonbase_commander_v1_ProjectKind_MIN, 0}
 #define moonbase_commander_v1_ProjectStatus_init_zero {_moonbase_commander_v1_ProjectKind_MIN, _moonbase_commander_v1_ProjectPhase_MIN}
+#define moonbase_commander_v1_ProjectOffer_init_zero {_moonbase_commander_v1_ProjectKind_MIN, 0}
 #define moonbase_commander_v1_WifiNetwork_init_zero {"", 0, 0, 0}
 #define moonbase_commander_v1_WifiScan_init_zero {0, {moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero, moonbase_commander_v1_WifiNetwork_init_zero}}
 #define moonbase_commander_v1_WifiJoin_init_zero {"", ""}
@@ -1844,6 +1873,8 @@ extern "C" {
 #define moonbase_commander_v1_Channel_label_tag  1
 #define moonbase_commander_v1_Channel_muted_tag  2
 #define moonbase_commander_v1_Channel_color_tag  3
+#define moonbase_commander_v1_Rehearsal_stream_tag 1
+#define moonbase_commander_v1_Rehearsal_recording_tag 2
 #define moonbase_commander_v1_SessionState_active_scene_tag 1
 #define moonbase_commander_v1_SessionState_next_scene_tag 2
 #define moonbase_commander_v1_SessionState_stream_tag 3
@@ -1851,6 +1882,7 @@ extern "C" {
 #define moonbase_commander_v1_SessionState_director_tag 5
 #define moonbase_commander_v1_SessionState_channels_tag 6
 #define moonbase_commander_v1_SessionState_host_theme_tag 7
+#define moonbase_commander_v1_SessionState_rehearsal_tag 8
 #define moonbase_commander_v1_Action_kind_tag    1
 #define moonbase_commander_v1_Action_target_id_tag 2
 #define moonbase_commander_v1_Action_number_tag  3
@@ -2031,6 +2063,8 @@ extern "C" {
 #define moonbase_commander_v1_ProjectRequest_open_tag 2
 #define moonbase_commander_v1_ProjectStatus_kind_tag 1
 #define moonbase_commander_v1_ProjectStatus_phase_tag 2
+#define moonbase_commander_v1_ProjectOffer_kind_tag 1
+#define moonbase_commander_v1_ProjectOffer_open_tag 2
 #define moonbase_commander_v1_WifiNetwork_ssid_tag 1
 #define moonbase_commander_v1_WifiNetwork_rssi_dbm_tag 2
 #define moonbase_commander_v1_WifiNetwork_secured_tag 3
@@ -2131,6 +2165,7 @@ extern "C" {
 #define moonbase_commander_v1_CommanderMessage_unlock_tag 127
 #define moonbase_commander_v1_CommanderMessage_tour_stop_tag 128
 #define moonbase_commander_v1_CommanderMessage_lock_state_tag 129
+#define moonbase_commander_v1_CommanderMessage_project_offer_tag 130
 
 /* Struct field encoding specification for nanopb */
 #define moonbase_commander_v1_ControlRef_FIELDLIST(X, a) \
@@ -2326,6 +2361,14 @@ X(a, STATIC,   SINGULAR, UINT32,   color,             3)
 #define moonbase_commander_v1_Channel_CALLBACK NULL
 #define moonbase_commander_v1_Channel_DEFAULT NULL
 
+#define moonbase_commander_v1_Rehearsal_FIELDLIST(X, a) \
+X(a, STATIC,   OPTIONAL, MESSAGE,  stream,            1) \
+X(a, STATIC,   OPTIONAL, MESSAGE,  recording,         2)
+#define moonbase_commander_v1_Rehearsal_CALLBACK NULL
+#define moonbase_commander_v1_Rehearsal_DEFAULT NULL
+#define moonbase_commander_v1_Rehearsal_stream_MSGTYPE moonbase_commander_v1_Output
+#define moonbase_commander_v1_Rehearsal_recording_MSGTYPE moonbase_commander_v1_Output
+
 #define moonbase_commander_v1_SessionState_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, STRING,   active_scene,      1) \
 X(a, STATIC,   SINGULAR, STRING,   next_scene,        2) \
@@ -2333,13 +2376,15 @@ X(a, STATIC,   OPTIONAL, MESSAGE,  stream,            3) \
 X(a, STATIC,   OPTIONAL, MESSAGE,  recording,         4) \
 X(a, STATIC,   OPTIONAL, MESSAGE,  director,          5) \
 X(a, STATIC,   REPEATED, MESSAGE,  channels,          6) \
-X(a, STATIC,   SINGULAR, UENUM,    host_theme,        7)
+X(a, STATIC,   SINGULAR, UENUM,    host_theme,        7) \
+X(a, STATIC,   OPTIONAL, MESSAGE,  rehearsal,         8)
 #define moonbase_commander_v1_SessionState_CALLBACK NULL
 #define moonbase_commander_v1_SessionState_DEFAULT NULL
 #define moonbase_commander_v1_SessionState_stream_MSGTYPE moonbase_commander_v1_Output
 #define moonbase_commander_v1_SessionState_recording_MSGTYPE moonbase_commander_v1_Output
 #define moonbase_commander_v1_SessionState_director_MSGTYPE moonbase_commander_v1_Director
 #define moonbase_commander_v1_SessionState_channels_MSGTYPE moonbase_commander_v1_Channel
+#define moonbase_commander_v1_SessionState_rehearsal_MSGTYPE moonbase_commander_v1_Rehearsal
 
 #define moonbase_commander_v1_Action_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, UENUM,    kind,              1) \
@@ -2726,6 +2771,12 @@ X(a, STATIC,   SINGULAR, UENUM,    phase,             2)
 #define moonbase_commander_v1_ProjectStatus_CALLBACK NULL
 #define moonbase_commander_v1_ProjectStatus_DEFAULT NULL
 
+#define moonbase_commander_v1_ProjectOffer_FIELDLIST(X, a) \
+X(a, STATIC,   SINGULAR, UENUM,    kind,              1) \
+X(a, STATIC,   SINGULAR, BOOL,     open,              2)
+#define moonbase_commander_v1_ProjectOffer_CALLBACK NULL
+#define moonbase_commander_v1_ProjectOffer_DEFAULT NULL
+
 #define moonbase_commander_v1_WifiNetwork_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, STRING,   ssid,              1) \
 X(a, STATIC,   SINGULAR, SINT32,   rssi_dbm,          2) \
@@ -2889,7 +2940,8 @@ X(a, STATIC,   ONEOF,    MESSAGE,  (body,project_status,body.project_status), 12
 X(a, STATIC,   ONEOF,    MESSAGE,  (body,unlock_challenge,body.unlock_challenge), 126) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (body,unlock,body.unlock), 127) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (body,tour_stop,body.tour_stop), 128) \
-X(a, STATIC,   ONEOF,    MESSAGE,  (body,lock_state,body.lock_state), 129)
+X(a, STATIC,   ONEOF,    MESSAGE,  (body,lock_state,body.lock_state), 129) \
+X(a, STATIC,   ONEOF,    MESSAGE,  (body,project_offer,body.project_offer), 130)
 #define moonbase_commander_v1_CommanderMessage_CALLBACK NULL
 #define moonbase_commander_v1_CommanderMessage_DEFAULT NULL
 #define moonbase_commander_v1_CommanderMessage_body_hello_MSGTYPE moonbase_commander_v1_Hello
@@ -2947,6 +2999,7 @@ X(a, STATIC,   ONEOF,    MESSAGE,  (body,lock_state,body.lock_state), 129)
 #define moonbase_commander_v1_CommanderMessage_body_unlock_MSGTYPE moonbase_commander_v1_Unlock
 #define moonbase_commander_v1_CommanderMessage_body_tour_stop_MSGTYPE moonbase_commander_v1_TourStop
 #define moonbase_commander_v1_CommanderMessage_body_lock_state_MSGTYPE moonbase_commander_v1_LockState
+#define moonbase_commander_v1_CommanderMessage_body_project_offer_MSGTYPE moonbase_commander_v1_ProjectOffer
 
 extern const pb_msgdesc_t moonbase_commander_v1_ControlRef_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_Module_msg;
@@ -2972,6 +3025,7 @@ extern const pb_msgdesc_t moonbase_commander_v1_Levels_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_Output_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_Director_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_Channel_msg;
+extern const pb_msgdesc_t moonbase_commander_v1_Rehearsal_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_SessionState_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_Action_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_ValueRange_msg;
@@ -3019,6 +3073,7 @@ extern const pb_msgdesc_t moonbase_commander_v1_TourState_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_TourStop_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_ProjectRequest_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_ProjectStatus_msg;
+extern const pb_msgdesc_t moonbase_commander_v1_ProjectOffer_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_WifiNetwork_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_WifiScan_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_WifiJoin_msg;
@@ -3061,6 +3116,7 @@ extern const pb_msgdesc_t moonbase_commander_v1_CommanderMessage_msg;
 #define moonbase_commander_v1_Output_fields &moonbase_commander_v1_Output_msg
 #define moonbase_commander_v1_Director_fields &moonbase_commander_v1_Director_msg
 #define moonbase_commander_v1_Channel_fields &moonbase_commander_v1_Channel_msg
+#define moonbase_commander_v1_Rehearsal_fields &moonbase_commander_v1_Rehearsal_msg
 #define moonbase_commander_v1_SessionState_fields &moonbase_commander_v1_SessionState_msg
 #define moonbase_commander_v1_Action_fields &moonbase_commander_v1_Action_msg
 #define moonbase_commander_v1_ValueRange_fields &moonbase_commander_v1_ValueRange_msg
@@ -3108,6 +3164,7 @@ extern const pb_msgdesc_t moonbase_commander_v1_CommanderMessage_msg;
 #define moonbase_commander_v1_TourStop_fields &moonbase_commander_v1_TourStop_msg
 #define moonbase_commander_v1_ProjectRequest_fields &moonbase_commander_v1_ProjectRequest_msg
 #define moonbase_commander_v1_ProjectStatus_fields &moonbase_commander_v1_ProjectStatus_msg
+#define moonbase_commander_v1_ProjectOffer_fields &moonbase_commander_v1_ProjectOffer_msg
 #define moonbase_commander_v1_WifiNetwork_fields &moonbase_commander_v1_WifiNetwork_msg
 #define moonbase_commander_v1_WifiScan_fields &moonbase_commander_v1_WifiScan_msg
 #define moonbase_commander_v1_WifiJoin_fields &moonbase_commander_v1_WifiJoin_msg
@@ -3189,14 +3246,16 @@ extern const pb_msgdesc_t moonbase_commander_v1_CommanderMessage_msg;
 #define moonbase_commander_v1_ProfileRead_size   6
 #define moonbase_commander_v1_ProfileWrite_size  14
 #define moonbase_commander_v1_Profile_size       31604
+#define moonbase_commander_v1_ProjectOffer_size  4
 #define moonbase_commander_v1_ProjectRequest_size 4
 #define moonbase_commander_v1_ProjectStatus_size 4
+#define moonbase_commander_v1_Rehearsal_size     20
 #define moonbase_commander_v1_ReleaseNote_size   428
 #define moonbase_commander_v1_ReleaseNotes_size  3466
 #define moonbase_commander_v1_Request_size       2
 #define moonbase_commander_v1_Result_size        14
 #define moonbase_commander_v1_RouteSettings_size 24
-#define moonbase_commander_v1_SessionState_size  472
+#define moonbase_commander_v1_SessionState_size  494
 #define moonbase_commander_v1_Settings_size      105
 #define moonbase_commander_v1_StateUpdate_size   2304
 #define moonbase_commander_v1_TourState_size     14

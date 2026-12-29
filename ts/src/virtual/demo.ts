@@ -10,6 +10,7 @@ import {
   TourTopic,
   type MessageBody,
   type Module,
+  type ProjectOffer,
   type ProjectStatus,
 } from "../index.js";
 
@@ -28,6 +29,7 @@ const SCENES = [DemoScene.BREATH, DemoScene.WAVE, DemoScene.MIRROR, DemoScene.CH
 /** So often the host hears what the controls show. */
 const FRAME_MS = 100;
 const GUIDE_STEPS = 9;
+const LIVE: ReadonlySet<TourTopic> = new Set([TourTopic.LIVE_SCENE, TourTopic.LIVE_MIX, TourTopic.LIVE_OUTPUT]);
 
 /** Demo, shop mode and tour of the virtual device. The movements are simpler than the ones of the firmware. */
 export class VirtualDemo {
@@ -41,6 +43,8 @@ export class VirtualDemo {
   tour = { topic: TourTopic.UNSPECIFIED, step: 0, steps: 0 };
   /** What the host has opened for this device. */
   project = ProjectKind.UNSPECIFIED;
+  /** The host leads the tutorial, not the device. */
+  offered = false;
 
   /** What the shop mode goes on with when the stream or the recording ends. */
   private paused = DemoContent.UNSPECIFIED;
@@ -117,9 +121,10 @@ export class VirtualDemo {
 
   /** What the tour of the device shows now. Its steps for Studio need a project. */
   showTour(topic: TourTopic, step: number, steps: number): void {
+    this.endOffer();
     this.tour = { topic, step, steps };
     this.reportTour();
-    if ((topic === TourTopic.LIVE_SCENE || topic === TourTopic.LIVE_MIX) && !this.projectOpen) {
+    if (LIVE.has(topic) && !this.projectOpen) {
       this.askProject(ProjectKind.TOUR);
     }
     this.device.changed();
@@ -134,8 +139,37 @@ export class VirtualDemo {
     }
   }
 
+  /** The host lends a profile for a tutorial of its own, or takes it back. */
+  offerProject({ kind, open }: ProjectOffer): ResultCode {
+    if (kind !== ProjectKind.TOUR) {
+      return ResultCode.BAD_VALUE;
+    }
+    if (!open) {
+      if (this.offered) {
+        this.dropProject();
+      }
+      return ResultCode.OK;
+    }
+    if (this.device.onAir()) {
+      return ResultCode.ON_AIR;
+    }
+    if (this.running || (this.projectOpen && !this.offered) || this.tour.topic !== TourTopic.UNSPECIFIED) {
+      return ResultCode.BUSY;
+    }
+    this.project = kind;
+    this.offered = true;
+    return ResultCode.OK;
+  }
+
+  /** Something on the device ends what the host leads. */
+  endOffer(): void {
+    if (this.offered) {
+      this.closeProject();
+    }
+  }
+
   projectStatus({ kind, phase }: ProjectStatus): void {
-    if (kind !== this.project || phase !== ProjectPhase.REFUSED) {
+    if (this.offered || kind !== this.project || phase !== ProjectPhase.REFUSED) {
       return;
     }
     this.project = ProjectKind.UNSPECIFIED;
@@ -162,11 +196,11 @@ export class VirtualDemo {
       this.device.changed();
     }
     this.endTour();
+    this.endOffer();
   }
 
   hostGone(): void {
-    this.project = ProjectKind.UNSPECIFIED;
-    this.device.projectClosed();
+    this.dropProject();
     if (this.content === DemoContent.SESSION) {
       this.leaveSession();
     }
@@ -223,9 +257,14 @@ export class VirtualDemo {
   private closeProject(): void {
     if (this.projectOpen) {
       this.device.emit({ case: "projectRequest", value: { kind: this.project, open: false } });
-      this.project = ProjectKind.UNSPECIFIED;
-      this.device.projectClosed();
+      this.dropProject();
     }
+  }
+
+  private dropProject(): void {
+    this.project = ProjectKind.UNSPECIFIED;
+    this.offered = false;
+    this.device.projectClosed();
   }
 
   private frame(): void {

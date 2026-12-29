@@ -43,7 +43,7 @@ Urządzenie powtarza `Hello` co sekundę, aż host odpowie. Host wysyła `Ping` 
 ## Stan z hosta
 
 - `StateUpdate`: do 32 elementów naraz. Klawisz ma stan i znak „kamera na Programie”, enkoder wartość 0..127 i styl pierścienia, fader pozycję i wyciszenie. `text` trafia na nakładkę wartości. Brak `color` oznacza kolor z mapowania.
-- `SessionState`: scena na Programie i następna, transmisja i nagranie z czasem, realizator z powodem i odliczaniem, do ośmiu kanałów.
+- `SessionState`: scena na Programie i następna, transmisja i nagranie z czasem, realizator z powodem i odliczaniem, do ośmiu kanałów. `stream` i `recording` mówią zawsze o prawdziwym wyjściu. `rehearsal` to próba z samouczka: nic nie wychodzi, a urządzenie pokazuje ją jako próbę i niczego przez nią nie zamyka. Host wysyła to pole tylko w krokach, które uczą wyjścia. Starsze urządzenie widzi wtedy spoczynek.
 - `Levels`: poziomy 0..127 dla kanałów z `SessionState`, do 30 razy na sekundę. Zgubiona wiadomość nie jest powtarzana.
 
 Urządzenie pokazuje stan potwierdzony przez hosta, nie samo wciśnięcie. Fader, którego ktoś dotyka, nie jedzie do pozycji z hosta.
@@ -118,14 +118,27 @@ Obraz idzie transferem z `FirmwareImage`. `FirmwareInstall` wgrywa go do wskazan
 
 W czasie demo urządzenie nie wysyła zdarzeń swoich elementów, więc nic nie zmienia sesji hosta. Wysyła za to `StateUpdate` z tym, co pokazują fadery, pierścienie i klawisze, do 10 razy na sekundę, żeby obraz zestawu u hosta ruszał się razem z nim. Gdy rusza transmisja albo nagranie, demo kończy się samo. Po każdym końcu demo host wysyła pełny stan jeszcze raz.
 
-**Projekt hosta.** Treść `DEMO_CONTENT_SESSION` i dwa kroki samouczka (`LIVE_SCENE`, `LIVE_MIX`) potrzebują projektu w Studio:
+**Projekt hosta.** Treść `DEMO_CONTENT_SESSION` i trzy kroki samouczka (`LIVE_SCENE`, `LIVE_MIX`, `LIVE_OUTPUT`) potrzebują projektu w Studio:
 
 1. Urządzenie wysyła `ProjectRequest` z `open = true`.
-2. Host odkłada projekt użytkownika, otwiera swój i odpowiada `ProjectStatus`: `OPENING`, `READY` albo `REFUSED`. Wyjście w tym projekcie jest wyłączone. Projekt dobiera do modułów z `Inventory`.
+2. Host odkłada projekt użytkownika, otwiera swój i odpowiada `ProjectStatus`: `OPENING`, `READY` albo `REFUSED`. Prawdziwe wyjście w tym projekcie jest wyłączone. Projekt dobiera do modułów z `Inventory`.
 3. Host wysyła profil transferem z `temporary`. Bez otwartego projektu dostaje `NOT_ALLOWED`. Od tej chwili zdarzenia elementów idą do hosta jak zwykle.
 4. Na końcu urządzenie wysyła `open = false`, a host przywraca projekt i odpowiada `CLOSED`. Profil użytkownika wraca w urządzeniu sam.
 
 `TourState` podaje temat, numer kroku i ich liczbę. Zależą od podłączonych modułów i hosta. `TourStop` od hosta kończy samouczek tak samo jak start transmisji: projekt hosta się zamyka, a `TourState` podaje temat 0. Bez samouczka odpowiedź to też `OK`.
+
+W `LIVE_OUTPUT` użytkownik zaczyna i kończy transmisję na próbę. Tymczasowy profil ma do tego klawisz na module głównym. Krok jest zaliczony, gdy `rehearsal.stream` przejdzie w `LIVE`, a potem w `IDLE`. Gdy pole zniknie wcześniej, krok jest przerwany. Numer tematu nie mówi o kolejności, podaje ją `step`.
+
+**Samouczek hosta.** Gdy samouczek prowadzi Studio, a uczy w nim klawiszy, wysyła `ProjectOffer` z `PROJECT_KIND_TOUR` i `open = true`. Po `OK` wolno mu wysłać tymczasowy profil. `open = false` albo rozłączenie oddaje profil użytkownika.
+
+| Odpowiedź na `ProjectOffer` z `open = true` | Kiedy |
+|---|---|
+| `ON_AIR` | trwa transmisja albo nagranie |
+| `BUSY` | urządzenie ma własne demo albo samouczek, jest w trakcie startu, konfiguracji albo aktualizacji |
+| `LOCKED` | tryb sklepowy albo blokada, także dla zaufanego hosta |
+| `BAD_VALUE` | inny rodzaj projektu |
+
+Gdy kończy urządzenie (prawdziwa transmisja albo nagranie, własne demo lub samouczek, wybór profilu), wysyła `ProjectRequest` z `open = false`, a host odpowiada `ProjectStatus` z `CLOSED`. Host, któremu starsze urządzenie odmówi, prowadzi samouczek bez klawiszy.
 
 **Tryb sklepowy** to demo z blokadą. Zaczyna się tylko wtedy, gdy na urządzeniu ustawiono kod wyjścia (`shop_code_set`). Samego kodu nie niesie żadna wiadomość. W tym trybie zmiany ustawień, profili, plików, parowań, sieci i firmware oraz `DemoStop` dostają `LOCKED`, a odczyt działa dalej. Transmisja i nagranie wstrzymują treść, ale nie zdejmują blokady, bo o nich mówi host. Blokada trwa do wyjścia kodem, także po zaniku zasilania i restarcie: urządzenie startuje wtedy z tą samą treścią i od pierwszego `DemoState` podaje `shop_mode`. `UnlockChallenge` i `Unlock` zdejmują blokadę bez kodu wyjścia: sparowaną aplikacją, kodem odzyskiwania albo kodem serwisowym. Opisuje to [unlock.md](./unlock.md).
 
