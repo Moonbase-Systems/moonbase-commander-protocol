@@ -125,7 +125,7 @@ W czasie demo urządzenie nie wysyła zdarzeń swoich elementów, więc nic nie 
 3. Host wysyła profil transferem z `temporary`. Bez otwartego projektu dostaje `NOT_ALLOWED`. Od tej chwili zdarzenia elementów idą do hosta jak zwykle.
 4. Na końcu urządzenie wysyła `open = false`, a host przywraca projekt i odpowiada `CLOSED`. Profil użytkownika wraca w urządzeniu sam.
 
-`TourState` podaje temat, numer kroku i ich liczbę. Zależą od podłączonych modułów i hosta.
+`TourState` podaje temat, numer kroku i ich liczbę. Zależą od podłączonych modułów i hosta. `TourStop` od hosta kończy samouczek tak samo jak start transmisji: projekt hosta się zamyka, a `TourState` podaje temat 0. Bez samouczka odpowiedź to też `OK`.
 
 **Tryb sklepowy** to demo z blokadą. Zaczyna się tylko wtedy, gdy na urządzeniu ustawiono kod wyjścia (`shop_code_set`). Samego kodu nie niesie żadna wiadomość. W tym trybie zmiany ustawień, profili, plików, parowań, sieci i firmware oraz `DemoStop` dostają `LOCKED`, a odczyt działa dalej. Transmisja i nagranie wstrzymują treść, ale nie zdejmują blokady, bo o nich mówi host. Blokada trwa do wyjścia kodem, także po zaniku zasilania i restarcie: urządzenie startuje wtedy z tą samą treścią i od pierwszego `DemoState` podaje `shop_mode`. `UnlockChallenge` i `Unlock` zdejmują blokadę bez kodu wyjścia: sparowaną aplikacją, kodem odzyskiwania albo kodem serwisowym. Opisuje to [unlock.md](./unlock.md).
 

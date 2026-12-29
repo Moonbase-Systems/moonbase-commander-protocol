@@ -6424,6 +6424,47 @@ class TourState extends $pb.GeneratedMessage {
   void clearSteps() => $_clearField(3);
 }
 
+/// Ends the tour on the device, as the start of a stream does. Without a tour the answer is OK.
+class TourStop extends $pb.GeneratedMessage {
+  factory TourStop() => TourStop._();
+
+  TourStop._();
+
+  factory TourStop.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TourStop()..mergeFromBuffer(data, registry);
+  factory TourStop.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TourStop()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'TourStop',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'moonbase.commander.v1'),
+      createEmptyInstance: TourStop.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TourStop clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TourStop copyWith(void Function(TourStop) updates) =>
+      super.copyWith((message) => updates(message as TourStop)) as TourStop;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use TourStop() / TourStop.new instead')
+  static TourStop create() => TourStop._();
+  static $pb.GeneratedMessage $_createMessage() => TourStop._();
+  @$core.override
+  TourStop createEmptyInstance() => TourStop._();
+  @$core.pragma('dart2js:noInline')
+  static TourStop getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<TourStop>(TourStop.$_createMessage);
+  static TourStop? _defaultInstance;
+}
+
 /// The device asks the host to put the project of the user aside and to open its own one, or to end that.
 class ProjectRequest extends $pb.GeneratedMessage {
   factory ProjectRequest({
@@ -7840,6 +7881,7 @@ enum CommanderMessage_Body {
   projectStatus,
   unlockChallenge,
   unlock,
+  tourStop,
   notSet
 }
 
@@ -7898,6 +7940,7 @@ class CommanderMessage extends $pb.GeneratedMessage {
     ProjectStatus? projectStatus,
     UnlockChallenge? unlockChallenge,
     Unlock? unlock,
+    TourStop? tourStop,
   }) {
     final result$ = CommanderMessage._();
     if (hello != null) result$.hello = hello;
@@ -7953,6 +7996,7 @@ class CommanderMessage extends $pb.GeneratedMessage {
     if (projectStatus != null) result$.projectStatus = projectStatus;
     if (unlockChallenge != null) result$.unlockChallenge = unlockChallenge;
     if (unlock != null) result$.unlock = unlock;
+    if (tourStop != null) result$.tourStop = tourStop;
     return result$;
   }
 
@@ -8020,6 +8064,7 @@ class CommanderMessage extends $pb.GeneratedMessage {
     125: CommanderMessage_Body.projectStatus,
     126: CommanderMessage_Body.unlockChallenge,
     127: CommanderMessage_Body.unlock,
+    128: CommanderMessage_Body.tourStop,
     0: CommanderMessage_Body.notSet
   };
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
@@ -8080,7 +8125,8 @@ class CommanderMessage extends $pb.GeneratedMessage {
       124,
       125,
       126,
-      127
+      127,
+      128
     ])
     ..aOM<Hello>(1, _omitFieldNames ? '' : 'hello',
         subBuilder: Hello.$_createMessage)
@@ -8188,6 +8234,8 @@ class CommanderMessage extends $pb.GeneratedMessage {
         subBuilder: UnlockChallenge.$_createMessage)
     ..aOM<Unlock>(127, _omitFieldNames ? '' : 'unlock',
         subBuilder: Unlock.$_createMessage)
+    ..aOM<TourStop>(128, _omitFieldNames ? '' : 'tourStop',
+        subBuilder: TourStop.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -8265,6 +8313,7 @@ class CommanderMessage extends $pb.GeneratedMessage {
   @$pb.TagNumber(125)
   @$pb.TagNumber(126)
   @$pb.TagNumber(127)
+  @$pb.TagNumber(128)
   CommanderMessage_Body whichBody() =>
       _CommanderMessage_BodyByTag[$_whichOneof(0)]!;
   @$pb.TagNumber(1)
@@ -8320,6 +8369,7 @@ class CommanderMessage extends $pb.GeneratedMessage {
   @$pb.TagNumber(125)
   @$pb.TagNumber(126)
   @$pb.TagNumber(127)
+  @$pb.TagNumber(128)
   void clearBody() => $_clearField($_whichOneof(0));
 
   @$pb.TagNumber(1)
@@ -8904,6 +8954,17 @@ class CommanderMessage extends $pb.GeneratedMessage {
   void clearUnlock() => $_clearField(127);
   @$pb.TagNumber(127)
   Unlock ensureUnlock() => $_ensure(52);
+
+  @$pb.TagNumber(128)
+  TourStop get tourStop => $_getN(53);
+  @$pb.TagNumber(128)
+  set tourStop(TourStop value) => $_setField(128, value);
+  @$pb.TagNumber(128)
+  $core.bool hasTourStop() => $_has(53);
+  @$pb.TagNumber(128)
+  void clearTourStop() => $_clearField(128);
+  @$pb.TagNumber(128)
+  TourStop ensureTourStop() => $_ensure(53);
 }
 
 const $core.bool _omitFieldNames =

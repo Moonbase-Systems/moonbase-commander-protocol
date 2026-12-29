@@ -222,4 +222,13 @@ describe("the tour", () => {
     expect(last("projectRequest")).toMatchObject({ kind: ProjectKind.TOUR, open: false });
     expect(last("tourState")).toMatchObject({ topic: TourTopic.UNSPECIFIED });
   });
+
+  it("ends for the host, with its project", async () => {
+    const { device, host, last } = await connected();
+    expect(await code(host.command({ case: "tourStop", value: {} }))).toBe(ResultCode.OK);
+    device.demo.showTour(TourTopic.LIVE_MIX, 9, 9);
+    expect(await code(host.command({ case: "tourStop", value: {} }))).toBe(ResultCode.OK);
+    expect(last("tourState")).toMatchObject({ topic: TourTopic.UNSPECIFIED });
+    expect(last("projectRequest")).toMatchObject({ kind: ProjectKind.TOUR, open: false });
+  });
 });

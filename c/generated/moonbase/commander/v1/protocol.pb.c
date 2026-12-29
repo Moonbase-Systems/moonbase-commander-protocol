@@ -207,6 +207,9 @@ PB_BIND(moonbase_commander_v1_Unlock, moonbase_commander_v1_Unlock, AUTO)
 PB_BIND(moonbase_commander_v1_TourState, moonbase_commander_v1_TourState, AUTO)
 
 
+PB_BIND(moonbase_commander_v1_TourStop, moonbase_commander_v1_TourStop, AUTO)
+
+
 PB_BIND(moonbase_commander_v1_ProjectRequest, moonbase_commander_v1_ProjectRequest, AUTO)
 
 

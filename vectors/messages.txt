@@ -58,6 +58,7 @@ unlock_pairing
 unlock_recovery
 unlock_service
 tour_state
+tour_stop
 project_request
 project_status
 device_log

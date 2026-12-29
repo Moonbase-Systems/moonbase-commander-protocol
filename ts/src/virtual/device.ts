@@ -504,6 +504,10 @@ export class VirtualCommander {
       case "demoStop":
         answer(this.demo.stop());
         break;
+      case "tourStop":
+        this.demo.endTour();
+        answer(ResultCode.OK);
+        break;
       case "projectStatus":
         this.demo.projectStatus(body.value);
         break;
