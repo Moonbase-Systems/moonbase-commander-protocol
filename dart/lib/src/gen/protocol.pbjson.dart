@@ -204,6 +204,7 @@ const RequestKind$json = {
     {'1': 'REQUEST_KIND_LOG', '2': 11},
     {'1': 'REQUEST_KIND_DEMO', '2': 12},
     {'1': 'REQUEST_KIND_UNLOCK_CHALLENGE', '2': 13},
+    {'1': 'REQUEST_KIND_LOCK', '2': 14},
   ],
 };
 
@@ -216,7 +217,7 @@ final $typed_data.Uint8List requestKindDescriptor = $convert.base64Decode(
     'GVJFUVVFU1RfS0lORF9QQUlSSU5HX0xJU1QQBxIcChhSRVFVRVNUX0tJTkRfRElBR05PU1RJQ1'
     'MQCBIWChJSRVFVRVNUX0tJTkRfUE9XRVIQCRIZChVSRVFVRVNUX0tJTkRfVkVSU0lPTlMQChIU'
     'ChBSRVFVRVNUX0tJTkRfTE9HEAsSFQoRUkVRVUVTVF9LSU5EX0RFTU8QDBIhCh1SRVFVRVNUX0'
-    'tJTkRfVU5MT0NLX0NIQUxMRU5HRRAN');
+    'tJTkRfVU5MT0NLX0NIQUxMRU5HRRANEhUKEVJFUVVFU1RfS0lORF9MT0NLEA4=');
 
 @$core.Deprecated('Use keyUiStateDescriptor instead')
 const KeyUiState$json = {
@@ -743,6 +744,21 @@ final $typed_data.Uint8List demoSceneDescriptor = $convert.base64Decode(
     'CglEZW1vU2NlbmUSGgoWREVNT19TQ0VORV9VTlNQRUNJRklFRBAAEhUKEURFTU9fU0NFTkVfQl'
     'JFQVRIEAESEwoPREVNT19TQ0VORV9XQVZFEAISFQoRREVNT19TQ0VORV9NSVJST1IQAxIUChBE'
     'RU1PX1NDRU5FX0NIQVNFEAQSEgoOREVNT19TQ0VORV9NSVgQBQ==');
+
+@$core.Deprecated('Use lockKindDescriptor instead')
+const LockKind$json = {
+  '1': 'LockKind',
+  '2': [
+    {'1': 'LOCK_KIND_UNSPECIFIED', '2': 0},
+    {'1': 'LOCK_KIND_PIN', '2': 1},
+    {'1': 'LOCK_KIND_PATTERN', '2': 2},
+  ],
+};
+
+/// Descriptor for `LockKind`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List lockKindDescriptor = $convert.base64Decode(
+    'CghMb2NrS2luZBIZChVMT0NLX0tJTkRfVU5TUEVDSUZJRUQQABIRCg1MT0NLX0tJTkRfUElOEA'
+    'ESFQoRTE9DS19LSU5EX1BBVFRFUk4QAg==');
 
 @$core.Deprecated('Use tourTopicDescriptor instead')
 const TourTopic$json = {
@@ -2754,6 +2770,30 @@ final $typed_data.Uint8List pairingProofDescriptor = $convert.base64Decode(
     'CgxQYWlyaW5nUHJvb2YSHQoKcGFpcmluZ19pZBgBIAEoDFIJcGFpcmluZ0lkEhAKA21hYxgCIA'
     'EoDFIDbWFj');
 
+@$core.Deprecated('Use lockStateDescriptor instead')
+const LockState$json = {
+  '1': 'LockState',
+  '2': [
+    {
+      '1': 'kind',
+      '3': 1,
+      '4': 1,
+      '5': 14,
+      '6': '.moonbase.commander.v1.LockKind',
+      '10': 'kind'
+    },
+    {'1': 'minutes', '3': 2, '4': 1, '5': 13, '10': 'minutes'},
+    {'1': 'locked', '3': 3, '4': 1, '5': 8, '10': 'locked'},
+    {'1': 'trusted', '3': 4, '4': 1, '5': 8, '10': 'trusted'},
+  ],
+};
+
+/// Descriptor for `LockState`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List lockStateDescriptor = $convert.base64Decode(
+    'CglMb2NrU3RhdGUSMwoEa2luZBgBIAEoDjIfLm1vb25iYXNlLmNvbW1hbmRlci52MS5Mb2NrS2'
+    'luZFIEa2luZBIYCgdtaW51dGVzGAIgASgNUgdtaW51dGVzEhYKBmxvY2tlZBgDIAEoCFIGbG9j'
+    'a2VkEhgKB3RydXN0ZWQYBCABKAhSB3RydXN0ZWQ=');
+
 @$core.Deprecated('Use unlockDescriptor instead')
 const Unlock$json = {
   '1': 'Unlock',
@@ -2769,6 +2809,7 @@ const Unlock$json = {
     },
     {'1': 'recovery', '3': 2, '4': 1, '5': 12, '9': 0, '10': 'recovery'},
     {'1': 'service', '3': 3, '4': 1, '5': 12, '9': 0, '10': 'service'},
+    {'1': 'keep_lock', '3': 4, '4': 1, '5': 8, '10': 'keepLock'},
   ],
   '8': [
     {'1': 'proof'},
@@ -2779,7 +2820,8 @@ const Unlock$json = {
 final $typed_data.Uint8List unlockDescriptor = $convert.base64Decode(
     'CgZVbmxvY2sSPwoHcGFpcmluZxgBIAEoCzIjLm1vb25iYXNlLmNvbW1hbmRlci52MS5QYWlyaW'
     '5nUHJvb2ZIAFIHcGFpcmluZxIcCghyZWNvdmVyeRgCIAEoDEgAUghyZWNvdmVyeRIaCgdzZXJ2'
-    'aWNlGAMgASgMSABSB3NlcnZpY2VCBwoFcHJvb2Y=');
+    'aWNlGAMgASgMSABSB3NlcnZpY2USGwoJa2VlcF9sb2NrGAQgASgIUghrZWVwTG9ja0IHCgVwcm'
+    '9vZg==');
 
 @$core.Deprecated('Use tourStateDescriptor instead')
 const TourState$json = {
@@ -3681,6 +3723,15 @@ const CommanderMessage$json = {
       '9': 0,
       '10': 'tourStop'
     },
+    {
+      '1': 'lock_state',
+      '3': 129,
+      '4': 1,
+      '5': 11,
+      '6': '.moonbase.commander.v1.LockState',
+      '9': 0,
+      '10': 'lockState'
+    },
   ],
   '8': [
     {'1': 'body'},
@@ -3758,4 +3809,6 @@ final $typed_data.Uint8List commanderMessageDescriptor = $convert.base64Decode(
     'dFN0YXR1cxJTChB1bmxvY2tfY2hhbGxlbmdlGH4gASgLMiYubW9vbmJhc2UuY29tbWFuZGVyLn'
     'YxLlVubG9ja0NoYWxsZW5nZUgAUg91bmxvY2tDaGFsbGVuZ2USNwoGdW5sb2NrGH8gASgLMh0u'
     'bW9vbmJhc2UuY29tbWFuZGVyLnYxLlVubG9ja0gAUgZ1bmxvY2sSPwoJdG91cl9zdG9wGIABIA'
-    'EoCzIfLm1vb25iYXNlLmNvbW1hbmRlci52MS5Ub3VyU3RvcEgAUgh0b3VyU3RvcEIGCgRib2R5');
+    'EoCzIfLm1vb25iYXNlLmNvbW1hbmRlci52MS5Ub3VyU3RvcEgAUgh0b3VyU3RvcBJCCgpsb2Nr'
+    'X3N0YXRlGIEBIAEoCzIgLm1vb25iYXNlLmNvbW1hbmRlci52MS5Mb2NrU3RhdGVIAFIJbG9ja1'
+    'N0YXRlQgYKBGJvZHk=');

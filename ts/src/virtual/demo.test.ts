@@ -5,6 +5,7 @@ import {
   DemoContent,
   DemoScene,
   LinkError,
+  LockKind,
   ModuleType,
   OutputState,
   ProfileSchema,
@@ -13,6 +14,7 @@ import {
   PROTOCOL_VERSION,
   proveRecovery,
   provePairing,
+  proveTrust,
   RequestKind,
   ResultCode,
   serviceMessage,
@@ -230,5 +232,59 @@ describe("the tour", () => {
     expect(await code(host.command({ case: "tourStop", value: {} }))).toBe(ResultCode.OK);
     expect(last("tourState")).toMatchObject({ topic: TourTopic.UNSPECIFIED });
     expect(last("projectRequest")).toMatchObject({ kind: ProjectKind.TOUR, open: false });
+  });
+});
+
+describe("the lock of the device", () => {
+  it("silences the controls and closes the device to a host that it does not trust", async () => {
+    const { device, host, last, all, wire } = await connected();
+    const uid = device.inventory[0]!.uid;
+    const settings = () => code(host.command({ case: "settings", value: { sounds: true } }));
+    const unlock = async (prove: (challenge: MessageValue<"unlockChallenge">) => Promise<object>) => {
+      host.send({ case: "request", value: { kind: RequestKind.UNLOCK_CHALLENGE } });
+      await later();
+      return code(host.command({ case: "unlock", value: await prove(last("unlockChallenge")!) }));
+    };
+    expect(last("lockState")).toMatchObject({ kind: LockKind.UNSPECIFIED, locked: false, trusted: false });
+    const pairing = await startCablePairing("app");
+    await code(host.command({ case: "pairingOffer", value: { publicKey: pairing.publicKey, name: "Studio" } }));
+    const longTerm = await pairing.finish(last("pairingOffer")!.publicKey);
+
+    device.setLock(LockKind.PIN, 5, true);
+    device.pressKey(key);
+    device.releaseKey(key);
+    const fader = { moduleUid: device.inventory.find(({ faderCount }) => faderCount > 0)!.uid, kind: ControlKind.FADER, index: 0 };
+    const { position } = device.fader(fader);
+    device.moveFader(fader, position + 500);
+    device.moveFader(fader, position + 900);
+    device.releaseFader(fader);
+    await later();
+    expect(device.fader(fader)).toEqual({ position, touch: false });
+    expect([...all("keyEvent"), ...all("faderEvent")]).toEqual([]);
+    expect(last("lockState")).toMatchObject({ kind: LockKind.PIN, minutes: 5, locked: true });
+    expect(await settings()).toBe(ResultCode.LOCKED);
+
+    expect(await unlock(async (challenge) => ({ ...(await provePairing(uid, challenge, longTerm)), keepLock: true }))).toBe(ResultCode.BAD_VALUE);
+    expect(await unlock((challenge) => proveTrust(uid, challenge, longTerm))).toBe(ResultCode.OK);
+    expect(last("lockState")).toMatchObject({ locked: true, trusted: true });
+    expect(await settings()).toBe(ResultCode.OK);
+    expect(await code(host.command({ case: "pairingRemove", value: { id: longTerm.id } }))).toBe(ResultCode.OK);
+    expect(last("lockState")).toMatchObject({ locked: true, trusted: false });
+    expect(await settings()).toBe(ResultCode.LOCKED);
+    wire.unplug();
+  });
+
+  it("is gone after a proof without keep_lock", async () => {
+    const { device, host, last } = await connected();
+    device.setLock(LockKind.PATTERN, 0, true);
+    device.unlock.recoveryCode = "40719925";
+    host.send({ case: "request", value: { kind: RequestKind.UNLOCK_CHALLENGE } });
+    await later();
+    const proof = await proveRecovery(device.inventory[0]!.uid, last("unlockChallenge")!, "40719925");
+    expect(await code(host.command({ case: "unlock", value: proof }))).toBe(ResultCode.OK);
+    expect(last("lockState")).toMatchObject({ kind: LockKind.UNSPECIFIED, locked: false });
+    device.pressKey(key);
+    await later();
+    expect(last("keyEvent")).toMatchObject({ down: true });
   });
 });

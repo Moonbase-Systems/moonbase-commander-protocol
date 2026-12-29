@@ -6234,19 +6234,119 @@ class PairingProof extends $pb.GeneratedMessage {
   void clearMac() => $_clearField(2);
 }
 
+/// The lock of the whole device. Sent when it changes, and after the handshake.
+class LockState extends $pb.GeneratedMessage {
+  factory LockState({
+    LockKind? kind,
+    $core.int? minutes,
+    $core.bool? locked,
+    $core.bool? trusted,
+  }) {
+    final result = LockState._();
+    if (kind != null) result.kind = kind;
+    if (minutes != null) result.minutes = minutes;
+    if (locked != null) result.locked = locked;
+    if (trusted != null) result.trusted = trusted;
+    return result;
+  }
+
+  LockState._();
+
+  factory LockState.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      LockState()..mergeFromBuffer(data, registry);
+  factory LockState.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      LockState()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'LockState',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'moonbase.commander.v1'),
+      createEmptyInstance: LockState.$_createMessage)
+    ..aE<LockKind>(1, _omitFieldNames ? '' : 'kind',
+        enumValues: LockKind.values)
+    ..aI(2, _omitFieldNames ? '' : 'minutes', fieldType: $pb.PbFieldType.OU3)
+    ..aOB(3, _omitFieldNames ? '' : 'locked')
+    ..aOB(4, _omitFieldNames ? '' : 'trusted')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  LockState clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  LockState copyWith(void Function(LockState) updates) =>
+      super.copyWith((message) => updates(message as LockState)) as LockState;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use LockState() / LockState.new instead')
+  static LockState create() => LockState._();
+  static $pb.GeneratedMessage $_createMessage() => LockState._();
+  @$core.override
+  LockState createEmptyInstance() => LockState._();
+  @$core.pragma('dart2js:noInline')
+  static LockState getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<LockState>(LockState.$_createMessage);
+  static LockState? _defaultInstance;
+
+  /// LOCK_KIND_UNSPECIFIED: the device has no lock.
+  @$pb.TagNumber(1)
+  LockKind get kind => $_getN(0);
+  @$pb.TagNumber(1)
+  set kind(LockKind value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasKind() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearKind() => $_clearField(1);
+
+  /// Without use until it locks itself, 0: only by hand and after a start
+  @$pb.TagNumber(2)
+  $core.int get minutes => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set minutes($core.int value) => $_setUnsignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasMinutes() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearMinutes() => $_clearField(2);
+
+  /// It waits for the code. Until then it takes no changes from a host that is not trusted.
+  @$pb.TagNumber(3)
+  $core.bool get locked => $_getBF(2);
+  @$pb.TagNumber(3)
+  set locked($core.bool value) => $_setBool(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasLocked() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearLocked() => $_clearField(3);
+
+  /// This host has proved its pairing: Unlock.keep_lock. Until the connection ends.
+  @$pb.TagNumber(4)
+  $core.bool get trusted => $_getBF(3);
+  @$pb.TagNumber(4)
+  set trusted($core.bool value) => $_setBool(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasTrusted() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearTrusted() => $_clearField(4);
+}
+
 enum Unlock_Proof { pairing, recovery, service, notSet }
 
-/// Ends the shop mode without the exit code.
+/// Ends the shop mode without the exit code. Without the shop mode it removes the lock of the device.
 class Unlock extends $pb.GeneratedMessage {
   factory Unlock({
     PairingProof? pairing,
     $core.List<$core.int>? recovery,
     $core.List<$core.int>? service,
+    $core.bool? keepLock,
   }) {
     final result = Unlock._();
     if (pairing != null) result.pairing = pairing;
     if (recovery != null) result.recovery = recovery;
     if (service != null) result.service = service;
+    if (keepLock != null) result.keepLock = keepLock;
     return result;
   }
 
@@ -6277,6 +6377,7 @@ class Unlock extends $pb.GeneratedMessage {
         2, _omitFieldNames ? '' : 'recovery', $pb.PbFieldType.OY)
     ..a<$core.List<$core.int>>(
         3, _omitFieldNames ? '' : 'service', $pb.PbFieldType.OY)
+    ..aOB(4, _omitFieldNames ? '' : 'keepLock')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -6338,6 +6439,16 @@ class Unlock extends $pb.GeneratedMessage {
   $core.bool hasService() => $_has(2);
   @$pb.TagNumber(3)
   void clearService() => $_clearField(3);
+
+  /// Only with a pairing: the lock stays, and this host works also while the device is locked.
+  @$pb.TagNumber(4)
+  $core.bool get keepLock => $_getBF(3);
+  @$pb.TagNumber(4)
+  set keepLock($core.bool value) => $_setBool(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasKeepLock() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearKeepLock() => $_clearField(4);
 }
 
 /// Sent when it changes, and after the handshake.
@@ -7882,6 +7993,7 @@ enum CommanderMessage_Body {
   unlockChallenge,
   unlock,
   tourStop,
+  lockState,
   notSet
 }
 
@@ -7941,6 +8053,7 @@ class CommanderMessage extends $pb.GeneratedMessage {
     UnlockChallenge? unlockChallenge,
     Unlock? unlock,
     TourStop? tourStop,
+    LockState? lockState,
   }) {
     final result$ = CommanderMessage._();
     if (hello != null) result$.hello = hello;
@@ -7997,6 +8110,7 @@ class CommanderMessage extends $pb.GeneratedMessage {
     if (unlockChallenge != null) result$.unlockChallenge = unlockChallenge;
     if (unlock != null) result$.unlock = unlock;
     if (tourStop != null) result$.tourStop = tourStop;
+    if (lockState != null) result$.lockState = lockState;
     return result$;
   }
 
@@ -8065,6 +8179,7 @@ class CommanderMessage extends $pb.GeneratedMessage {
     126: CommanderMessage_Body.unlockChallenge,
     127: CommanderMessage_Body.unlock,
     128: CommanderMessage_Body.tourStop,
+    129: CommanderMessage_Body.lockState,
     0: CommanderMessage_Body.notSet
   };
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
@@ -8126,7 +8241,8 @@ class CommanderMessage extends $pb.GeneratedMessage {
       125,
       126,
       127,
-      128
+      128,
+      129
     ])
     ..aOM<Hello>(1, _omitFieldNames ? '' : 'hello',
         subBuilder: Hello.$_createMessage)
@@ -8236,6 +8352,8 @@ class CommanderMessage extends $pb.GeneratedMessage {
         subBuilder: Unlock.$_createMessage)
     ..aOM<TourStop>(128, _omitFieldNames ? '' : 'tourStop',
         subBuilder: TourStop.$_createMessage)
+    ..aOM<LockState>(129, _omitFieldNames ? '' : 'lockState',
+        subBuilder: LockState.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -8314,6 +8432,7 @@ class CommanderMessage extends $pb.GeneratedMessage {
   @$pb.TagNumber(126)
   @$pb.TagNumber(127)
   @$pb.TagNumber(128)
+  @$pb.TagNumber(129)
   CommanderMessage_Body whichBody() =>
       _CommanderMessage_BodyByTag[$_whichOneof(0)]!;
   @$pb.TagNumber(1)
@@ -8370,6 +8489,7 @@ class CommanderMessage extends $pb.GeneratedMessage {
   @$pb.TagNumber(126)
   @$pb.TagNumber(127)
   @$pb.TagNumber(128)
+  @$pb.TagNumber(129)
   void clearBody() => $_clearField($_whichOneof(0));
 
   @$pb.TagNumber(1)
@@ -8965,6 +9085,17 @@ class CommanderMessage extends $pb.GeneratedMessage {
   void clearTourStop() => $_clearField(128);
   @$pb.TagNumber(128)
   TourStop ensureTourStop() => $_ensure(53);
+
+  @$pb.TagNumber(129)
+  LockState get lockState => $_getN(54);
+  @$pb.TagNumber(129)
+  set lockState(LockState value) => $_setField(129, value);
+  @$pb.TagNumber(129)
+  $core.bool hasLockState() => $_has(54);
+  @$pb.TagNumber(129)
+  void clearLockState() => $_clearField(129);
+  @$pb.TagNumber(129)
+  LockState ensureLockState() => $_ensure(54);
 }
 
 const $core.bool _omitFieldNames =

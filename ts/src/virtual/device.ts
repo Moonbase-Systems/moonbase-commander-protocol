@@ -22,6 +22,7 @@ import {
   ModuleState,
   ModuleType,
   OutputState,
+  LockKind,
   PairingState,
   PortKind,
   PowerState,
@@ -124,8 +125,8 @@ function defaultSettings(): Settings {
   });
 }
 
-/** What the shop mode refuses. Demos, updates of the state and all reading go on. */
-const LOCKED_IN_SHOP_MODE: ReadonlySet<MessageBody["case"]> = new Set([
+/** What the shop mode refuses, and a locked device to a host that is not trusted. What the device shows and all reading go on. */
+const CLOSED: ReadonlySet<MessageBody["case"]> = new Set([
   "settings",
   "faderCalibrate",
   "factoryReset",
@@ -182,6 +183,12 @@ export class VirtualCommander {
   private readonly imageFloors = new Map<string, number>();
   private readonly floors = new Map<ModuleType, number>();
   private updates: { uid: Uint8Array; fwVersion: number }[] = [];
+  /** Its keys, knobs and faders are silent while it is locked. */
+  lock = { kind: LockKind.UNSPECIFIED, minutes: 0, locked: false };
+  /** The pairing that the host has proved */
+  private trustedAs?: string;
+  /** Where the faders go back to that were moved while it is locked. */
+  private readonly homes = new Map<string, number>();
   private readonly storageBytes: number;
   private readonly updateStepMs: number;
   private readonly startedAt = Date.now();
@@ -283,6 +290,7 @@ export class VirtualCommander {
         if (this.link === link) {
           this.link = undefined;
           this.unlock.disconnected();
+          this.trustedAs = undefined;
           this.hostAccepted = false;
           this.session = undefined;
           this.levels = [];
@@ -331,13 +339,17 @@ export class VirtualCommander {
   moveFader(control: Control, position: number): void {
     this.present(control, ControlKind.FADER);
     const kept = Math.min(FADER_POSITION_MAX, Math.max(0, Math.round(position)));
+    if (this.lock.locked && !this.fader(control).touch) {
+      this.homes.set(controlKey(control), this.fader(control).position);
+    }
     this.faders.set(controlKey(control), { position: kept, touch: true });
     this.emitControl({ case: "faderEvent", value: { control, position: kept, touch: true } });
     this.changed();
   }
 
   releaseFader(control: Control): void {
-    const { position } = this.fader(control);
+    const position = this.homes.get(controlKey(control)) ?? this.fader(control).position;
+    this.homes.delete(controlKey(control));
     this.faders.set(controlKey(control), { position, touch: false });
     this.emitControl({ case: "faderEvent", value: { control, position, touch: false } });
     this.changed();
@@ -399,6 +411,13 @@ export class VirtualCommander {
     this.changed();
   }
 
+  /** Sets a lock on the device or removes it. It can lock itself at once. */
+  setLock(kind: LockKind, minutes = 5, locked = false): void {
+    this.lock = { kind, minutes: kind === LockKind.UNSPECIFIED ? 0 : minutes, locked: kind !== LockKind.UNSPECIFIED && locked };
+    this.sendLock();
+    this.changed();
+  }
+
   setPower(state: PowerState): void {
     this.power = this.powerStatus(state);
     this.emit({ case: "powerStatus", value: this.power });
@@ -418,6 +437,7 @@ export class VirtualCommander {
         this.sendKeyPage();
         this.sendVersions();
         this.demo.report();
+        this.sendLock();
       }
       this.changed();
       return;
@@ -427,7 +447,7 @@ export class VirtualCommander {
       answer(ResultCode.BAD_VERSION);
       return;
     }
-    if (this.demo.shopMode && LOCKED_IN_SHOP_MODE.has(body.case)) {
+    if ((this.demo.shopMode || this.closedByLock) && CLOSED.has(body.case)) {
       answer(ResultCode.LOCKED);
       return;
     }
@@ -534,7 +554,7 @@ export class VirtualCommander {
         answer(ResultCode.OK);
         break;
       case "unlock":
-        void this.leaveShop(body.value, answer);
+        void this.takeUnlock(body.value, answer);
         break;
       case "pairingOffer":
         void this.pair(body.value.publicKey, body.value.name, answer);
@@ -542,6 +562,10 @@ export class VirtualCommander {
       case "pairingRemove":
         answer(this.pairings.delete(uidText(body.value.id)) ? ResultCode.OK : ResultCode.NOT_FOUND);
         this.sendPairings();
+        if (this.trustedAs === uidText(body.value.id)) {
+          this.trustedAs = undefined;
+          this.sendLock();
+        }
         break;
       default:
         answer(ResultCode.NOT_ALLOWED);
@@ -572,10 +596,12 @@ export class VirtualCommander {
       case RequestKind.DEMO:
         return this.demo.report();
       case RequestKind.UNLOCK_CHALLENGE:
-        if (!this.demo.shopMode) {
+        if (!this.demo.shopMode && this.lock.kind === LockKind.UNSPECIFIED) {
           return answer(ResultCode.NOT_ALLOWED);
         }
         return this.emit({ case: "unlockChallenge", value: this.unlock.challenge() });
+      case RequestKind.LOCK:
+        return this.sendLock();
       case RequestKind.LOG:
         return this.emit({
           case: "deviceLog",
@@ -640,6 +666,7 @@ export class VirtualCommander {
     if (pairings) {
       this.pairings.clear();
       this.demo.shopCodeSet = false;
+      this.setLock(LockKind.UNSPECIFIED);
     }
     if (profiles) {
       this.profiles.clear();
@@ -650,15 +677,33 @@ export class VirtualCommander {
     }
   }
 
-  private async leaveShop(unlock: Unlock, answer: (code: ResultCode, detail?: number) => void): Promise<void> {
-    if (!this.demo.shopMode) {
+  private get closedByLock(): boolean {
+    return this.lock.locked && this.trustedAs === undefined;
+  }
+
+  private sendLock(): void {
+    this.emit({ case: "lockState", value: { ...this.lock, trusted: this.trustedAs !== undefined } });
+  }
+
+  private async takeUnlock(unlock: Unlock, answer: (code: ResultCode, detail?: number) => void): Promise<void> {
+    const { shopMode } = this.demo;
+    if (shopMode ? unlock.keepLock : this.lock.kind === LockKind.UNSPECIFIED) {
       answer(ResultCode.NOT_ALLOWED);
       return;
     }
     const { code, detail } = await this.unlock.check(unlock);
     answer(code, detail);
-    if (code === ResultCode.OK) {
+    if (code !== ResultCode.OK) {
+      return;
+    }
+    if (shopMode) {
       this.demo.stop();
+    } else if (unlock.keepLock) {
+      this.trustedAs = unlock.proof.case === "pairing" ? uidText(unlock.proof.value.pairingId) : undefined;
+      this.sendLock();
+      this.changed();
+    } else {
+      this.setLock(LockKind.UNSPECIFIED);
     }
   }
 
@@ -693,7 +738,8 @@ export class VirtualCommander {
       return ResultCode.BAD_VERSION;
     }
     const { content, totalLength } = begin;
-    if (this.demo.shopMode && content.case !== "still" && !(content.case === "profile" && content.value.temporary)) {
+    const always = content.case === "still" || (content.case === "profile" && content.value.temporary);
+    if ((this.demo.shopMode || this.closedByLock) && !always) {
       return ResultCode.LOCKED;
     }
     switch (content.case) {
@@ -872,6 +918,9 @@ export class VirtualCommander {
   // ---- actions that the device does itself ----
 
   private localAction(control: Control, page: number, gesture: Gesture): void {
+    if (this.lock.locked) {
+      return;
+    }
     const action = this.mapping(control, page, gesture)?.action;
     switch (action?.kind) {
       case ActionKind.PROFILE:
@@ -944,7 +993,7 @@ export class VirtualCommander {
   /** In a demo the hands of the visitor stay in the device, except when Studio has opened a project for it. */
   private emitControl(body: MessageBody): void {
     this.demo.touched();
-    if (!this.demo.keepsControls) {
+    if (!this.demo.keepsControls && !this.lock.locked) {
       this.emit(body);
     }
   }

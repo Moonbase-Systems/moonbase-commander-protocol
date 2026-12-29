@@ -1,7 +1,7 @@
 import { create } from "@bufbuild/protobuf";
 import { UnlockChallengeSchema, type UnlockChallenge } from "./gen/protocol_pb.js";
 import { importLongTermKey } from "./secure.js";
-import { proveRecovery, provePairing, serviceChallengeText } from "./unlock.js";
+import { proveRecovery, provePairing, proveTrust, serviceChallengeText } from "./unlock.js";
 
 // Fixed numbers for the tests. The key of the service signature was thrown away.
 
@@ -20,9 +20,11 @@ export const unlockTestServiceAnswer = "VgLv3zHr1cThL4tphlP0rXPFw0dMPGCI28kzjoy0
 
 /** Every file of vectors/unlock/, with the extension */
 export async function unlockVectorFiles(): Promise<Record<string, Uint8Array>> {
-  const pairing = await provePairing(unlockTestUid, unlockTestChallenge, await importLongTermKey(unlockTestPairingKey));
+  const key = await importLongTermKey(unlockTestPairingKey);
+  const pairing = await provePairing(unlockTestUid, unlockTestChallenge, key);
+  const trust = await proveTrust(unlockTestUid, unlockTestChallenge, key);
   const recovery = await proveRecovery(unlockTestUid, unlockTestChallenge, unlockTestCode);
-  if (pairing.proof?.case !== "pairing" || recovery.proof?.case !== "recovery") {
+  if (pairing.proof?.case !== "pairing" || trust.proof?.case !== "pairing" || recovery.proof?.case !== "recovery") {
     throw new Error("wrong proof");
   }
   const text = (value: string) => new TextEncoder().encode(value);
@@ -33,6 +35,7 @@ export async function unlockVectorFiles(): Promise<Record<string, Uint8Array>> {
     "service_nonce.bin": unlockTestChallenge.serviceNonce,
     "pairing_key.bin": unlockTestPairingKey,
     "pairing_mac.bin": pairing.proof.value.mac as Uint8Array,
+    "trust_mac.bin": trust.proof.value.mac as Uint8Array,
     "recovery_code.txt": text(unlockTestCode),
     "recovery_mac.bin": recovery.proof.value as Uint8Array,
     "service_public_key.bin": unlockTestServiceKey,

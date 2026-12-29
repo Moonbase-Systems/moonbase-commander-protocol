@@ -1,6 +1,7 @@
 import {
   proveRecovery,
   provePairing,
+  proveTrust,
   ResultCode,
   serviceMessage,
   type LongTermKey,
@@ -18,7 +19,7 @@ const random = (length: number) => crypto.getRandomValues(new Uint8Array(length)
 const same = (left?: Uint8Array, right?: Uint8Array) =>
   left !== undefined && right !== undefined && left.length === right.length && left.every((byte, at) => byte === right[at]);
 
-/** The ways out of the shop mode for a host: docs/unlock.md. */
+/** The ways out of the shop mode and of the lock for a host: docs/unlock.md. */
 export class VirtualUnlock {
   /** As the device has shown it, eight digits. */
   recoveryCode?: string;
@@ -49,7 +50,7 @@ export class VirtualUnlock {
     this.nonce = undefined;
   }
 
-  async check({ proof }: Unlock): Promise<{ code: ResultCode; detail?: number }> {
+  async check({ proof, keepLock }: Unlock): Promise<{ code: ResultCode; detail?: number }> {
     const { nonce, serviceNonce, salt } = this;
     this.nonce = undefined;
     if (nonce === undefined) {
@@ -57,13 +58,16 @@ export class VirtualUnlock {
     }
     const challenge = { nonce, salt, serviceNonce, pauseS: 0 } as UnlockChallenge;
     const answer = (right: boolean) => ({ code: right ? ResultCode.OK : ResultCode.BAD_VALUE });
+    if (keepLock && proof.case !== "pairing") {
+      return { code: ResultCode.BAD_VALUE };
+    }
     switch (proof.case) {
       case "pairing": {
         const key = this.pairing(uidText(proof.value.pairingId));
         if (key === undefined) {
           return { code: ResultCode.NOT_FOUND };
         }
-        const { proof: own } = await provePairing(this.uid(), challenge, key);
+        const { proof: own } = await (keepLock ? proveTrust : provePairing)(this.uid(), challenge, key);
         return answer(own?.case === "pairing" && same(own.value.mac, proof.value.mac));
       }
       case "recovery":

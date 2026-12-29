@@ -21,6 +21,7 @@ import {
   Language,
   LinkMode,
   LinkRoute,
+  LockKind,
   ModuleFault,
   ModuleState,
   ModuleType,
@@ -523,6 +524,17 @@ const bodies: Array<[string, Body]> = [
   ["unlock_service", { case: "unlock", value: { proof: { case: "service", value: new Uint8Array(64).fill(0x3c) } } }],
   ["tour_state", { case: "tourState", value: { topic: TourTopic.LIVE_SCENE, step: 8, steps: 9 } }],
   ["tour_stop", { case: "tourStop", value: {} }],
+  ["lock_state", { case: "lockState", value: { kind: LockKind.PATTERN, minutes: 15, locked: true, trusted: true } }],
+  [
+    "unlock_keep_lock",
+    {
+      case: "unlock",
+      value: {
+        proof: { case: "pairing", value: { pairingId: icon, mac: new Uint8Array(32).fill(0x5a) } },
+        keepLock: true,
+      },
+    },
+  ],
   ["project_request", { case: "projectRequest", value: { kind: ProjectKind.TOUR, open: true } }],
   ["project_status", { case: "projectStatus", value: { kind: ProjectKind.TOUR, phase: ProjectPhase.READY } }],
   [
