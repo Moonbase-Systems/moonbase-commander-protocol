@@ -337,15 +337,24 @@ enum Theme {
   THEME_HOST = 3;
 }
 
+// Outputs that the host only pretends in a tutorial. Nothing goes out.
+message Rehearsal {
+  Output stream = 1;
+  Output recording = 2;
+}
+
 message SessionState {
   string active_scene = 1;
   string next_scene = 2;
+  // Always the real outputs
   Output stream = 3;
   Output recording = 4;
   Director director = 5;
   repeated Channel channels = 6;
   // What Studio shows now: THEME_DARK or THEME_LIGHT.
   Theme host_theme = 7;
+  // Only while a tutorial teaches the outputs. It closes nothing on the device.
+  Rehearsal rehearsal = 8;
 }
 
 // ---- Actions and profiles ----
@@ -958,6 +967,8 @@ enum TourTopic {
   TOUR_TOPIC_LIVE_MIX = 10;
   TOUR_TOPIC_LINK = 11;
   TOUR_TOPIC_END = 12;
+  // Comes after LIVE_MIX: a stream in the project of the host, started and ended as a rehearsal.
+  TOUR_TOPIC_LIVE_OUTPUT = 13;
 }
 
 // Sent when it changes, and after the handshake.
@@ -996,6 +1007,13 @@ enum ProjectPhase {
 message ProjectStatus {
   ProjectKind kind = 1;
   ProjectPhase phase = 2;
+}
+
+// The host leads a tutorial of its own (PROJECT_KIND_TOUR) and lends the device a profile for it. After OK the temporary profile may
+// come. The device ends it with ProjectRequest, as a project that it has asked for itself.
+message ProjectOffer {
+  ProjectKind kind = 1;
+  bool open = 2;
 }
 
 // ---- Wi-Fi and pairing ----
@@ -1210,5 +1228,6 @@ message CommanderMessage {
     Unlock unlock = 127;
     TourStop tour_stop = 128;
     LockState lock_state = 129;
+    ProjectOffer project_offer = 130;
   }
 }

@@ -235,6 +235,93 @@ describe("the tour", () => {
   });
 });
 
+describe("a tutorial that the host leads", () => {
+  const profile = toBinary(ProfileSchema, create(ProfileSchema, { name: "Lesson", keyPages: 1 }));
+
+  async function offered(device = new VirtualCommander()) {
+    const all = await connected(device);
+    const offer = (open: boolean, kind = ProjectKind.TOUR) => code(all.host.command({ case: "projectOffer", value: { kind, open } }));
+    const send = () => code(all.host.transfer({ case: "profile", value: { temporary: true } }, profile).done);
+    return { ...all, offer, send };
+  }
+
+  it("lends its profile and takes it back", async () => {
+    const { device, offer, send, all, wire } = await offered();
+    expect(await offer(false)).toBe(ResultCode.OK);
+    expect(await offer(true, ProjectKind.DEMO)).toBe(ResultCode.BAD_VALUE);
+    expect(await send()).toBe(ResultCode.NOT_ALLOWED);
+    expect(await offer(true)).toBe(ResultCode.OK);
+    expect(await offer(true)).toBe(ResultCode.OK);
+    expect(await send()).toBe(ResultCode.OK);
+    expect(device.profile?.name).toBe("Lesson");
+    device.pressKey(key);
+    await later();
+    expect(all("keyEvent")).toHaveLength(1);
+    expect(await offer(false)).toBe(ResultCode.OK);
+    expect(device.profile?.name).not.toBe("Lesson");
+    expect(all("projectRequest")).toEqual([]);
+    expect(await send()).toBe(ResultCode.NOT_ALLOWED);
+
+    expect(await offer(true)).toBe(ResultCode.OK);
+    expect(await send()).toBe(ResultCode.OK);
+    wire.unplug();
+    expect(device.profile?.name).not.toBe("Lesson");
+  });
+
+  it("goes on in a rehearsal and ends with a real stream or with something on the device", async () => {
+    const { device, host, start, stream, offer, send, last } = await offered();
+    const closed = { kind: ProjectKind.TOUR, open: false };
+    const lend = async () => {
+      expect(await offer(true)).toBe(ResultCode.OK);
+      expect(await send()).toBe(ResultCode.OK);
+    };
+    await lend();
+    host.send({
+      case: "sessionState",
+      value: { stream: { state: OutputState.IDLE }, rehearsal: { stream: { state: OutputState.LIVE, elapsedS: 3 } } },
+    });
+    await later();
+    expect(device.onAir).toBe(false);
+    expect(device.profile?.name).toBe("Lesson");
+    await stream(OutputState.LIVE);
+    expect(last("projectRequest")).toMatchObject(closed);
+    expect(device.profile?.name).not.toBe("Lesson");
+    expect(await offer(true)).toBe(ResultCode.ON_AIR);
+    await stream(OutputState.IDLE);
+
+    for (const end of [
+      () => start(DemoContent.GUIDE),
+      () => Promise.resolve(device.demo.showTour(TourTopic.FADER, 1, 9)),
+      () => code(host.command({ case: "profileActivate", value: { id: 1 } })),
+    ]) {
+      await lend();
+      await end();
+      await later();
+      expect(last("projectRequest")).toMatchObject(closed);
+      expect(device.profile?.name).not.toBe("Lesson");
+      device.demo.stop();
+      device.demo.endTour();
+    }
+  });
+
+  it("waits for what the device does, and for its locks", async () => {
+    const { device, start, offer } = await offered();
+    await start(DemoContent.GUIDE);
+    expect(await offer(true)).toBe(ResultCode.BUSY);
+    device.demo.stop();
+    device.demo.showTour(TourTopic.LIVE_OUTPUT, 9, 10);
+    expect(await offer(true)).toBe(ResultCode.BUSY);
+    device.demo.endTour();
+    device.setLock(LockKind.PIN, 5, true);
+    expect(await offer(true)).toBe(ResultCode.LOCKED);
+    expect(await offer(false)).toBe(ResultCode.OK);
+    device.setLock(LockKind.UNSPECIFIED);
+    device.demo.shopCodeSet = true;
+    await start(DemoContent.SHOW, true);
+    expect(await offer(true)).toBe(ResultCode.LOCKED);
+  });
+});
+
 describe("the lock of the device", () => {
   it("silences the controls and closes the device to a host that it does not trust", async () => {
     const { device, host, last, all, wire } = await connected();

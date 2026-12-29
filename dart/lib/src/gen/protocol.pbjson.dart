@@ -777,6 +777,7 @@ const TourTopic$json = {
     {'1': 'TOUR_TOPIC_LIVE_MIX', '2': 10},
     {'1': 'TOUR_TOPIC_LINK', '2': 11},
     {'1': 'TOUR_TOPIC_END', '2': 12},
+    {'1': 'TOUR_TOPIC_LIVE_OUTPUT', '2': 13},
   ],
 };
 
@@ -787,7 +788,8 @@ final $typed_data.Uint8List tourTopicDescriptor = $convert.base64Decode(
     'EhgKFFRPVVJfVE9QSUNfQ09SRV9LRVlTEAQSFAoQVE9VUl9UT1BJQ19GQURFUhAFEhMKD1RPVV'
     'JfVE9QSUNfS05PQhAGEhMKD1RPVVJfVE9QSUNfREVDSxAHEhsKF1RPVVJfVE9QSUNfRU5DT0RF'
     'Ul9ERUNLEAgSGQoVVE9VUl9UT1BJQ19MSVZFX1NDRU5FEAkSFwoTVE9VUl9UT1BJQ19MSVZFX0'
-    '1JWBAKEhMKD1RPVVJfVE9QSUNfTElOSxALEhIKDlRPVVJfVE9QSUNfRU5EEAw=');
+    '1JWBAKEhMKD1RPVVJfVE9QSUNfTElOSxALEhIKDlRPVVJfVE9QSUNfRU5EEAwSGgoWVE9VUl9U'
+    'T1BJQ19MSVZFX09VVFBVVBAN');
 
 @$core.Deprecated('Use projectKindDescriptor instead')
 const ProjectKind$json = {
@@ -1507,6 +1509,35 @@ final $typed_data.Uint8List channelDescriptor = $convert.base64Decode(
     'CgdDaGFubmVsEhQKBWxhYmVsGAEgASgJUgVsYWJlbBIUCgVtdXRlZBgCIAEoCFIFbXV0ZWQSFA'
     'oFY29sb3IYAyABKA1SBWNvbG9y');
 
+@$core.Deprecated('Use rehearsalDescriptor instead')
+const Rehearsal$json = {
+  '1': 'Rehearsal',
+  '2': [
+    {
+      '1': 'stream',
+      '3': 1,
+      '4': 1,
+      '5': 11,
+      '6': '.moonbase.commander.v1.Output',
+      '10': 'stream'
+    },
+    {
+      '1': 'recording',
+      '3': 2,
+      '4': 1,
+      '5': 11,
+      '6': '.moonbase.commander.v1.Output',
+      '10': 'recording'
+    },
+  ],
+};
+
+/// Descriptor for `Rehearsal`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List rehearsalDescriptor = $convert.base64Decode(
+    'CglSZWhlYXJzYWwSNQoGc3RyZWFtGAEgASgLMh0ubW9vbmJhc2UuY29tbWFuZGVyLnYxLk91dH'
+    'B1dFIGc3RyZWFtEjsKCXJlY29yZGluZxgCIAEoCzIdLm1vb25iYXNlLmNvbW1hbmRlci52MS5P'
+    'dXRwdXRSCXJlY29yZGluZw==');
+
 @$core.Deprecated('Use sessionStateDescriptor instead')
 const SessionState$json = {
   '1': 'SessionState',
@@ -1553,6 +1584,14 @@ const SessionState$json = {
       '6': '.moonbase.commander.v1.Theme',
       '10': 'hostTheme'
     },
+    {
+      '1': 'rehearsal',
+      '3': 8,
+      '4': 1,
+      '5': 11,
+      '6': '.moonbase.commander.v1.Rehearsal',
+      '10': 'rehearsal'
+    },
   ],
 };
 
@@ -1564,7 +1603,8 @@ final $typed_data.Uint8List sessionStateDescriptor = $convert.base64Decode(
     'NvbW1hbmRlci52MS5PdXRwdXRSCXJlY29yZGluZxI7CghkaXJlY3RvchgFIAEoCzIfLm1vb25i'
     'YXNlLmNvbW1hbmRlci52MS5EaXJlY3RvclIIZGlyZWN0b3ISOgoIY2hhbm5lbHMYBiADKAsyHi'
     '5tb29uYmFzZS5jb21tYW5kZXIudjEuQ2hhbm5lbFIIY2hhbm5lbHMSOwoKaG9zdF90aGVtZRgH'
-    'IAEoDjIcLm1vb25iYXNlLmNvbW1hbmRlci52MS5UaGVtZVIJaG9zdFRoZW1l');
+    'IAEoDjIcLm1vb25iYXNlLmNvbW1hbmRlci52MS5UaGVtZVIJaG9zdFRoZW1lEj4KCXJlaGVhcn'
+    'NhbBgIIAEoCzIgLm1vb25iYXNlLmNvbW1hbmRlci52MS5SZWhlYXJzYWxSCXJlaGVhcnNhbA==');
 
 @$core.Deprecated('Use actionDescriptor instead')
 const Action$json = {
@@ -2904,6 +2944,27 @@ final $typed_data.Uint8List projectStatusDescriptor = $convert.base64Decode(
     'JvamVjdEtpbmRSBGtpbmQSOQoFcGhhc2UYAiABKA4yIy5tb29uYmFzZS5jb21tYW5kZXIudjEu'
     'UHJvamVjdFBoYXNlUgVwaGFzZQ==');
 
+@$core.Deprecated('Use projectOfferDescriptor instead')
+const ProjectOffer$json = {
+  '1': 'ProjectOffer',
+  '2': [
+    {
+      '1': 'kind',
+      '3': 1,
+      '4': 1,
+      '5': 14,
+      '6': '.moonbase.commander.v1.ProjectKind',
+      '10': 'kind'
+    },
+    {'1': 'open', '3': 2, '4': 1, '5': 8, '10': 'open'},
+  ],
+};
+
+/// Descriptor for `ProjectOffer`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List projectOfferDescriptor = $convert.base64Decode(
+    'CgxQcm9qZWN0T2ZmZXISNgoEa2luZBgBIAEoDjIiLm1vb25iYXNlLmNvbW1hbmRlci52MS5Qcm'
+    '9qZWN0S2luZFIEa2luZBISCgRvcGVuGAIgASgIUgRvcGVu');
+
 @$core.Deprecated('Use wifiNetworkDescriptor instead')
 const WifiNetwork$json = {
   '1': 'WifiNetwork',
@@ -3732,6 +3793,15 @@ const CommanderMessage$json = {
       '9': 0,
       '10': 'lockState'
     },
+    {
+      '1': 'project_offer',
+      '3': 130,
+      '4': 1,
+      '5': 11,
+      '6': '.moonbase.commander.v1.ProjectOffer',
+      '9': 0,
+      '10': 'projectOffer'
+    },
   ],
   '8': [
     {'1': 'body'},
@@ -3811,4 +3881,5 @@ final $typed_data.Uint8List commanderMessageDescriptor = $convert.base64Decode(
     'bW9vbmJhc2UuY29tbWFuZGVyLnYxLlVubG9ja0gAUgZ1bmxvY2sSPwoJdG91cl9zdG9wGIABIA'
     'EoCzIfLm1vb25iYXNlLmNvbW1hbmRlci52MS5Ub3VyU3RvcEgAUgh0b3VyU3RvcBJCCgpsb2Nr'
     'X3N0YXRlGIEBIAEoCzIgLm1vb25iYXNlLmNvbW1hbmRlci52MS5Mb2NrU3RhdGVIAFIJbG9ja1'
-    'N0YXRlQgYKBGJvZHk=');
+    'N0YXRlEksKDXByb2plY3Rfb2ZmZXIYggEgASgLMiMubW9vbmJhc2UuY29tbWFuZGVyLnYxLlBy'
+    'b2plY3RPZmZlckgAUgxwcm9qZWN0T2ZmZXJCBgoEYm9keQ==');

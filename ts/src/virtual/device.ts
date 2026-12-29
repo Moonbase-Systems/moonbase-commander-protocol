@@ -528,6 +528,10 @@ export class VirtualCommander {
         this.demo.endTour();
         answer(ResultCode.OK);
         break;
+      case "projectOffer":
+        answer(body.value.open && (this.demo.shopMode || this.lock.locked) ? ResultCode.LOCKED : this.demo.offerProject(body.value));
+        this.changed();
+        break;
       case "projectStatus":
         this.demo.projectStatus(body.value);
         break;
@@ -961,6 +965,7 @@ export class VirtualCommander {
   }
 
   private activate(id: number): void {
+    this.demo.endOffer();
     this.activeProfile = id;
     this.states.clear();
     this.sendProfiles();

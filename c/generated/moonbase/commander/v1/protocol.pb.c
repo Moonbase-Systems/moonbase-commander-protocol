@@ -78,6 +78,9 @@ PB_BIND(moonbase_commander_v1_Director, moonbase_commander_v1_Director, AUTO)
 PB_BIND(moonbase_commander_v1_Channel, moonbase_commander_v1_Channel, AUTO)
 
 
+PB_BIND(moonbase_commander_v1_Rehearsal, moonbase_commander_v1_Rehearsal, AUTO)
+
+
 PB_BIND(moonbase_commander_v1_SessionState, moonbase_commander_v1_SessionState, 2)
 
 
@@ -217,6 +220,9 @@ PB_BIND(moonbase_commander_v1_ProjectRequest, moonbase_commander_v1_ProjectReque
 
 
 PB_BIND(moonbase_commander_v1_ProjectStatus, moonbase_commander_v1_ProjectStatus, AUTO)
+
+
+PB_BIND(moonbase_commander_v1_ProjectOffer, moonbase_commander_v1_ProjectOffer, AUTO)
 
 
 PB_BIND(moonbase_commander_v1_WifiNetwork, moonbase_commander_v1_WifiNetwork, AUTO)

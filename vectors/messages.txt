@@ -63,4 +63,6 @@ lock_state
 unlock_keep_lock
 project_request
 project_status
+project_offer
+session_rehearsal
 device_log

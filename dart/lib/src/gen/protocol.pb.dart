@@ -2184,6 +2184,81 @@ class Channel extends $pb.GeneratedMessage {
   void clearColor() => $_clearField(3);
 }
 
+/// Outputs that the host only pretends in a tutorial. Nothing goes out.
+class Rehearsal extends $pb.GeneratedMessage {
+  factory Rehearsal({
+    Output? stream,
+    Output? recording,
+  }) {
+    final result = Rehearsal._();
+    if (stream != null) result.stream = stream;
+    if (recording != null) result.recording = recording;
+    return result;
+  }
+
+  Rehearsal._();
+
+  factory Rehearsal.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      Rehearsal()..mergeFromBuffer(data, registry);
+  factory Rehearsal.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      Rehearsal()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'Rehearsal',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'moonbase.commander.v1'),
+      createEmptyInstance: Rehearsal.$_createMessage)
+    ..aOM<Output>(1, _omitFieldNames ? '' : 'stream',
+        subBuilder: Output.$_createMessage)
+    ..aOM<Output>(2, _omitFieldNames ? '' : 'recording',
+        subBuilder: Output.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  Rehearsal clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  Rehearsal copyWith(void Function(Rehearsal) updates) =>
+      super.copyWith((message) => updates(message as Rehearsal)) as Rehearsal;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use Rehearsal() / Rehearsal.new instead')
+  static Rehearsal create() => Rehearsal._();
+  static $pb.GeneratedMessage $_createMessage() => Rehearsal._();
+  @$core.override
+  Rehearsal createEmptyInstance() => Rehearsal._();
+  @$core.pragma('dart2js:noInline')
+  static Rehearsal getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<Rehearsal>(Rehearsal.$_createMessage);
+  static Rehearsal? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  Output get stream => $_getN(0);
+  @$pb.TagNumber(1)
+  set stream(Output value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasStream() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearStream() => $_clearField(1);
+  @$pb.TagNumber(1)
+  Output ensureStream() => $_ensure(0);
+
+  @$pb.TagNumber(2)
+  Output get recording => $_getN(1);
+  @$pb.TagNumber(2)
+  set recording(Output value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasRecording() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearRecording() => $_clearField(2);
+  @$pb.TagNumber(2)
+  Output ensureRecording() => $_ensure(1);
+}
+
 class SessionState extends $pb.GeneratedMessage {
   factory SessionState({
     $core.String? activeScene,
@@ -2193,6 +2268,7 @@ class SessionState extends $pb.GeneratedMessage {
     Director? director,
     $core.Iterable<Channel>? channels,
     Theme? hostTheme,
+    Rehearsal? rehearsal,
   }) {
     final result = SessionState._();
     if (activeScene != null) result.activeScene = activeScene;
@@ -2202,6 +2278,7 @@ class SessionState extends $pb.GeneratedMessage {
     if (director != null) result.director = director;
     if (channels != null) result.channels.addAll(channels);
     if (hostTheme != null) result.hostTheme = hostTheme;
+    if (rehearsal != null) result.rehearsal = rehearsal;
     return result;
   }
 
@@ -2230,6 +2307,8 @@ class SessionState extends $pb.GeneratedMessage {
     ..pPM<Channel>(6, _omitFieldNames ? '' : 'channels',
         subBuilder: Channel.$_createMessage)
     ..aE<Theme>(7, _omitFieldNames ? '' : 'hostTheme', enumValues: Theme.values)
+    ..aOM<Rehearsal>(8, _omitFieldNames ? '' : 'rehearsal',
+        subBuilder: Rehearsal.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -2272,6 +2351,7 @@ class SessionState extends $pb.GeneratedMessage {
   @$pb.TagNumber(2)
   void clearNextScene() => $_clearField(2);
 
+  /// Always the real outputs
   @$pb.TagNumber(3)
   Output get stream => $_getN(2);
   @$pb.TagNumber(3)
@@ -2317,6 +2397,18 @@ class SessionState extends $pb.GeneratedMessage {
   $core.bool hasHostTheme() => $_has(6);
   @$pb.TagNumber(7)
   void clearHostTheme() => $_clearField(7);
+
+  /// Only while a tutorial teaches the outputs. It closes nothing on the device.
+  @$pb.TagNumber(8)
+  Rehearsal get rehearsal => $_getN(7);
+  @$pb.TagNumber(8)
+  set rehearsal(Rehearsal value) => $_setField(8, value);
+  @$pb.TagNumber(8)
+  $core.bool hasRehearsal() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearRehearsal() => $_clearField(8);
+  @$pb.TagNumber(8)
+  Rehearsal ensureRehearsal() => $_ensure(7);
 }
 
 class Action extends $pb.GeneratedMessage {
@@ -6720,6 +6812,79 @@ class ProjectStatus extends $pb.GeneratedMessage {
   void clearPhase() => $_clearField(2);
 }
 
+/// The host leads a tutorial of its own (PROJECT_KIND_TOUR) and lends the device a profile for it. After OK the temporary profile may
+/// come. The device ends it with ProjectRequest, as a project that it has asked for itself.
+class ProjectOffer extends $pb.GeneratedMessage {
+  factory ProjectOffer({
+    ProjectKind? kind,
+    $core.bool? open,
+  }) {
+    final result = ProjectOffer._();
+    if (kind != null) result.kind = kind;
+    if (open != null) result.open = open;
+    return result;
+  }
+
+  ProjectOffer._();
+
+  factory ProjectOffer.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ProjectOffer()..mergeFromBuffer(data, registry);
+  factory ProjectOffer.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ProjectOffer()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ProjectOffer',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'moonbase.commander.v1'),
+      createEmptyInstance: ProjectOffer.$_createMessage)
+    ..aE<ProjectKind>(1, _omitFieldNames ? '' : 'kind',
+        enumValues: ProjectKind.values)
+    ..aOB(2, _omitFieldNames ? '' : 'open')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ProjectOffer clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ProjectOffer copyWith(void Function(ProjectOffer) updates) =>
+      super.copyWith((message) => updates(message as ProjectOffer))
+          as ProjectOffer;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ProjectOffer() / ProjectOffer.new instead')
+  static ProjectOffer create() => ProjectOffer._();
+  static $pb.GeneratedMessage $_createMessage() => ProjectOffer._();
+  @$core.override
+  ProjectOffer createEmptyInstance() => ProjectOffer._();
+  @$core.pragma('dart2js:noInline')
+  static ProjectOffer getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ProjectOffer>(
+          ProjectOffer.$_createMessage);
+  static ProjectOffer? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  ProjectKind get kind => $_getN(0);
+  @$pb.TagNumber(1)
+  set kind(ProjectKind value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasKind() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearKind() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.bool get open => $_getBF(1);
+  @$pb.TagNumber(2)
+  set open($core.bool value) => $_setBool(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasOpen() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearOpen() => $_clearField(2);
+}
+
 class WifiNetwork extends $pb.GeneratedMessage {
   factory WifiNetwork({
     $core.String? ssid,
@@ -7994,6 +8159,7 @@ enum CommanderMessage_Body {
   unlock,
   tourStop,
   lockState,
+  projectOffer,
   notSet
 }
 
@@ -8054,6 +8220,7 @@ class CommanderMessage extends $pb.GeneratedMessage {
     Unlock? unlock,
     TourStop? tourStop,
     LockState? lockState,
+    ProjectOffer? projectOffer,
   }) {
     final result$ = CommanderMessage._();
     if (hello != null) result$.hello = hello;
@@ -8111,6 +8278,7 @@ class CommanderMessage extends $pb.GeneratedMessage {
     if (unlock != null) result$.unlock = unlock;
     if (tourStop != null) result$.tourStop = tourStop;
     if (lockState != null) result$.lockState = lockState;
+    if (projectOffer != null) result$.projectOffer = projectOffer;
     return result$;
   }
 
@@ -8180,6 +8348,7 @@ class CommanderMessage extends $pb.GeneratedMessage {
     127: CommanderMessage_Body.unlock,
     128: CommanderMessage_Body.tourStop,
     129: CommanderMessage_Body.lockState,
+    130: CommanderMessage_Body.projectOffer,
     0: CommanderMessage_Body.notSet
   };
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
@@ -8242,7 +8411,8 @@ class CommanderMessage extends $pb.GeneratedMessage {
       126,
       127,
       128,
-      129
+      129,
+      130
     ])
     ..aOM<Hello>(1, _omitFieldNames ? '' : 'hello',
         subBuilder: Hello.$_createMessage)
@@ -8354,6 +8524,8 @@ class CommanderMessage extends $pb.GeneratedMessage {
         subBuilder: TourStop.$_createMessage)
     ..aOM<LockState>(129, _omitFieldNames ? '' : 'lockState',
         subBuilder: LockState.$_createMessage)
+    ..aOM<ProjectOffer>(130, _omitFieldNames ? '' : 'projectOffer',
+        subBuilder: ProjectOffer.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -8433,6 +8605,7 @@ class CommanderMessage extends $pb.GeneratedMessage {
   @$pb.TagNumber(127)
   @$pb.TagNumber(128)
   @$pb.TagNumber(129)
+  @$pb.TagNumber(130)
   CommanderMessage_Body whichBody() =>
       _CommanderMessage_BodyByTag[$_whichOneof(0)]!;
   @$pb.TagNumber(1)
@@ -8490,6 +8663,7 @@ class CommanderMessage extends $pb.GeneratedMessage {
   @$pb.TagNumber(127)
   @$pb.TagNumber(128)
   @$pb.TagNumber(129)
+  @$pb.TagNumber(130)
   void clearBody() => $_clearField($_whichOneof(0));
 
   @$pb.TagNumber(1)
@@ -9096,6 +9270,17 @@ class CommanderMessage extends $pb.GeneratedMessage {
   void clearLockState() => $_clearField(129);
   @$pb.TagNumber(129)
   LockState ensureLockState() => $_ensure(54);
+
+  @$pb.TagNumber(130)
+  ProjectOffer get projectOffer => $_getN(55);
+  @$pb.TagNumber(130)
+  set projectOffer(ProjectOffer value) => $_setField(130, value);
+  @$pb.TagNumber(130)
+  $core.bool hasProjectOffer() => $_has(55);
+  @$pb.TagNumber(130)
+  void clearProjectOffer() => $_clearField(130);
+  @$pb.TagNumber(130)
+  ProjectOffer ensureProjectOffer() => $_ensure(55);
 }
 
 const $core.bool _omitFieldNames =
