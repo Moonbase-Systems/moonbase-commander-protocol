@@ -17,6 +17,9 @@ void main() {
     final pairing = (await provePairing(uid, challenge, key)).pairing;
     expect(pairing.pairingId, key.id);
     expect(pairing.mac, load('pairing_mac'));
+    final trust = await proveTrust(uid, challenge, key);
+    expect(trust.keepLock, isTrue);
+    expect(trust.pairing.mac, load('trust_mac'));
     final code = text('recovery_code');
     expect((await proveRecovery(uid, challenge, code)).recovery, load('recovery_mac'));
     final written = ' ${code.substring(0, 4)}-${code.substring(4)} ';

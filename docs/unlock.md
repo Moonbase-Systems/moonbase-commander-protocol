@@ -1,10 +1,10 @@
-# Wyjście z trybu sklepowego bez kodu wyjścia
+# Wyjście z trybu sklepowego i zdjęcie blokady bez kodu
 
-Kod wyjścia wpisuje się tylko na urządzeniu. Host ma trzy inne drogi. W każdej to urządzenie sprawdza dowód, nigdy host.
+Kod wyjścia, PIN i wzór wpisuje się tylko na urządzeniu. Host ma trzy inne drogi. W każdej to urządzenie sprawdza dowód, nigdy host.
 
-1. Host wysyła `Request` z `REQUEST_KIND_UNLOCK_CHALLENGE`, a urządzenie odpowiada `UnlockChallenge`. Poza trybem sklepowym odpowiedzią jest `NOT_ALLOWED`.
+1. Host wysyła `Request` z `REQUEST_KIND_UNLOCK_CHALLENGE`, a urządzenie odpowiada `UnlockChallenge`. Bez trybu sklepowego i bez blokady odpowiedzią jest `NOT_ALLOWED`.
 2. Host wysyła `Unlock` z jednym dowodem.
-3. Po `OK` tryb sklepowy jest wyłączony i przychodzi nowy `DemoState`.
+3. Po `OK` tryb sklepowy jest wyłączony i przychodzi nowy `DemoState`. Bez trybu sklepowego dowód wyłącza blokadę urządzenia, a zmianę podaje `LockState`.
 
 | Dowód | Kto go ma | Co wysyła host |
 |---|---|---|
@@ -24,9 +24,17 @@ Kod wyjścia wpisuje się tylko na urządzeniu. Host ma trzy inne drogi. W każd
 | `BAD_VALUE` | dowód się nie zgadza |
 | `NOT_FOUND` | urządzenie nie zna tego parowania |
 | `BUSY` | trwa przerwa po błędnych kodach; `detail` podaje sekundy do końca |
-| `NOT_ALLOWED` | nie ma trybu sklepowego, nie było wyzwania albo ten program nie zna klucza serwisowego |
+| `NOT_ALLOWED` | nie ma trybu sklepowego ani blokady, nie było wyzwania, ten program nie zna klucza serwisowego albo `keep_lock` przyszło w trybie sklepowym |
 
-Błędny kod odzyskiwania liczy się do tych samych prób i przerw co kod wpisany na ekranie. Po kodzie odzyskiwania i po kodzie serwisowym urządzenie prosi na swoim ekranie o nowy kod wyjścia.
+Błędny kod odzyskiwania liczy się do tych samych prób i przerw co kod wpisany na ekranie. Po kodzie odzyskiwania i po kodzie serwisowym urządzenie prosi na swoim ekranie o nowy kod wyjścia. Blokada ma własny kod odzyskiwania i własną `salt`. Po jej zdjęciu ustawia się ją od nowa na urządzeniu.
+
+## Praca przy blokadzie
+
+Sparowana aplikacja może działać dalej, gdy urządzenie jest zablokowane. Dowodzi wtedy parowania, a blokada zostaje:
+
+1. Po `HelloAck` przychodzi `LockState`. Jeśli `kind` nie jest zerem, a `trusted` jest fałszem, host prosi o wyzwanie.
+2. Host wysyła `Unlock` z dowodem `pairing` i `keep_lock = true`. Dowód to `HMAC-SHA-256(K_LT, "MBS1 TRUST" || UID || nonce)`, więc dowód zaufania nie zdejmie blokady ani na odwrót. Inny dowód z `keep_lock` to `BAD_VALUE`.
+3. Po `OK` przychodzi `LockState` z `trusted = true`. Zaufanie trwa do rozłączenia i do usunięcia tego parowania.
 
 ## Kod serwisowy
 

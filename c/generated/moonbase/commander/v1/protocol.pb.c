@@ -201,6 +201,9 @@ PB_BIND(moonbase_commander_v1_UnlockChallenge, moonbase_commander_v1_UnlockChall
 PB_BIND(moonbase_commander_v1_PairingProof, moonbase_commander_v1_PairingProof, AUTO)
 
 
+PB_BIND(moonbase_commander_v1_LockState, moonbase_commander_v1_LockState, AUTO)
+
+
 PB_BIND(moonbase_commander_v1_Unlock, moonbase_commander_v1_Unlock, AUTO)
 
 
@@ -262,6 +265,8 @@ PB_BIND(moonbase_commander_v1_Ping, moonbase_commander_v1_Ping, AUTO)
 
 
 PB_BIND(moonbase_commander_v1_CommanderMessage, moonbase_commander_v1_CommanderMessage, 2)
+
+
 
 
 

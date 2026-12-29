@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { importLongTermKey } from "./secure.js";
-import { proveRecovery, provePairing, readServiceAnswer, serviceChallengeText, serviceMessage, UnlockError } from "./unlock.js";
+import { proveRecovery, provePairing, proveTrust, readServiceAnswer, serviceChallengeText, serviceMessage, UnlockError } from "./unlock.js";
 import {
   unlockTestChallenge as challenge,
   unlockTestCode,
@@ -21,6 +21,9 @@ describe("the proofs that end the shop mode", () => {
     ]);
     others.forEach((other) => expect(other).not.toEqual(proof));
     expect(await provePairing(uid, challenge, key)).toEqual(proof);
+    const trust = await proveTrust(uid, challenge, key);
+    expect(trust.keepLock).toBe(true);
+    expect(trust.proof).not.toEqual(proof.proof);
     await expect(provePairing(uid, { ...challenge, nonce: new Uint8Array(4) }, key)).rejects.toThrow(UnlockError);
   });
 

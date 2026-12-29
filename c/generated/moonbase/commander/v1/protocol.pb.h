@@ -107,8 +107,9 @@ typedef enum _moonbase_commander_v1_RequestKind {
     moonbase_commander_v1_RequestKind_REQUEST_KIND_VERSIONS = 10,
     moonbase_commander_v1_RequestKind_REQUEST_KIND_LOG = 11,
     moonbase_commander_v1_RequestKind_REQUEST_KIND_DEMO = 12,
-    /* Only in the shop mode, NOT_ALLOWED without it. */
-    moonbase_commander_v1_RequestKind_REQUEST_KIND_UNLOCK_CHALLENGE = 13
+    /* In the shop mode or with a lock on the device, NOT_ALLOWED without both. */
+    moonbase_commander_v1_RequestKind_REQUEST_KIND_UNLOCK_CHALLENGE = 13,
+    moonbase_commander_v1_RequestKind_REQUEST_KIND_LOCK = 14
 } moonbase_commander_v1_RequestKind;
 
 typedef enum _moonbase_commander_v1_KeyUiState {
@@ -363,6 +364,12 @@ typedef enum _moonbase_commander_v1_DemoScene {
     moonbase_commander_v1_DemoScene_DEMO_SCENE_CHASE = 4,
     moonbase_commander_v1_DemoScene_DEMO_SCENE_MIX = 5
 } moonbase_commander_v1_DemoScene;
+
+typedef enum _moonbase_commander_v1_LockKind {
+    moonbase_commander_v1_LockKind_LOCK_KIND_UNSPECIFIED = 0,
+    moonbase_commander_v1_LockKind_LOCK_KIND_PIN = 1,
+    moonbase_commander_v1_LockKind_LOCK_KIND_PATTERN = 2
+} moonbase_commander_v1_LockKind;
 
 typedef enum _moonbase_commander_v1_TourTopic {
     moonbase_commander_v1_TourTopic_TOUR_TOPIC_UNSPECIFIED = 0,
@@ -1039,9 +1046,21 @@ typedef struct _moonbase_commander_v1_PairingProof {
     moonbase_commander_v1_PairingProof_mac_t mac;
 } moonbase_commander_v1_PairingProof;
 
+/* The lock of the whole device. Sent when it changes, and after the handshake. */
+typedef struct _moonbase_commander_v1_LockState {
+    /* LOCK_KIND_UNSPECIFIED: the device has no lock. */
+    moonbase_commander_v1_LockKind kind;
+    /* Without use until it locks itself, 0: only by hand and after a start */
+    uint32_t minutes;
+    /* It waits for the code. Until then it takes no changes from a host that is not trusted. */
+    bool locked;
+    /* This host has proved its pairing: Unlock.keep_lock. Until the connection ends. */
+    bool trusted;
+} moonbase_commander_v1_LockState;
+
 typedef PB_BYTES_ARRAY_T(32) moonbase_commander_v1_Unlock_recovery_t;
 typedef PB_BYTES_ARRAY_T(64) moonbase_commander_v1_Unlock_service_t;
-/* Ends the shop mode without the exit code. */
+/* Ends the shop mode without the exit code. Without the shop mode it removes the lock of the device. */
 typedef struct _moonbase_commander_v1_Unlock {
     pb_size_t which_proof;
     union {
@@ -1051,6 +1070,8 @@ typedef struct _moonbase_commander_v1_Unlock {
         /* Signature of Moonbase */
         moonbase_commander_v1_Unlock_service_t service;
     } proof;
+    /* Only with a pairing: the lock stays, and this host works also while the device is locked. */
+    bool keep_lock;
 } moonbase_commander_v1_Unlock;
 
 /* Sent when it changes, and after the handshake. */
@@ -1238,6 +1259,7 @@ typedef struct _moonbase_commander_v1_CommanderMessage {
         moonbase_commander_v1_UnlockChallenge unlock_challenge;
         moonbase_commander_v1_Unlock unlock;
         moonbase_commander_v1_TourStop tour_stop;
+        moonbase_commander_v1_LockState lock_state;
     } body;
 } moonbase_commander_v1_CommanderMessage;
 
@@ -1280,8 +1302,8 @@ extern "C" {
 #define _moonbase_commander_v1_ResultCode_ARRAYSIZE ((moonbase_commander_v1_ResultCode)(moonbase_commander_v1_ResultCode_RESULT_CODE_LOCKED+1))
 
 #define _moonbase_commander_v1_RequestKind_MIN moonbase_commander_v1_RequestKind_REQUEST_KIND_UNSPECIFIED
-#define _moonbase_commander_v1_RequestKind_MAX moonbase_commander_v1_RequestKind_REQUEST_KIND_UNLOCK_CHALLENGE
-#define _moonbase_commander_v1_RequestKind_ARRAYSIZE ((moonbase_commander_v1_RequestKind)(moonbase_commander_v1_RequestKind_REQUEST_KIND_UNLOCK_CHALLENGE+1))
+#define _moonbase_commander_v1_RequestKind_MAX moonbase_commander_v1_RequestKind_REQUEST_KIND_LOCK
+#define _moonbase_commander_v1_RequestKind_ARRAYSIZE ((moonbase_commander_v1_RequestKind)(moonbase_commander_v1_RequestKind_REQUEST_KIND_LOCK+1))
 
 #define _moonbase_commander_v1_KeyUiState_MIN moonbase_commander_v1_KeyUiState_KEY_UI_STATE_UNSPECIFIED
 #define _moonbase_commander_v1_KeyUiState_MAX moonbase_commander_v1_KeyUiState_KEY_UI_STATE_WAITING
@@ -1386,6 +1408,10 @@ extern "C" {
 #define _moonbase_commander_v1_DemoScene_MIN moonbase_commander_v1_DemoScene_DEMO_SCENE_UNSPECIFIED
 #define _moonbase_commander_v1_DemoScene_MAX moonbase_commander_v1_DemoScene_DEMO_SCENE_MIX
 #define _moonbase_commander_v1_DemoScene_ARRAYSIZE ((moonbase_commander_v1_DemoScene)(moonbase_commander_v1_DemoScene_DEMO_SCENE_MIX+1))
+
+#define _moonbase_commander_v1_LockKind_MIN moonbase_commander_v1_LockKind_LOCK_KIND_UNSPECIFIED
+#define _moonbase_commander_v1_LockKind_MAX moonbase_commander_v1_LockKind_LOCK_KIND_PATTERN
+#define _moonbase_commander_v1_LockKind_ARRAYSIZE ((moonbase_commander_v1_LockKind)(moonbase_commander_v1_LockKind_LOCK_KIND_PATTERN+1))
 
 #define _moonbase_commander_v1_TourTopic_MIN moonbase_commander_v1_TourTopic_TOUR_TOPIC_UNSPECIFIED
 #define _moonbase_commander_v1_TourTopic_MAX moonbase_commander_v1_TourTopic_TOUR_TOPIC_END
@@ -1522,6 +1548,8 @@ extern "C" {
 
 
 
+#define moonbase_commander_v1_LockState_kind_ENUMTYPE moonbase_commander_v1_LockKind
+
 
 #define moonbase_commander_v1_TourState_topic_ENUMTYPE moonbase_commander_v1_TourTopic
 
@@ -1620,7 +1648,8 @@ extern "C" {
 #define moonbase_commander_v1_DemoState_init_default {_moonbase_commander_v1_DemoContent_MIN, _moonbase_commander_v1_DemoScene_MIN, 0, 0, 0, 0}
 #define moonbase_commander_v1_UnlockChallenge_init_default {{0, {0}}, {0, {0}}, {0, {0}}, 0}
 #define moonbase_commander_v1_PairingProof_init_default {{0, {0}}, {0, {0}}}
-#define moonbase_commander_v1_Unlock_init_default {0, {moonbase_commander_v1_PairingProof_init_default}}
+#define moonbase_commander_v1_LockState_init_default {_moonbase_commander_v1_LockKind_MIN, 0, 0, 0}
+#define moonbase_commander_v1_Unlock_init_default {0, {moonbase_commander_v1_PairingProof_init_default}, 0}
 #define moonbase_commander_v1_TourState_init_default {_moonbase_commander_v1_TourTopic_MIN, 0, 0}
 #define moonbase_commander_v1_TourStop_init_default {0}
 #define moonbase_commander_v1_ProjectRequest_init_default {_moonbase_commander_v1_ProjectKind_MIN, 0}
@@ -1706,7 +1735,8 @@ extern "C" {
 #define moonbase_commander_v1_DemoState_init_zero {_moonbase_commander_v1_DemoContent_MIN, _moonbase_commander_v1_DemoScene_MIN, 0, 0, 0, 0}
 #define moonbase_commander_v1_UnlockChallenge_init_zero {{0, {0}}, {0, {0}}, {0, {0}}, 0}
 #define moonbase_commander_v1_PairingProof_init_zero {{0, {0}}, {0, {0}}}
-#define moonbase_commander_v1_Unlock_init_zero   {0, {moonbase_commander_v1_PairingProof_init_zero}}
+#define moonbase_commander_v1_LockState_init_zero {_moonbase_commander_v1_LockKind_MIN, 0, 0, 0}
+#define moonbase_commander_v1_Unlock_init_zero   {0, {moonbase_commander_v1_PairingProof_init_zero}, 0}
 #define moonbase_commander_v1_TourState_init_zero {_moonbase_commander_v1_TourTopic_MIN, 0, 0}
 #define moonbase_commander_v1_TourStop_init_zero {0}
 #define moonbase_commander_v1_ProjectRequest_init_zero {_moonbase_commander_v1_ProjectKind_MIN, 0}
@@ -1986,9 +2016,14 @@ extern "C" {
 #define moonbase_commander_v1_UnlockChallenge_pause_s_tag 4
 #define moonbase_commander_v1_PairingProof_pairing_id_tag 1
 #define moonbase_commander_v1_PairingProof_mac_tag 2
+#define moonbase_commander_v1_LockState_kind_tag 1
+#define moonbase_commander_v1_LockState_minutes_tag 2
+#define moonbase_commander_v1_LockState_locked_tag 3
+#define moonbase_commander_v1_LockState_trusted_tag 4
 #define moonbase_commander_v1_Unlock_pairing_tag 1
 #define moonbase_commander_v1_Unlock_recovery_tag 2
 #define moonbase_commander_v1_Unlock_service_tag 3
+#define moonbase_commander_v1_Unlock_keep_lock_tag 4
 #define moonbase_commander_v1_TourState_topic_tag 1
 #define moonbase_commander_v1_TourState_step_tag 2
 #define moonbase_commander_v1_TourState_steps_tag 3
@@ -2095,6 +2130,7 @@ extern "C" {
 #define moonbase_commander_v1_CommanderMessage_unlock_challenge_tag 126
 #define moonbase_commander_v1_CommanderMessage_unlock_tag 127
 #define moonbase_commander_v1_CommanderMessage_tour_stop_tag 128
+#define moonbase_commander_v1_CommanderMessage_lock_state_tag 129
 
 /* Struct field encoding specification for nanopb */
 #define moonbase_commander_v1_ControlRef_FIELDLIST(X, a) \
@@ -2649,10 +2685,19 @@ X(a, STATIC,   SINGULAR, BYTES,    mac,               2)
 #define moonbase_commander_v1_PairingProof_CALLBACK NULL
 #define moonbase_commander_v1_PairingProof_DEFAULT NULL
 
+#define moonbase_commander_v1_LockState_FIELDLIST(X, a) \
+X(a, STATIC,   SINGULAR, UENUM,    kind,              1) \
+X(a, STATIC,   SINGULAR, UINT32,   minutes,           2) \
+X(a, STATIC,   SINGULAR, BOOL,     locked,            3) \
+X(a, STATIC,   SINGULAR, BOOL,     trusted,           4)
+#define moonbase_commander_v1_LockState_CALLBACK NULL
+#define moonbase_commander_v1_LockState_DEFAULT NULL
+
 #define moonbase_commander_v1_Unlock_FIELDLIST(X, a) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (proof,pairing,proof.pairing),   1) \
 X(a, STATIC,   ONEOF,    BYTES,    (proof,recovery,proof.recovery),   2) \
-X(a, STATIC,   ONEOF,    BYTES,    (proof,service,proof.service),   3)
+X(a, STATIC,   ONEOF,    BYTES,    (proof,service,proof.service),   3) \
+X(a, STATIC,   SINGULAR, BOOL,     keep_lock,         4)
 #define moonbase_commander_v1_Unlock_CALLBACK NULL
 #define moonbase_commander_v1_Unlock_DEFAULT NULL
 #define moonbase_commander_v1_Unlock_proof_pairing_MSGTYPE moonbase_commander_v1_PairingProof
@@ -2843,7 +2888,8 @@ X(a, STATIC,   ONEOF,    MESSAGE,  (body,project_request,body.project_request), 
 X(a, STATIC,   ONEOF,    MESSAGE,  (body,project_status,body.project_status), 125) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (body,unlock_challenge,body.unlock_challenge), 126) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (body,unlock,body.unlock), 127) \
-X(a, STATIC,   ONEOF,    MESSAGE,  (body,tour_stop,body.tour_stop), 128)
+X(a, STATIC,   ONEOF,    MESSAGE,  (body,tour_stop,body.tour_stop), 128) \
+X(a, STATIC,   ONEOF,    MESSAGE,  (body,lock_state,body.lock_state), 129)
 #define moonbase_commander_v1_CommanderMessage_CALLBACK NULL
 #define moonbase_commander_v1_CommanderMessage_DEFAULT NULL
 #define moonbase_commander_v1_CommanderMessage_body_hello_MSGTYPE moonbase_commander_v1_Hello
@@ -2900,6 +2946,7 @@ X(a, STATIC,   ONEOF,    MESSAGE,  (body,tour_stop,body.tour_stop), 128)
 #define moonbase_commander_v1_CommanderMessage_body_unlock_challenge_MSGTYPE moonbase_commander_v1_UnlockChallenge
 #define moonbase_commander_v1_CommanderMessage_body_unlock_MSGTYPE moonbase_commander_v1_Unlock
 #define moonbase_commander_v1_CommanderMessage_body_tour_stop_MSGTYPE moonbase_commander_v1_TourStop
+#define moonbase_commander_v1_CommanderMessage_body_lock_state_MSGTYPE moonbase_commander_v1_LockState
 
 extern const pb_msgdesc_t moonbase_commander_v1_ControlRef_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_Module_msg;
@@ -2966,6 +3013,7 @@ extern const pb_msgdesc_t moonbase_commander_v1_DemoStop_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_DemoState_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_UnlockChallenge_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_PairingProof_msg;
+extern const pb_msgdesc_t moonbase_commander_v1_LockState_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_Unlock_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_TourState_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_TourStop_msg;
@@ -3054,6 +3102,7 @@ extern const pb_msgdesc_t moonbase_commander_v1_CommanderMessage_msg;
 #define moonbase_commander_v1_DemoState_fields &moonbase_commander_v1_DemoState_msg
 #define moonbase_commander_v1_UnlockChallenge_fields &moonbase_commander_v1_UnlockChallenge_msg
 #define moonbase_commander_v1_PairingProof_fields &moonbase_commander_v1_PairingProof_msg
+#define moonbase_commander_v1_LockState_fields &moonbase_commander_v1_LockState_msg
 #define moonbase_commander_v1_Unlock_fields &moonbase_commander_v1_Unlock_msg
 #define moonbase_commander_v1_TourState_fields &moonbase_commander_v1_TourState_msg
 #define moonbase_commander_v1_TourStop_fields &moonbase_commander_v1_TourStop_msg
@@ -3117,6 +3166,7 @@ extern const pb_msgdesc_t moonbase_commander_v1_CommanderMessage_msg;
 #define moonbase_commander_v1_KeyValue_size      4
 #define moonbase_commander_v1_Level_size         18
 #define moonbase_commander_v1_Levels_size        160
+#define moonbase_commander_v1_LockState_size     12
 #define moonbase_commander_v1_Mapping_size       166
 #define moonbase_commander_v1_ModuleDiagnostics_size 28
 #define moonbase_commander_v1_ModuleEvent_size   72
@@ -3155,7 +3205,7 @@ extern const pb_msgdesc_t moonbase_commander_v1_CommanderMessage_msg;
 #define moonbase_commander_v1_TransferEnd_size   8
 #define moonbase_commander_v1_TransferProgress_size 18
 #define moonbase_commander_v1_UnlockChallenge_size 49
-#define moonbase_commander_v1_Unlock_size        66
+#define moonbase_commander_v1_Unlock_size        68
 #define moonbase_commander_v1_ValueRange_size    20
 #define moonbase_commander_v1_Versions_size      1168
 #define moonbase_commander_v1_Widget_size        26

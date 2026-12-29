@@ -197,8 +197,9 @@ enum RequestKind {
   REQUEST_KIND_VERSIONS = 10;
   REQUEST_KIND_LOG = 11;
   REQUEST_KIND_DEMO = 12;
-  // Only in the shop mode, NOT_ALLOWED without it.
+  // In the shop mode or with a lock on the device, NOT_ALLOWED without both.
   REQUEST_KIND_UNLOCK_CHALLENGE = 13;
+  REQUEST_KIND_LOCK = 14;
 }
 
 // Ask the device to send the message of this kind.
@@ -912,7 +913,25 @@ message PairingProof {
   bytes mac = 2;
 }
 
-// Ends the shop mode without the exit code.
+enum LockKind {
+  LOCK_KIND_UNSPECIFIED = 0;
+  LOCK_KIND_PIN = 1;
+  LOCK_KIND_PATTERN = 2;
+}
+
+// The lock of the whole device. Sent when it changes, and after the handshake.
+message LockState {
+  // LOCK_KIND_UNSPECIFIED: the device has no lock.
+  LockKind kind = 1;
+  // Without use until it locks itself, 0: only by hand and after a start
+  uint32 minutes = 2;
+  // It waits for the code. Until then it takes no changes from a host that is not trusted.
+  bool locked = 3;
+  // This host has proved its pairing: Unlock.keep_lock. Until the connection ends.
+  bool trusted = 4;
+}
+
+// Ends the shop mode without the exit code. Without the shop mode it removes the lock of the device.
 message Unlock {
   oneof proof {
     PairingProof pairing = 1;
@@ -921,6 +940,8 @@ message Unlock {
     // Signature of Moonbase
     bytes service = 3;
   }
+  // Only with a pairing: the lock stays, and this host works also while the device is locked.
+  bool keep_lock = 4;
 }
 
 enum TourTopic {
@@ -1188,5 +1209,6 @@ message CommanderMessage {
     UnlockChallenge unlock_challenge = 126;
     Unlock unlock = 127;
     TourStop tour_stop = 128;
+    LockState lock_state = 129;
   }
 }

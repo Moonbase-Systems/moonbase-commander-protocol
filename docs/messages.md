@@ -100,7 +100,7 @@ Obraz idzie transferem z `FirmwareImage`. `FirmwareInstall` wgrywa go do wskazan
 - `Settings.brightness_auto`, `brightness_sensitivity`, `brightness_percent`: automat dobiera jasność czujnikiem światła, a czułość (0–100, fabrycznie 50) przesuwa jego krzywą: 0 to połowa jasności, 100 dwa razy więcej. `brightness_percent` to jasność przy wyłączonym automacie i nie zmienia się razem z nim.
 - `Settings.hints`: samouczek przy pierwszym uruchomieniu i karty nowych modułów. `demo_content` i `demo_sound`: co włącza skrót na klawiszach.
 - `FaderCalibrate`.
-- `FactoryReset`: trzy zakresy do wyboru, ustawienia, profile (poza fabrycznym, razem z plikami klawiszy) i parowania razem z trybem sklepowym i jego kodami. Bez żadnego zakresu `BAD_VALUE`. Potem urządzenie startuje od nowa. Program i UID zostają.
+- `FactoryReset`: trzy zakresy do wyboru, ustawienia, profile (poza fabrycznym, razem z plikami klawiszy) i parowania razem z trybem sklepowym, blokadą i ich kodami. Bez żadnego zakresu `BAD_VALUE`. Potem urządzenie startuje od nowa. Program i UID zostają.
 - `WifiScan`, `WifiJoin`, `WifiForget`, `WifiStatus`, `RouteSettings`. `WifiJoin` niesie hasło, więc jest dozwolone tylko po kablu i w sesji szyfrowanej. Urządzenie nigdy nie odsyła hasła.
 - `PairingOffer`: klucz publiczny P-256 i nazwa, tylko po kablu, w obu kierunkach. Przebieg i klucz opisuje [session.md](./session.md). Urządzenie odmawia przez `BAD_VALUE` (zły klucz), `NO_SPACE` (jest już 8 parowań) albo `NOT_ALLOWED` (łącze inne niż kabel). `PairingStatus` podaje stan i czas do końca. `PairingList` i `PairingRemove` służą do przeglądania i usuwania parowań.
 
@@ -128,6 +128,12 @@ W czasie demo urządzenie nie wysyła zdarzeń swoich elementów, więc nic nie 
 `TourState` podaje temat, numer kroku i ich liczbę. Zależą od podłączonych modułów i hosta. `TourStop` od hosta kończy samouczek tak samo jak start transmisji: projekt hosta się zamyka, a `TourState` podaje temat 0. Bez samouczka odpowiedź to też `OK`.
 
 **Tryb sklepowy** to demo z blokadą. Zaczyna się tylko wtedy, gdy na urządzeniu ustawiono kod wyjścia (`shop_code_set`). Samego kodu nie niesie żadna wiadomość. W tym trybie zmiany ustawień, profili, plików, parowań, sieci i firmware oraz `DemoStop` dostają `LOCKED`, a odczyt działa dalej. Transmisja i nagranie wstrzymują treść, ale nie zdejmują blokady, bo o nich mówi host. Blokada trwa do wyjścia kodem, także po zaniku zasilania i restarcie: urządzenie startuje wtedy z tą samą treścią i od pierwszego `DemoState` podaje `shop_mode`. `UnlockChallenge` i `Unlock` zdejmują blokadę bez kodu wyjścia: sparowaną aplikacją, kodem odzyskiwania albo kodem serwisowym. Opisuje to [unlock.md](./unlock.md).
+
+## Blokada urządzenia
+
+`LockState` podaje rodzaj blokady (PIN albo wzór), czas bez użycia do zablokowania i to, czy urządzenie czeka teraz na kod. Przychodzi po `HelloAck`, po każdej zmianie i na `REQUEST_KIND_LOCK`. Blokadę ustawia się tylko na urządzeniu i żadna wiadomość nie niesie jej kodu.
+
+Zablokowane urządzenie nie wysyła zdarzeń swoich elementów, a ruszony fader wraca na miejsce. Host bez zaufania (`trusted`) dostaje `LOCKED` na zmiany ustawień, profili, plików, parowań, sieci, firmware i demo. Odczyt, `StateUpdate`, `SessionState` i `Levels` działają dalej, bo mówią urządzeniu tylko, co ma pokazać. Tryb sklepowy ma pierwszeństwo: w nim urządzenie nie jest zablokowane, a `Unlock` dotyczy trybu sklepowego.
 
 ## Diagnostyka
 

@@ -317,9 +317,11 @@ class RequestKind extends $pb.ProtobufEnum {
   static const RequestKind REQUEST_KIND_DEMO =
       RequestKind._(12, _omitEnumNames ? '' : 'REQUEST_KIND_DEMO');
 
-  /// Only in the shop mode, NOT_ALLOWED without it.
+  /// In the shop mode or with a lock on the device, NOT_ALLOWED without both.
   static const RequestKind REQUEST_KIND_UNLOCK_CHALLENGE =
       RequestKind._(13, _omitEnumNames ? '' : 'REQUEST_KIND_UNLOCK_CHALLENGE');
+  static const RequestKind REQUEST_KIND_LOCK =
+      RequestKind._(14, _omitEnumNames ? '' : 'REQUEST_KIND_LOCK');
 
   static const $core.List<RequestKind> values = <RequestKind>[
     REQUEST_KIND_UNSPECIFIED,
@@ -336,10 +338,11 @@ class RequestKind extends $pb.ProtobufEnum {
     REQUEST_KIND_LOG,
     REQUEST_KIND_DEMO,
     REQUEST_KIND_UNLOCK_CHALLENGE,
+    REQUEST_KIND_LOCK,
   ];
 
   static final $core.List<RequestKind?> _byValue =
-      $pb.ProtobufEnum.$_initByValueList(values, 13);
+      $pb.ProtobufEnum.$_initByValueList(values, 14);
   static RequestKind? valueOf($core.int value) =>
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 
@@ -1195,6 +1198,28 @@ class DemoScene extends $pb.ProtobufEnum {
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 
   const DemoScene._(super.value, super.name);
+}
+
+class LockKind extends $pb.ProtobufEnum {
+  static const LockKind LOCK_KIND_UNSPECIFIED =
+      LockKind._(0, _omitEnumNames ? '' : 'LOCK_KIND_UNSPECIFIED');
+  static const LockKind LOCK_KIND_PIN =
+      LockKind._(1, _omitEnumNames ? '' : 'LOCK_KIND_PIN');
+  static const LockKind LOCK_KIND_PATTERN =
+      LockKind._(2, _omitEnumNames ? '' : 'LOCK_KIND_PATTERN');
+
+  static const $core.List<LockKind> values = <LockKind>[
+    LOCK_KIND_UNSPECIFIED,
+    LOCK_KIND_PIN,
+    LOCK_KIND_PATTERN,
+  ];
+
+  static final $core.List<LockKind?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 2);
+  static LockKind? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const LockKind._(super.value, super.name);
 }
 
 class TourTopic extends $pb.ProtobufEnum {

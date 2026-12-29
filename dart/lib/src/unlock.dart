@@ -23,8 +23,8 @@ Uint8List _message(String text, List<int> uid, List<int> nonce, int nonceSize) {
   return Uint8List.fromList([...ascii.encode(text), ...uid, ...nonce]);
 }
 
-Future<Uint8List> _prove(List<int> secret, List<int> uid, List<int> nonce) async {
-  final message = _message('MBS1 UNLOCK', uid, nonce, _nonceSize);
+Future<Uint8List> _prove(List<int> secret, List<int> uid, List<int> nonce, [String text = 'MBS1 UNLOCK']) async {
+  final message = _message(text, uid, nonce, _nonceSize);
   final key = await HmacSecretKey.importRawKey(secret, Hash.sha256);
   return key.signBytes(message);
 }
@@ -32,6 +32,15 @@ Future<Uint8List> _prove(List<int> secret, List<int> uid, List<int> nonce) async
 /// The proof of an app that is paired with the device: docs/unlock.md. [uid] is the one of `Hello`.
 Future<Unlock> provePairing(List<int> uid, UnlockChallenge challenge, LongTermKey pairing) async => Unlock(
   pairing: PairingProof(pairingId: pairing.id, mac: await _prove(pairing.bytes, uid, challenge.nonce)),
+);
+
+/// The same proof to work with a locked device: its lock stays.
+Future<Unlock> proveTrust(List<int> uid, UnlockChallenge challenge, LongTermKey pairing) async => Unlock(
+  pairing: PairingProof(
+    pairingId: pairing.id,
+    mac: await _prove(pairing.bytes, uid, challenge.nonce, 'MBS1 TRUST'),
+  ),
+  keepLock: true,
 );
 
 /// The proof of the recovery code: eight digits, with any spaces and dashes. The code itself is not in it.
