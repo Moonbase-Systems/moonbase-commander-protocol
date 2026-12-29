@@ -886,6 +886,15 @@ export class VirtualCommander {
       case ActionKind.KEY_PAGE_NEXT:
         this.setPage(this.page + 1);
         return;
+      case ActionKind.BRIGHTNESS:
+        this.writeSettings(
+          create(SettingsSchema, this.settings.brightnessAuto ? { brightnessSensitivity: action.number } : { brightnessPercent: action.number }),
+          () => undefined,
+        );
+        return;
+      case ActionKind.BRIGHTNESS_AUTO_TOGGLE:
+        this.writeSettings(create(SettingsSchema, { brightnessAuto: !this.settings.brightnessAuto }), () => undefined);
+        return;
     }
   }
 

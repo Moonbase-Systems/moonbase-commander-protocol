@@ -199,7 +199,10 @@ typedef enum _moonbase_commander_v1_ActionKind {
     moonbase_commander_v1_ActionKind_ACTION_KIND_ENCODER_BANK_NEXT = 114,
     moonbase_commander_v1_ActionKind_ACTION_KIND_SESSION_LAYOUT = 115,
     moonbase_commander_v1_ActionKind_ACTION_KIND_SCREEN_VIEW = 116,
-    moonbase_commander_v1_ActionKind_ACTION_KIND_BRIGHTNESS = 117
+    /* `number` 0-100: brightness_percent, or brightness_sensitivity while the automatic brightness is on. */
+    moonbase_commander_v1_ActionKind_ACTION_KIND_BRIGHTNESS = 117,
+    /* Turns Settings.brightness_auto on and off. */
+    moonbase_commander_v1_ActionKind_ACTION_KIND_BRIGHTNESS_AUTO_TOGGLE = 118
 } moonbase_commander_v1_ActionKind;
 
 typedef enum _moonbase_commander_v1_Gesture {
@@ -1295,8 +1298,8 @@ extern "C" {
 #define _moonbase_commander_v1_Theme_ARRAYSIZE ((moonbase_commander_v1_Theme)(moonbase_commander_v1_Theme_THEME_HOST+1))
 
 #define _moonbase_commander_v1_ActionKind_MIN moonbase_commander_v1_ActionKind_ACTION_KIND_UNSPECIFIED
-#define _moonbase_commander_v1_ActionKind_MAX moonbase_commander_v1_ActionKind_ACTION_KIND_BRIGHTNESS
-#define _moonbase_commander_v1_ActionKind_ARRAYSIZE ((moonbase_commander_v1_ActionKind)(moonbase_commander_v1_ActionKind_ACTION_KIND_BRIGHTNESS+1))
+#define _moonbase_commander_v1_ActionKind_MAX moonbase_commander_v1_ActionKind_ACTION_KIND_BRIGHTNESS_AUTO_TOGGLE
+#define _moonbase_commander_v1_ActionKind_ARRAYSIZE ((moonbase_commander_v1_ActionKind)(moonbase_commander_v1_ActionKind_ACTION_KIND_BRIGHTNESS_AUTO_TOGGLE+1))
 
 #define _moonbase_commander_v1_Gesture_MIN moonbase_commander_v1_Gesture_GESTURE_UNSPECIFIED
 #define _moonbase_commander_v1_Gesture_MAX moonbase_commander_v1_Gesture_GESTURE_MOVE

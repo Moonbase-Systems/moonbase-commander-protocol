@@ -51,6 +51,7 @@ const DEVICE_ACTIONS = new Set([
   ActionKind.SESSION_LAYOUT,
   ActionKind.SCREEN_VIEW,
   ActionKind.BRIGHTNESS,
+  ActionKind.BRIGHTNESS_AUTO_TOGGLE,
 ]);
 
 /** The device does these itself. A key with one of them, on a press or on a hold, sends no MIDI. */

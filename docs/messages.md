@@ -60,6 +60,8 @@ Pełny profil ma do 128 mapowań i 72 twarze klawiszy (dwa decki po 4 strony i 9
 
 `Mapping` łączy element, stronę i gest z akcją. `target_id` jest identyfikatorem z projektu Studio: urządzenie go przechowuje i nie interpretuje. Akcje od 110 wykonuje samo urządzenie, także bez hosta. Resztę wykonuje host.
 
+`BRIGHTNESS` ustawia wartość `number` (0–100): jasność, a przy włączonym automacie czułość. Klawisz bez własnego podpisu nazywa się wtedy tak, jak to, co zmienia. `BRIGHTNESS_AUTO_TOGGLE` włącza i wyłącza automat. Po obu urządzenie wysyła `Settings`.
+
 `KeyFace` opisuje klawisz decka: ikona, animowana ikona, GIF, obraz z kamery albo tekst. `file_off` i `file_on` wskazują pliki dla stanu spoczynku i aktywnego.
 
 Pauzy transmisji nie ma w akcjach, bo Studio jej nie wysyła.
