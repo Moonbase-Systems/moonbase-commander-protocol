@@ -2803,6 +2803,15 @@ final $typed_data.Uint8List tourStateDescriptor = $convert.base64Decode(
     'CglUb3VyU3RhdGUSNgoFdG9waWMYASABKA4yIC5tb29uYmFzZS5jb21tYW5kZXIudjEuVG91cl'
     'RvcGljUgV0b3BpYxISCgRzdGVwGAIgASgNUgRzdGVwEhQKBXN0ZXBzGAMgASgNUgVzdGVwcw==');
 
+@$core.Deprecated('Use tourStopDescriptor instead')
+const TourStop$json = {
+  '1': 'TourStop',
+};
+
+/// Descriptor for `TourStop`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List tourStopDescriptor =
+    $convert.base64Decode('CghUb3VyU3RvcA==');
+
 @$core.Deprecated('Use projectRequestDescriptor instead')
 const ProjectRequest$json = {
   '1': 'ProjectRequest',
@@ -3663,6 +3672,15 @@ const CommanderMessage$json = {
       '9': 0,
       '10': 'unlock'
     },
+    {
+      '1': 'tour_stop',
+      '3': 128,
+      '4': 1,
+      '5': 11,
+      '6': '.moonbase.commander.v1.TourStop',
+      '9': 0,
+      '10': 'tourStop'
+    },
   ],
   '8': [
     {'1': 'body'},
@@ -3739,4 +3757,5 @@ final $typed_data.Uint8List commanderMessageDescriptor = $convert.base64Decode(
     'VzGH0gASgLMiQubW9vbmJhc2UuY29tbWFuZGVyLnYxLlByb2plY3RTdGF0dXNIAFINcHJvamVj'
     'dFN0YXR1cxJTChB1bmxvY2tfY2hhbGxlbmdlGH4gASgLMiYubW9vbmJhc2UuY29tbWFuZGVyLn'
     'YxLlVubG9ja0NoYWxsZW5nZUgAUg91bmxvY2tDaGFsbGVuZ2USNwoGdW5sb2NrGH8gASgLMh0u'
-    'bW9vbmJhc2UuY29tbWFuZGVyLnYxLlVubG9ja0gAUgZ1bmxvY2tCBgoEYm9keQ==');
+    'bW9vbmJhc2UuY29tbWFuZGVyLnYxLlVubG9ja0gAUgZ1bmxvY2sSPwoJdG91cl9zdG9wGIABIA'
+    'EoCzIfLm1vb25iYXNlLmNvbW1hbmRlci52MS5Ub3VyU3RvcEgAUgh0b3VyU3RvcEIGCgRib2R5');

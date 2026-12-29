@@ -948,6 +948,9 @@ message TourState {
   uint32 steps = 3;
 }
 
+// Ends the tour on the device, as the start of a stream does. Without a tour the answer is OK.
+message TourStop {}
+
 enum ProjectKind {
   PROJECT_KIND_UNSPECIFIED = 0;
   PROJECT_KIND_DEMO = 1;
@@ -1184,5 +1187,6 @@ message CommanderMessage {
     ProjectStatus project_status = 125;
     UnlockChallenge unlock_challenge = 126;
     Unlock unlock = 127;
+    TourStop tour_stop = 128;
   }
 }

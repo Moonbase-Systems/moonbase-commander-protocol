@@ -522,6 +522,7 @@ const bodies: Array<[string, Body]> = [
   ["unlock_recovery", { case: "unlock", value: { proof: { case: "recovery", value: new Uint8Array(32).fill(0x5a) } } }],
   ["unlock_service", { case: "unlock", value: { proof: { case: "service", value: new Uint8Array(64).fill(0x3c) } } }],
   ["tour_state", { case: "tourState", value: { topic: TourTopic.LIVE_SCENE, step: 8, steps: 9 } }],
+  ["tour_stop", { case: "tourStop", value: {} }],
   ["project_request", { case: "projectRequest", value: { kind: ProjectKind.TOUR, open: true } }],
   ["project_status", { case: "projectStatus", value: { kind: ProjectKind.TOUR, phase: ProjectPhase.READY } }],
   [

@@ -1062,6 +1062,11 @@ typedef struct _moonbase_commander_v1_TourState {
     uint32_t steps;
 } moonbase_commander_v1_TourState;
 
+/* Ends the tour on the device, as the start of a stream does. Without a tour the answer is OK. */
+typedef struct _moonbase_commander_v1_TourStop {
+    char dummy_field;
+} moonbase_commander_v1_TourStop;
+
 /* The device asks the host to put the project of the user aside and to open its own one, or to end that. */
 typedef struct _moonbase_commander_v1_ProjectRequest {
     moonbase_commander_v1_ProjectKind kind;
@@ -1232,6 +1237,7 @@ typedef struct _moonbase_commander_v1_CommanderMessage {
         moonbase_commander_v1_ProjectStatus project_status;
         moonbase_commander_v1_UnlockChallenge unlock_challenge;
         moonbase_commander_v1_Unlock unlock;
+        moonbase_commander_v1_TourStop tour_stop;
     } body;
 } moonbase_commander_v1_CommanderMessage;
 
@@ -1519,6 +1525,7 @@ extern "C" {
 
 #define moonbase_commander_v1_TourState_topic_ENUMTYPE moonbase_commander_v1_TourTopic
 
+
 #define moonbase_commander_v1_ProjectRequest_kind_ENUMTYPE moonbase_commander_v1_ProjectKind
 
 #define moonbase_commander_v1_ProjectStatus_kind_ENUMTYPE moonbase_commander_v1_ProjectKind
@@ -1615,6 +1622,7 @@ extern "C" {
 #define moonbase_commander_v1_PairingProof_init_default {{0, {0}}, {0, {0}}}
 #define moonbase_commander_v1_Unlock_init_default {0, {moonbase_commander_v1_PairingProof_init_default}}
 #define moonbase_commander_v1_TourState_init_default {_moonbase_commander_v1_TourTopic_MIN, 0, 0}
+#define moonbase_commander_v1_TourStop_init_default {0}
 #define moonbase_commander_v1_ProjectRequest_init_default {_moonbase_commander_v1_ProjectKind_MIN, 0}
 #define moonbase_commander_v1_ProjectStatus_init_default {_moonbase_commander_v1_ProjectKind_MIN, _moonbase_commander_v1_ProjectPhase_MIN}
 #define moonbase_commander_v1_WifiNetwork_init_default {"", 0, 0, 0}
@@ -1700,6 +1708,7 @@ extern "C" {
 #define moonbase_commander_v1_PairingProof_init_zero {{0, {0}}, {0, {0}}}
 #define moonbase_commander_v1_Unlock_init_zero   {0, {moonbase_commander_v1_PairingProof_init_zero}}
 #define moonbase_commander_v1_TourState_init_zero {_moonbase_commander_v1_TourTopic_MIN, 0, 0}
+#define moonbase_commander_v1_TourStop_init_zero {0}
 #define moonbase_commander_v1_ProjectRequest_init_zero {_moonbase_commander_v1_ProjectKind_MIN, 0}
 #define moonbase_commander_v1_ProjectStatus_init_zero {_moonbase_commander_v1_ProjectKind_MIN, _moonbase_commander_v1_ProjectPhase_MIN}
 #define moonbase_commander_v1_WifiNetwork_init_zero {"", 0, 0, 0}
@@ -2085,6 +2094,7 @@ extern "C" {
 #define moonbase_commander_v1_CommanderMessage_project_status_tag 125
 #define moonbase_commander_v1_CommanderMessage_unlock_challenge_tag 126
 #define moonbase_commander_v1_CommanderMessage_unlock_tag 127
+#define moonbase_commander_v1_CommanderMessage_tour_stop_tag 128
 
 /* Struct field encoding specification for nanopb */
 #define moonbase_commander_v1_ControlRef_FIELDLIST(X, a) \
@@ -2654,6 +2664,11 @@ X(a, STATIC,   SINGULAR, UINT32,   steps,             3)
 #define moonbase_commander_v1_TourState_CALLBACK NULL
 #define moonbase_commander_v1_TourState_DEFAULT NULL
 
+#define moonbase_commander_v1_TourStop_FIELDLIST(X, a) \
+
+#define moonbase_commander_v1_TourStop_CALLBACK NULL
+#define moonbase_commander_v1_TourStop_DEFAULT NULL
+
 #define moonbase_commander_v1_ProjectRequest_FIELDLIST(X, a) \
 X(a, STATIC,   SINGULAR, UENUM,    kind,              1) \
 X(a, STATIC,   SINGULAR, BOOL,     open,              2)
@@ -2827,7 +2842,8 @@ X(a, STATIC,   ONEOF,    MESSAGE,  (body,tour_state,body.tour_state), 123) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (body,project_request,body.project_request), 124) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (body,project_status,body.project_status), 125) \
 X(a, STATIC,   ONEOF,    MESSAGE,  (body,unlock_challenge,body.unlock_challenge), 126) \
-X(a, STATIC,   ONEOF,    MESSAGE,  (body,unlock,body.unlock), 127)
+X(a, STATIC,   ONEOF,    MESSAGE,  (body,unlock,body.unlock), 127) \
+X(a, STATIC,   ONEOF,    MESSAGE,  (body,tour_stop,body.tour_stop), 128)
 #define moonbase_commander_v1_CommanderMessage_CALLBACK NULL
 #define moonbase_commander_v1_CommanderMessage_DEFAULT NULL
 #define moonbase_commander_v1_CommanderMessage_body_hello_MSGTYPE moonbase_commander_v1_Hello
@@ -2883,6 +2899,7 @@ X(a, STATIC,   ONEOF,    MESSAGE,  (body,unlock,body.unlock), 127)
 #define moonbase_commander_v1_CommanderMessage_body_project_status_MSGTYPE moonbase_commander_v1_ProjectStatus
 #define moonbase_commander_v1_CommanderMessage_body_unlock_challenge_MSGTYPE moonbase_commander_v1_UnlockChallenge
 #define moonbase_commander_v1_CommanderMessage_body_unlock_MSGTYPE moonbase_commander_v1_Unlock
+#define moonbase_commander_v1_CommanderMessage_body_tour_stop_MSGTYPE moonbase_commander_v1_TourStop
 
 extern const pb_msgdesc_t moonbase_commander_v1_ControlRef_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_Module_msg;
@@ -2951,6 +2968,7 @@ extern const pb_msgdesc_t moonbase_commander_v1_UnlockChallenge_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_PairingProof_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_Unlock_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_TourState_msg;
+extern const pb_msgdesc_t moonbase_commander_v1_TourStop_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_ProjectRequest_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_ProjectStatus_msg;
 extern const pb_msgdesc_t moonbase_commander_v1_WifiNetwork_msg;
@@ -3038,6 +3056,7 @@ extern const pb_msgdesc_t moonbase_commander_v1_CommanderMessage_msg;
 #define moonbase_commander_v1_PairingProof_fields &moonbase_commander_v1_PairingProof_msg
 #define moonbase_commander_v1_Unlock_fields &moonbase_commander_v1_Unlock_msg
 #define moonbase_commander_v1_TourState_fields &moonbase_commander_v1_TourState_msg
+#define moonbase_commander_v1_TourStop_fields &moonbase_commander_v1_TourStop_msg
 #define moonbase_commander_v1_ProjectRequest_fields &moonbase_commander_v1_ProjectRequest_msg
 #define moonbase_commander_v1_ProjectStatus_fields &moonbase_commander_v1_ProjectStatus_msg
 #define moonbase_commander_v1_WifiNetwork_fields &moonbase_commander_v1_WifiNetwork_msg
@@ -3131,6 +3150,7 @@ extern const pb_msgdesc_t moonbase_commander_v1_CommanderMessage_msg;
 #define moonbase_commander_v1_Settings_size      105
 #define moonbase_commander_v1_StateUpdate_size   2304
 #define moonbase_commander_v1_TourState_size     14
+#define moonbase_commander_v1_TourStop_size      0
 #define moonbase_commander_v1_TransferBegin_size 100
 #define moonbase_commander_v1_TransferEnd_size   8
 #define moonbase_commander_v1_TransferProgress_size 18
