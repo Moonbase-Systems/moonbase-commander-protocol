@@ -91,6 +91,16 @@ identyfikator = pierwsze 8 bajtów SHA-256(K_LT)
 
 Klucze prywatne giną po wyprowadzeniu. Każde parowanie daje nowy klucz. Aplikacja, która paruje się ponownie, usuwa swój poprzedni wpis przez `PairingRemove`.
 
+#### Parowanie przy ustawionej blokadzie
+
+Gdy na urządzeniu jest ustawiony PIN albo wzór, nowy host paruje się dopiero po wpisaniu obecnego kodu na ekranie urządzenia:
+
+1. Na `PairingOffer` przychodzi od razu `LOCKED`, a po nim `PairingStatus` ze stanem `CONFIRMING`. Urządzenie pyta o kod. Samo `LOCKED`, bez `CONFIRMING`, znaczy, że urządzenie jest zablokowane.
+2. Po dobrym kodzie przychodzi `OFFERED` i `seconds_left`. Aplikacja wysyła `PairingOffer` jeszcze raz i parowanie idzie zwykłą drogą. Jeden kod przepuszcza jedno `PairingOffer`.
+3. `REJECTED` znaczy, że użytkownik wyszedł z pytania, a `EXPIRED`, że minął czas po dobrym kodzie. Rozłączenie kończy pytanie i zgodę.
+
+Aplikacja, która w tym połączeniu udowodniła swoje parowanie przez `Unlock` z `keep_lock`, nie jest pytana. W trakcie transmisji albo nagrania odpowiedzią jest `ON_AIR`, a gdy na urządzeniu otwarty jest inny ekran, `BUSY`.
+
 ### Kolejność i odmowy
 
 | Strona | Czeka na | Robi |

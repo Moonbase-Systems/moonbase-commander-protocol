@@ -125,6 +125,9 @@ function defaultSettings(): Settings {
   });
 }
 
+/** After the right code, for the offer to come again */
+const PAIRS_MS = 60_000;
+
 /** What the shop mode refuses, and a locked device to a host that is not trusted. What the device shows and all reading go on. */
 const CLOSED: ReadonlySet<MessageBody["case"]> = new Set([
   "settings",
@@ -171,8 +174,11 @@ export class VirtualCommander {
   offer?: FirmwareOffer;
   /** The profile of a demo or tour project. It is active while it is here. */
   temporaryProfile?: Profile;
+  /** A new host wants to pair and the device has a lock: it asks for the code until answerPairing(), then one offer may come. */
+  pairs: "not" | "asks" | "may" = "not";
 
   private modules: Module[];
+  private pairsTimer?: ReturnType<typeof setTimeout>;
   private readonly pairingKeys = new Map<string, LongTermKey>();
   private hostTheme = Theme.DARK;
   private link?: Link;
@@ -291,6 +297,7 @@ export class VirtualCommander {
           this.link = undefined;
           this.unlock.disconnected();
           this.trustedAs = undefined;
+          this.endPairingQuestion();
           this.hostAccepted = false;
           this.session = undefined;
           this.levels = [];
@@ -414,7 +421,28 @@ export class VirtualCommander {
   /** Sets a lock on the device or removes it. It can lock itself at once. */
   setLock(kind: LockKind, minutes = 5, locked = false): void {
     this.lock = { kind, minutes: kind === LockKind.UNSPECIFIED ? 0 : minutes, locked: kind !== LockKind.UNSPECIFIED && locked };
+    if (kind === LockKind.UNSPECIFIED || locked) {
+      this.answerPairing(kind === LockKind.UNSPECIFIED);
+    }
     this.sendLock();
+    this.changed();
+  }
+
+  /** What the owner does on the device when a new host wants to pair and there is a lock: the right code, or the way back. */
+  answerPairing(right: boolean): void {
+    if (this.pairs !== "asks") {
+      return;
+    }
+    this.endPairingQuestion();
+    if (right) {
+      this.pairs = "may";
+      this.pairsTimer = setTimeout(() => {
+        this.endPairingQuestion();
+        this.emit({ case: "pairingStatus", value: { state: PairingState.EXPIRED } });
+        this.changed();
+      }, PAIRS_MS);
+    }
+    this.emit({ case: "pairingStatus", value: right ? { state: PairingState.OFFERED, secondsLeft: PAIRS_MS / 1000 } : { state: PairingState.REJECTED } });
     this.changed();
   }
 
@@ -670,7 +698,6 @@ export class VirtualCommander {
     if (pairings) {
       this.pairings.clear();
       this.demo.shopCodeSet = false;
-      this.setLock(LockKind.UNSPECIFIED);
     }
     if (profiles) {
       this.profiles.clear();
@@ -711,10 +738,39 @@ export class VirtualCommander {
     }
   }
 
+  private endPairingQuestion(): void {
+    this.pairs = "not";
+    clearTimeout(this.pairsTimer);
+  }
+
+  /** With a lock on the device a new host needs the code first. False: the offer has got its answer. */
+  private mayPair(publicKey: Uint8Array, name: string, answer: (code: ResultCode) => void): boolean {
+    const bad = publicKey.length !== 65 || publicKey[0] !== 4 || name === "";
+    if (this.lock.kind === LockKind.UNSPECIFIED || this.trustedAs !== undefined || bad) {
+      return true;
+    }
+    if (this.pairs === "may") {
+      this.endPairingQuestion();
+      return true;
+    }
+    if (this.onAir) {
+      answer(ResultCode.ON_AIR);
+      return false;
+    }
+    answer(ResultCode.LOCKED);
+    this.pairs = "asks";
+    this.emit({ case: "pairingStatus", value: { state: PairingState.CONFIRMING } });
+    this.changed();
+    return false;
+  }
+
   /** The keys are real, but nothing opens a session with them: the virtual device is always on its cable. */
   private async pair(publicKey: Uint8Array, name: string, answer: (code: ResultCode) => void): Promise<void> {
     if (this.pairings.size >= 8) {
       answer(ResultCode.NO_SPACE);
+      return;
+    }
+    if (!this.mayPair(publicKey, name, answer)) {
       return;
     }
     const pairing = await startCablePairing("device");

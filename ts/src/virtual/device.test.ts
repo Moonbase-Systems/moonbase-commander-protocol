@@ -5,10 +5,12 @@ import {
   FileFormat,
   Gesture,
   LinkError,
+  LockKind,
   ModuleFault,
   ModuleState,
   ModuleType,
   OutputState,
+  PairingState,
   PowerState,
   ProfileSchema,
   RequestKind,
@@ -322,6 +324,43 @@ describe("settings, pairing and firmware", () => {
     expect(last("pairingList")?.pairings).toMatchObject([{ name: "Studio", id }]);
     expect(await code(host.command({ case: "pairingRemove", value: { id } }))).toBe(ResultCode.OK);
     expect(last("pairingList")?.pairings).toEqual([]);
+  });
+
+  it("asks for the code of the lock before a new host may pair", async () => {
+    const { host, device, last } = await connected();
+    const app = await startCablePairing("app");
+    const offer = () => code(host.command({ case: "pairingOffer", value: { publicKey: app.publicKey, name: "Studio" } }));
+    device.setLock(LockKind.PIN);
+    expect(await offer()).toBe(ResultCode.LOCKED);
+    await later();
+    expect(last("pairingStatus")?.state).toBe(PairingState.CONFIRMING);
+    device.answerPairing(false);
+    await later();
+    expect(last("pairingStatus")?.state).toBe(PairingState.REJECTED);
+
+    expect(await offer()).toBe(ResultCode.LOCKED);
+    device.answerPairing(true);
+    await later();
+    expect(last("pairingStatus")).toMatchObject({ state: PairingState.OFFERED, secondsLeft: 60 });
+    expect(await offer()).toBe(ResultCode.OK);
+    await later();
+    expect(last("pairingList")?.pairings).toHaveLength(1);
+    expect(await offer()).toBe(ResultCode.LOCKED); // one offer for one code
+
+    device.answerPairing(true);
+    await later(60_000);
+    expect(last("pairingStatus")?.state).toBe(PairingState.EXPIRED);
+    expect(await offer()).toBe(ResultCode.LOCKED);
+    device.answerPairing(false);
+    await later();
+    host.send({ case: "sessionState", value: { stream: { state: OutputState.LIVE } } });
+    expect(await offer()).toBe(ResultCode.ON_AIR);
+    host.send({ case: "sessionState", value: {} });
+
+    expect(await code(host.command({ case: "factoryReset", value: { pairings: true } }))).toBe(ResultCode.OK);
+    expect(device.lock.kind).toBe(LockKind.PIN); // only its code takes it off
+    device.setLock(LockKind.UNSPECIFIED);
+    expect(await offer()).toBe(ResultCode.OK);
   });
 
   it("update a module, but never on the air", async () => {
