@@ -116,7 +116,7 @@ Obraz idzie transferem z `FirmwareImage`. `FirmwareInstall` wgrywa go do wskazan
 | `LOCKED` | tryb sklepowy już działa |
 | `BUSY` | urządzenie jest w trakcie startu, konfiguracji albo aktualizacji |
 
-W czasie demo urządzenie nie wysyła zdarzeń swoich elementów, więc nic nie zmienia sesji hosta. Wysyła za to `StateUpdate` z tym, co pokazują fadery, pierścienie i klawisze, do 10 razy na sekundę, żeby obraz zestawu u hosta ruszał się razem z nim. Gdy rusza transmisja albo nagranie, demo kończy się samo. Po każdym końcu demo host wysyła pełny stan jeszcze raz.
+W czasie demo urządzenie nie wysyła zdarzeń swoich elementów, więc nic nie zmienia sesji hosta. Wysyła za to `StateUpdate` z tym, co pokazują fadery, pierścienie i klawisze modułu Enkodery, do 10 razy na sekundę, żeby obraz zestawu u hosta ruszał się razem z nim. Klawiszy modułu głównego i decka w nim nie ma: o nich mówi `DemoState`, więc sam moduł główny nie wysyła w demo żadnego `StateUpdate`. Gdy rusza transmisja albo nagranie, demo kończy się samo. Po każdym końcu demo host wysyła pełny stan jeszcze raz.
 
 **Projekt hosta.** Treść `DEMO_CONTENT_SESSION` i trzy kroki samouczka (`LIVE_SCENE`, `LIVE_MIX`, `LIVE_OUTPUT`) potrzebują projektu w Studio:
 
