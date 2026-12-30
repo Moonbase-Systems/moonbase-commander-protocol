@@ -100,9 +100,9 @@ Obraz idzie transferem z `FirmwareImage`. `FirmwareInstall` wgrywa go do wskazan
 - `Settings.brightness_auto`, `brightness_sensitivity`, `brightness_percent`: automat dobiera jasność czujnikiem światła, a czułość (0–100, fabrycznie 50) przesuwa jego krzywą: 0 to połowa jasności, 100 dwa razy więcej. `brightness_percent` to jasność przy wyłączonym automacie i nie zmienia się razem z nim.
 - `Settings.hints`: samouczek przy pierwszym uruchomieniu i karty nowych modułów. `demo_content` i `demo_sound`: co włącza skrót na klawiszach.
 - `FaderCalibrate`.
-- `FactoryReset`: trzy zakresy do wyboru, ustawienia, profile (poza fabrycznym, razem z plikami klawiszy) i parowania razem z trybem sklepowym, blokadą i ich kodami. Bez żadnego zakresu `BAD_VALUE`. Potem urządzenie startuje od nowa. Program i UID zostają.
+- `FactoryReset`: trzy zakresy do wyboru, ustawienia, profile (poza fabrycznym, razem z plikami klawiszy) i parowania razem z trybem sklepowym i jego kodami. Blokada zostaje, bo zdejmuje ją tylko jej kod albo dowód z [unlock.md](./unlock.md). Bez żadnego zakresu `BAD_VALUE`. Potem urządzenie startuje od nowa. Program i UID zostają.
 - `WifiScan`, `WifiJoin`, `WifiForget`, `WifiStatus`, `RouteSettings`. `WifiJoin` niesie hasło, więc jest dozwolone tylko po kablu i w sesji szyfrowanej. Urządzenie nigdy nie odsyła hasła.
-- `PairingOffer`: klucz publiczny P-256 i nazwa, tylko po kablu, w obu kierunkach. Przebieg i klucz opisuje [session.md](./session.md). Urządzenie odmawia przez `BAD_VALUE` (zły klucz), `NO_SPACE` (jest już 8 parowań) albo `NOT_ALLOWED` (łącze inne niż kabel). `PairingStatus` podaje stan i czas do końca. `PairingList` i `PairingRemove` służą do przeglądania i usuwania parowań.
+- `PairingOffer`: klucz publiczny P-256 i nazwa, tylko po kablu, w obu kierunkach. Przebieg i klucz opisuje [session.md](./session.md). Urządzenie odmawia przez `BAD_VALUE` (zły klucz), `NO_SPACE` (jest już 8 parowań) albo `NOT_ALLOWED` (łącze inne niż kabel). Urządzenie z blokadą pyta najpierw o jej kod (session.md, „Parowanie przy ustawionej blokadzie”). `PairingStatus` podaje stan i czas do końca. `PairingList` i `PairingRemove` służą do przeglądania i usuwania parowań.
 
 ## Demo i samouczek
 
