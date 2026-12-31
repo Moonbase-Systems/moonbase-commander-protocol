@@ -184,18 +184,15 @@ export class VirtualDemo {
     }
     const has = (...types: ModuleType[]) => this.device.modules().some(({ type }) => types.includes(type));
     const chapters = [
+      TourTopic.CORE_KEYS,
       ...(has(ModuleType.STRIP_MASTER, ModuleType.STRIP_CHANNEL) ? [TourTopic.FADER, TourTopic.KNOB] : []),
       ...(has(ModuleType.DECK) ? [TourTopic.DECK] : []),
       ...(has(ModuleType.ENCODER_DECK) ? [TourTopic.ENCODER_DECK] : []),
     ];
     const topics = whole
-      ? [TourTopic.WELCOME, TourTopic.TABS, TourTopic.STATUS_BAR, TourTopic.CORE_KEYS, ...chapters, TourTopic.LINK, TourTopic.END]
+      ? [TourTopic.WELCOME, TourTopic.TABS, TourTopic.STATUS_BAR, ...chapters, TourTopic.END]
       : chapters;
-    const [first] = topics;
-    if (first === undefined) {
-      return ResultCode.NOT_FOUND;
-    }
-    this.showTour(first, 1, topics.length);
+    this.showTour(whole ? TourTopic.WELCOME : TourTopic.CORE_KEYS, 1, topics.length);
     return ResultCode.OK;
   }
 

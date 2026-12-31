@@ -1164,10 +1164,9 @@ typedef struct _moonbase_commander_v1_TourStop {
     char dummy_field;
 } moonbase_commander_v1_TourStop;
 
-/* Starts the tour on the screen of the device. NOT_FOUND: it has nothing to show. BUSY: a demo or an update runs, or the device is not
- at its normal screen. */
+/* Starts the tour on the screen of the device. BUSY: a demo or an update runs, or the device is not at its normal screen. */
 typedef struct _moonbase_commander_v1_TourStart {
-    /* Everything. Without it only the chapters of the modules that are attached. */
+    /* Everything. Without it only the keys of the core and the chapters of the modules that are attached. */
     bool whole;
 } moonbase_commander_v1_TourStart;
 

@@ -6945,8 +6945,7 @@ class TourStop extends $pb.GeneratedMessage {
   static TourStop? _defaultInstance;
 }
 
-/// Starts the tour on the screen of the device. NOT_FOUND: it has nothing to show. BUSY: a demo or an update runs, or the device is not
-/// at its normal screen.
+/// Starts the tour on the screen of the device. BUSY: a demo or an update runs, or the device is not at its normal screen.
 class TourStart extends $pb.GeneratedMessage {
   factory TourStart({
     $core.bool? whole,
@@ -6993,7 +6992,7 @@ class TourStart extends $pb.GeneratedMessage {
       $pb.GeneratedMessage.$_defaultFor<TourStart>(TourStart.$_createMessage);
   static TourStart? _defaultInstance;
 
-  /// Everything. Without it only the chapters of the modules that are attached.
+  /// Everything. Without it only the keys of the core and the chapters of the modules that are attached.
   @$pb.TagNumber(1)
   $core.bool get whole => $_getBF(0);
   @$pb.TagNumber(1)
