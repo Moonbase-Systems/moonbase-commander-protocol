@@ -150,6 +150,25 @@ final $typed_data.Uint8List linkModeDescriptor = $convert.base64Decode(
     '1JREkQARIYChRMSU5LX01PREVfVVNCX1NFUklBTBACEhIKDkxJTktfTU9ERV9XSUZJEAMSFwoT'
     'TElOS19NT0RFX0JMVUVUT09USBAE');
 
+@$core.Deprecated('Use featureDescriptor instead')
+const Feature$json = {
+  '1': 'Feature',
+  '2': [
+    {'1': 'FEATURE_UNSPECIFIED', '2': 0},
+    {'1': 'FEATURE_RESET_DECKS', '2': 1},
+    {'1': 'FEATURE_GO_BACK', '2': 2},
+    {'1': 'FEATURE_TOUR_START', '2': 3},
+    {'1': 'FEATURE_LOCK_CHANGE', '2': 4},
+    {'1': 'FEATURE_DEMO_CONTROL', '2': 5},
+  ],
+};
+
+/// Descriptor for `Feature`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List featureDescriptor = $convert.base64Decode(
+    'CgdGZWF0dXJlEhcKE0ZFQVRVUkVfVU5TUEVDSUZJRUQQABIXChNGRUFUVVJFX1JFU0VUX0RFQ0'
+    'tTEAESEwoPRkVBVFVSRV9HT19CQUNLEAISFgoSRkVBVFVSRV9UT1VSX1NUQVJUEAMSFwoTRkVB'
+    'VFVSRV9MT0NLX0NIQU5HRRAEEhgKFEZFQVRVUkVfREVNT19DT05UUk9MEAU=');
+
 @$core.Deprecated('Use resultCodeDescriptor instead')
 const ResultCode$json = {
   '1': 'ResultCode',
@@ -745,6 +764,22 @@ final $typed_data.Uint8List demoSceneDescriptor = $convert.base64Decode(
     'JFQVRIEAESEwoPREVNT19TQ0VORV9XQVZFEAISFQoRREVNT19TQ0VORV9NSVJST1IQAxIUChBE'
     'RU1PX1NDRU5FX0NIQVNFEAQSEgoOREVNT19TQ0VORV9NSVgQBQ==');
 
+@$core.Deprecated('Use demoFadersDescriptor instead')
+const DemoFaders$json = {
+  '1': 'DemoFaders',
+  '2': [
+    {'1': 'DEMO_FADERS_UNSPECIFIED', '2': 0},
+    {'1': 'DEMO_FADERS_FOLLOW', '2': 1},
+    {'1': 'DEMO_FADERS_MIRROR', '2': 2},
+    {'1': 'DEMO_FADERS_FREE', '2': 3},
+  ],
+};
+
+/// Descriptor for `DemoFaders`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List demoFadersDescriptor = $convert.base64Decode(
+    'CgpEZW1vRmFkZXJzEhsKF0RFTU9fRkFERVJTX1VOU1BFQ0lGSUVEEAASFgoSREVNT19GQURFUl'
+    'NfRk9MTE9XEAESFgoSREVNT19GQURFUlNfTUlSUk9SEAISFAoQREVNT19GQURFUlNfRlJFRRAD');
+
 @$core.Deprecated('Use lockKindDescriptor instead')
 const LockKind$json = {
   '1': 'LockKind',
@@ -1137,6 +1172,14 @@ const Hello$json = {
       '10': 'linkMode'
     },
     {'1': 'protocol_version', '3': 6, '4': 1, '5': 13, '10': 'protocolVersion'},
+    {
+      '1': 'features',
+      '3': 7,
+      '4': 3,
+      '5': 14,
+      '6': '.moonbase.commander.v1.Feature',
+      '10': 'features'
+    },
   ],
 };
 
@@ -1146,7 +1189,8 @@ final $typed_data.Uint8List helloDescriptor = $convert.base64Decode(
     'USHQoKZGV2aWNlX3VpZBgCIAEoDFIJZGV2aWNlVWlkEhIKBG5hbWUYAyABKAlSBG5hbWUSHQoK'
     'ZndfdmVyc2lvbhgEIAEoDVIJZndWZXJzaW9uEjwKCWxpbmtfbW9kZRgFIAEoDjIfLm1vb25iYX'
     'NlLmNvbW1hbmRlci52MS5MaW5rTW9kZVIIbGlua01vZGUSKQoQcHJvdG9jb2xfdmVyc2lvbhgG'
-    'IAEoDVIPcHJvdG9jb2xWZXJzaW9u');
+    'IAEoDVIPcHJvdG9jb2xWZXJzaW9uEjoKCGZlYXR1cmVzGAcgAygOMh4ubW9vbmJhc2UuY29tbW'
+    'FuZGVyLnYxLkZlYXR1cmVSCGZlYXR1cmVz');
 
 @$core.Deprecated('Use helloAckDescriptor instead')
 const HelloAck$json = {
@@ -2276,6 +2320,15 @@ final $typed_data.Uint8List firmwareAnswerDescriptor = $convert.base64Decode(
     'Cg5GaXJtd2FyZUFuc3dlchIdCgpmd192ZXJzaW9uGAEgASgNUglmd1ZlcnNpb24SGgoIYWNjZX'
     'B0ZWQYAiABKAhSCGFjY2VwdGVk');
 
+@$core.Deprecated('Use firmwareGoBackDescriptor instead')
+const FirmwareGoBack$json = {
+  '1': 'FirmwareGoBack',
+};
+
+/// Descriptor for `FirmwareGoBack`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List firmwareGoBackDescriptor =
+    $convert.base64Decode('Cg5GaXJtd2FyZUdvQmFjaw==');
+
 @$core.Deprecated('Use powerContractDescriptor instead')
 const PowerContract$json = {
   '1': 'PowerContract',
@@ -2701,6 +2754,7 @@ const FactoryReset$json = {
     {'1': 'settings', '3': 2, '4': 1, '5': 8, '10': 'settings'},
     {'1': 'profiles', '3': 3, '4': 1, '5': 8, '10': 'profiles'},
     {'1': 'pairings', '3': 4, '4': 1, '5': 8, '10': 'pairings'},
+    {'1': 'decks', '3': 5, '4': 1, '5': 8, '10': 'decks'},
   ],
   '9': [
     {'1': 1, '2': 2},
@@ -2710,7 +2764,8 @@ const FactoryReset$json = {
 /// Descriptor for `FactoryReset`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List factoryResetDescriptor = $convert.base64Decode(
     'CgxGYWN0b3J5UmVzZXQSGgoIc2V0dGluZ3MYAiABKAhSCHNldHRpbmdzEhoKCHByb2ZpbGVzGA'
-    'MgASgIUghwcm9maWxlcxIaCghwYWlyaW5ncxgEIAEoCFIIcGFpcmluZ3NKBAgBEAI=');
+    'MgASgIUghwcm9maWxlcxIaCghwYWlyaW5ncxgEIAEoCFIIcGFpcmluZ3MSFAoFZGVja3MYBSAB'
+    'KAhSBWRlY2tzSgQIARAC');
 
 @$core.Deprecated('Use demoStartDescriptor instead')
 const DemoStart$json = {
@@ -2744,6 +2799,43 @@ const DemoStop$json = {
 final $typed_data.Uint8List demoStopDescriptor =
     $convert.base64Decode('CghEZW1vU3RvcA==');
 
+@$core.Deprecated('Use demoControlDescriptor instead')
+const DemoControl$json = {
+  '1': 'DemoControl',
+  '2': [
+    {
+      '1': 'scene',
+      '3': 1,
+      '4': 1,
+      '5': 14,
+      '6': '.moonbase.commander.v1.DemoScene',
+      '9': 0,
+      '10': 'scene'
+    },
+    {
+      '1': 'faders',
+      '3': 2,
+      '4': 1,
+      '5': 14,
+      '6': '.moonbase.commander.v1.DemoFaders',
+      '9': 0,
+      '10': 'faders'
+    },
+    {'1': 'next', '3': 3, '4': 1, '5': 8, '9': 0, '10': 'next'},
+    {'1': 'play', '3': 4, '4': 1, '5': 8, '9': 0, '10': 'play'},
+  ],
+  '8': [
+    {'1': 'control'},
+  ],
+};
+
+/// Descriptor for `DemoControl`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List demoControlDescriptor = $convert.base64Decode(
+    'CgtEZW1vQ29udHJvbBI4CgVzY2VuZRgBIAEoDjIgLm1vb25iYXNlLmNvbW1hbmRlci52MS5EZW'
+    '1vU2NlbmVIAFIFc2NlbmUSOwoGZmFkZXJzGAIgASgOMiEubW9vbmJhc2UuY29tbWFuZGVyLnYx'
+    'LkRlbW9GYWRlcnNIAFIGZmFkZXJzEhQKBG5leHQYAyABKAhIAFIEbmV4dBIUCgRwbGF5GAQgAS'
+    'gISABSBHBsYXlCCQoHY29udHJvbA==');
+
 @$core.Deprecated('Use demoStateDescriptor instead')
 const DemoState$json = {
   '1': 'DemoState',
@@ -2768,6 +2860,14 @@ const DemoState$json = {
     {'1': 'sound', '3': 4, '4': 1, '5': 8, '10': 'sound'},
     {'1': 'shop_mode', '3': 5, '4': 1, '5': 8, '10': 'shopMode'},
     {'1': 'shop_code_set', '3': 6, '4': 1, '5': 8, '10': 'shopCodeSet'},
+    {
+      '1': 'faders',
+      '3': 7,
+      '4': 1,
+      '5': 14,
+      '6': '.moonbase.commander.v1.DemoFaders',
+      '10': 'faders'
+    },
   ],
 };
 
@@ -2777,7 +2877,8 @@ final $typed_data.Uint8List demoStateDescriptor = $convert.base64Decode(
     '1vQ29udGVudFIHY29udGVudBI2CgVzY2VuZRgCIAEoDjIgLm1vb25iYXNlLmNvbW1hbmRlci52'
     'MS5EZW1vU2NlbmVSBXNjZW5lEhIKBHN0ZXAYAyABKA1SBHN0ZXASFAoFc291bmQYBCABKAhSBX'
     'NvdW5kEhsKCXNob3BfbW9kZRgFIAEoCFIIc2hvcE1vZGUSIgoNc2hvcF9jb2RlX3NldBgGIAEo'
-    'CFILc2hvcENvZGVTZXQ=');
+    'CFILc2hvcENvZGVTZXQSOQoGZmFkZXJzGAcgASgOMiEubW9vbmJhc2UuY29tbWFuZGVyLnYxLk'
+    'RlbW9GYWRlcnNSBmZhZGVycw==');
 
 @$core.Deprecated('Use unlockChallengeDescriptor instead')
 const UnlockChallenge$json = {
@@ -2833,6 +2934,31 @@ final $typed_data.Uint8List lockStateDescriptor = $convert.base64Decode(
     'CglMb2NrU3RhdGUSMwoEa2luZBgBIAEoDjIfLm1vb25iYXNlLmNvbW1hbmRlci52MS5Mb2NrS2'
     'luZFIEa2luZBIYCgdtaW51dGVzGAIgASgNUgdtaW51dGVzEhYKBmxvY2tlZBgDIAEoCFIGbG9j'
     'a2VkEhgKB3RydXN0ZWQYBCABKAhSB3RydXN0ZWQ=');
+
+@$core.Deprecated('Use lockChangeDescriptor instead')
+const LockChange$json = {
+  '1': 'LockChange',
+  '2': [
+    {
+      '1': 'minutes',
+      '3': 1,
+      '4': 1,
+      '5': 13,
+      '9': 0,
+      '10': 'minutes',
+      '17': true
+    },
+    {'1': 'now', '3': 2, '4': 1, '5': 8, '10': 'now'},
+  ],
+  '8': [
+    {'1': '_minutes'},
+  ],
+};
+
+/// Descriptor for `LockChange`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List lockChangeDescriptor = $convert.base64Decode(
+    'CgpMb2NrQ2hhbmdlEh0KB21pbnV0ZXMYASABKA1IAFIHbWludXRlc4gBARIQCgNub3cYAiABKA'
+    'hSA25vd0IKCghfbWludXRlcw==');
 
 @$core.Deprecated('Use unlockDescriptor instead')
 const Unlock$json = {
@@ -2893,6 +3019,18 @@ const TourStop$json = {
 /// Descriptor for `TourStop`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List tourStopDescriptor =
     $convert.base64Decode('CghUb3VyU3RvcA==');
+
+@$core.Deprecated('Use tourStartDescriptor instead')
+const TourStart$json = {
+  '1': 'TourStart',
+  '2': [
+    {'1': 'whole', '3': 1, '4': 1, '5': 8, '10': 'whole'},
+  ],
+};
+
+/// Descriptor for `TourStart`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List tourStartDescriptor =
+    $convert.base64Decode('CglUb3VyU3RhcnQSFAoFd2hvbGUYASABKAhSBXdob2xl');
 
 @$core.Deprecated('Use projectRequestDescriptor instead')
 const ProjectRequest$json = {
@@ -3560,6 +3698,15 @@ const CommanderMessage$json = {
       '10': 'firmwareAnswer'
     },
     {
+      '1': 'firmware_go_back',
+      '3': 64,
+      '4': 1,
+      '5': 11,
+      '6': '.moonbase.commander.v1.FirmwareGoBack',
+      '9': 0,
+      '10': 'firmwareGoBack'
+    },
+    {
       '1': 'power_status',
       '3': 70,
       '4': 1,
@@ -3802,6 +3949,33 @@ const CommanderMessage$json = {
       '9': 0,
       '10': 'projectOffer'
     },
+    {
+      '1': 'tour_start',
+      '3': 131,
+      '4': 1,
+      '5': 11,
+      '6': '.moonbase.commander.v1.TourStart',
+      '9': 0,
+      '10': 'tourStart'
+    },
+    {
+      '1': 'lock_change',
+      '3': 132,
+      '4': 1,
+      '5': 11,
+      '6': '.moonbase.commander.v1.LockChange',
+      '9': 0,
+      '10': 'lockChange'
+    },
+    {
+      '1': 'demo_control',
+      '3': 133,
+      '4': 1,
+      '5': 11,
+      '6': '.moonbase.commander.v1.DemoControl',
+      '9': 0,
+      '10': 'demoControl'
+    },
   ],
   '8': [
     {'1': 'body'},
@@ -3847,39 +4021,44 @@ final $typed_data.Uint8List commanderMessageDescriptor = $convert.base64Decode(
     'cm13YXJlU3RhdHVzSABSDmZpcm13YXJlU3RhdHVzEk0KDmZpcm13YXJlX29mZmVyGD4gASgLMi'
     'QubW9vbmJhc2UuY29tbWFuZGVyLnYxLkZpcm13YXJlT2ZmZXJIAFINZmlybXdhcmVPZmZlchJQ'
     'Cg9maXJtd2FyZV9hbnN3ZXIYPyABKAsyJS5tb29uYmFzZS5jb21tYW5kZXIudjEuRmlybXdhcm'
-    'VBbnN3ZXJIAFIOZmlybXdhcmVBbnN3ZXISRwoMcG93ZXJfc3RhdHVzGEYgASgLMiIubW9vbmJh'
-    'c2UuY29tbWFuZGVyLnYxLlBvd2VyU3RhdHVzSABSC3Bvd2VyU3RhdHVzEk0KDmJhdHRlcnlfc3'
-    'RhdHVzGEcgASgLMiQubW9vbmJhc2UuY29tbWFuZGVyLnYxLkJhdHRlcnlTdGF0dXNIAFINYmF0'
-    'dGVyeVN0YXR1cxI9CghzZXR0aW5ncxhQIAEoCzIfLm1vb25iYXNlLmNvbW1hbmRlci52MS5TZX'
-    'R0aW5nc0gAUghzZXR0aW5ncxJQCg9mYWRlcl9jYWxpYnJhdGUYUSABKAsyJS5tb29uYmFzZS5j'
-    'b21tYW5kZXIudjEuRmFkZXJDYWxpYnJhdGVIAFIOZmFkZXJDYWxpYnJhdGUSSgoNZmFjdG9yeV'
-    '9yZXNldBhSIAEoCzIjLm1vb25iYXNlLmNvbW1hbmRlci52MS5GYWN0b3J5UmVzZXRIAFIMZmFj'
-    'dG9yeVJlc2V0Ej4KCXdpZmlfc2NhbhhaIAEoCzIfLm1vb25iYXNlLmNvbW1hbmRlci52MS5XaW'
-    'ZpU2NhbkgAUgh3aWZpU2NhbhI+Cgl3aWZpX2pvaW4YWyABKAsyHy5tb29uYmFzZS5jb21tYW5k'
-    'ZXIudjEuV2lmaUpvaW5IAFIId2lmaUpvaW4SRAoLd2lmaV9mb3JnZXQYXCABKAsyIS5tb29uYm'
-    'FzZS5jb21tYW5kZXIudjEuV2lmaUZvcmdldEgAUgp3aWZpRm9yZ2V0EkQKC3dpZmlfc3RhdHVz'
-    'GF0gASgLMiEubW9vbmJhc2UuY29tbWFuZGVyLnYxLldpZmlTdGF0dXNIAFIKd2lmaVN0YXR1cx'
-    'JNCg5yb3V0ZV9zZXR0aW5ncxheIAEoCzIkLm1vb25iYXNlLmNvbW1hbmRlci52MS5Sb3V0ZVNl'
-    'dHRpbmdzSABSDXJvdXRlU2V0dGluZ3MSSgoNcGFpcmluZ19vZmZlchhkIAEoCzIjLm1vb25iYX'
-    'NlLmNvbW1hbmRlci52MS5QYWlyaW5nT2ZmZXJIAFIMcGFpcmluZ09mZmVyEk0KDnBhaXJpbmdf'
-    'c3RhdHVzGGUgASgLMiQubW9vbmJhc2UuY29tbWFuZGVyLnYxLlBhaXJpbmdTdGF0dXNIAFINcG'
-    'FpcmluZ1N0YXR1cxJHCgxwYWlyaW5nX2xpc3QYZiABKAsyIi5tb29uYmFzZS5jb21tYW5kZXIu'
-    'djEuUGFpcmluZ0xpc3RIAFILcGFpcmluZ0xpc3QSTQoOcGFpcmluZ19yZW1vdmUYZyABKAsyJC'
-    '5tb29uYmFzZS5jb21tYW5kZXIudjEuUGFpcmluZ1JlbW92ZUgAUg1wYWlyaW5nUmVtb3ZlEkYK'
-    'C2RpYWdub3N0aWNzGG4gASgLMiIubW9vbmJhc2UuY29tbWFuZGVyLnYxLkRpYWdub3N0aWNzSA'
-    'BSC2RpYWdub3N0aWNzEkEKCmRldmljZV9sb2cYbyABKAsyIC5tb29uYmFzZS5jb21tYW5kZXIu'
-    'djEuRGV2aWNlTG9nSABSCWRldmljZUxvZxJBCgpkZW1vX3N0YXJ0GHggASgLMiAubW9vbmJhc2'
-    'UuY29tbWFuZGVyLnYxLkRlbW9TdGFydEgAUglkZW1vU3RhcnQSPgoJZGVtb19zdG9wGHkgASgL'
-    'Mh8ubW9vbmJhc2UuY29tbWFuZGVyLnYxLkRlbW9TdG9wSABSCGRlbW9TdG9wEkEKCmRlbW9fc3'
-    'RhdGUYeiABKAsyIC5tb29uYmFzZS5jb21tYW5kZXIudjEuRGVtb1N0YXRlSABSCWRlbW9TdGF0'
-    'ZRJBCgp0b3VyX3N0YXRlGHsgASgLMiAubW9vbmJhc2UuY29tbWFuZGVyLnYxLlRvdXJTdGF0ZU'
-    'gAUgl0b3VyU3RhdGUSUAoPcHJvamVjdF9yZXF1ZXN0GHwgASgLMiUubW9vbmJhc2UuY29tbWFu'
-    'ZGVyLnYxLlByb2plY3RSZXF1ZXN0SABSDnByb2plY3RSZXF1ZXN0Ek0KDnByb2plY3Rfc3RhdH'
-    'VzGH0gASgLMiQubW9vbmJhc2UuY29tbWFuZGVyLnYxLlByb2plY3RTdGF0dXNIAFINcHJvamVj'
-    'dFN0YXR1cxJTChB1bmxvY2tfY2hhbGxlbmdlGH4gASgLMiYubW9vbmJhc2UuY29tbWFuZGVyLn'
-    'YxLlVubG9ja0NoYWxsZW5nZUgAUg91bmxvY2tDaGFsbGVuZ2USNwoGdW5sb2NrGH8gASgLMh0u'
-    'bW9vbmJhc2UuY29tbWFuZGVyLnYxLlVubG9ja0gAUgZ1bmxvY2sSPwoJdG91cl9zdG9wGIABIA'
-    'EoCzIfLm1vb25iYXNlLmNvbW1hbmRlci52MS5Ub3VyU3RvcEgAUgh0b3VyU3RvcBJCCgpsb2Nr'
-    'X3N0YXRlGIEBIAEoCzIgLm1vb25iYXNlLmNvbW1hbmRlci52MS5Mb2NrU3RhdGVIAFIJbG9ja1'
-    'N0YXRlEksKDXByb2plY3Rfb2ZmZXIYggEgASgLMiMubW9vbmJhc2UuY29tbWFuZGVyLnYxLlBy'
-    'b2plY3RPZmZlckgAUgxwcm9qZWN0T2ZmZXJCBgoEYm9keQ==');
+    'VBbnN3ZXJIAFIOZmlybXdhcmVBbnN3ZXISUQoQZmlybXdhcmVfZ29fYmFjaxhAIAEoCzIlLm1v'
+    'b25iYXNlLmNvbW1hbmRlci52MS5GaXJtd2FyZUdvQmFja0gAUg5maXJtd2FyZUdvQmFjaxJHCg'
+    'xwb3dlcl9zdGF0dXMYRiABKAsyIi5tb29uYmFzZS5jb21tYW5kZXIudjEuUG93ZXJTdGF0dXNI'
+    'AFILcG93ZXJTdGF0dXMSTQoOYmF0dGVyeV9zdGF0dXMYRyABKAsyJC5tb29uYmFzZS5jb21tYW'
+    '5kZXIudjEuQmF0dGVyeVN0YXR1c0gAUg1iYXR0ZXJ5U3RhdHVzEj0KCHNldHRpbmdzGFAgASgL'
+    'Mh8ubW9vbmJhc2UuY29tbWFuZGVyLnYxLlNldHRpbmdzSABSCHNldHRpbmdzElAKD2ZhZGVyX2'
+    'NhbGlicmF0ZRhRIAEoCzIlLm1vb25iYXNlLmNvbW1hbmRlci52MS5GYWRlckNhbGlicmF0ZUgA'
+    'Ug5mYWRlckNhbGlicmF0ZRJKCg1mYWN0b3J5X3Jlc2V0GFIgASgLMiMubW9vbmJhc2UuY29tbW'
+    'FuZGVyLnYxLkZhY3RvcnlSZXNldEgAUgxmYWN0b3J5UmVzZXQSPgoJd2lmaV9zY2FuGFogASgL'
+    'Mh8ubW9vbmJhc2UuY29tbWFuZGVyLnYxLldpZmlTY2FuSABSCHdpZmlTY2FuEj4KCXdpZmlfam'
+    '9pbhhbIAEoCzIfLm1vb25iYXNlLmNvbW1hbmRlci52MS5XaWZpSm9pbkgAUgh3aWZpSm9pbhJE'
+    'Cgt3aWZpX2ZvcmdldBhcIAEoCzIhLm1vb25iYXNlLmNvbW1hbmRlci52MS5XaWZpRm9yZ2V0SA'
+    'BSCndpZmlGb3JnZXQSRAoLd2lmaV9zdGF0dXMYXSABKAsyIS5tb29uYmFzZS5jb21tYW5kZXIu'
+    'djEuV2lmaVN0YXR1c0gAUgp3aWZpU3RhdHVzEk0KDnJvdXRlX3NldHRpbmdzGF4gASgLMiQubW'
+    '9vbmJhc2UuY29tbWFuZGVyLnYxLlJvdXRlU2V0dGluZ3NIAFINcm91dGVTZXR0aW5ncxJKCg1w'
+    'YWlyaW5nX29mZmVyGGQgASgLMiMubW9vbmJhc2UuY29tbWFuZGVyLnYxLlBhaXJpbmdPZmZlck'
+    'gAUgxwYWlyaW5nT2ZmZXISTQoOcGFpcmluZ19zdGF0dXMYZSABKAsyJC5tb29uYmFzZS5jb21t'
+    'YW5kZXIudjEuUGFpcmluZ1N0YXR1c0gAUg1wYWlyaW5nU3RhdHVzEkcKDHBhaXJpbmdfbGlzdB'
+    'hmIAEoCzIiLm1vb25iYXNlLmNvbW1hbmRlci52MS5QYWlyaW5nTGlzdEgAUgtwYWlyaW5nTGlz'
+    'dBJNCg5wYWlyaW5nX3JlbW92ZRhnIAEoCzIkLm1vb25iYXNlLmNvbW1hbmRlci52MS5QYWlyaW'
+    '5nUmVtb3ZlSABSDXBhaXJpbmdSZW1vdmUSRgoLZGlhZ25vc3RpY3MYbiABKAsyIi5tb29uYmFz'
+    'ZS5jb21tYW5kZXIudjEuRGlhZ25vc3RpY3NIAFILZGlhZ25vc3RpY3MSQQoKZGV2aWNlX2xvZx'
+    'hvIAEoCzIgLm1vb25iYXNlLmNvbW1hbmRlci52MS5EZXZpY2VMb2dIAFIJZGV2aWNlTG9nEkEK'
+    'CmRlbW9fc3RhcnQYeCABKAsyIC5tb29uYmFzZS5jb21tYW5kZXIudjEuRGVtb1N0YXJ0SABSCW'
+    'RlbW9TdGFydBI+CglkZW1vX3N0b3AYeSABKAsyHy5tb29uYmFzZS5jb21tYW5kZXIudjEuRGVt'
+    'b1N0b3BIAFIIZGVtb1N0b3ASQQoKZGVtb19zdGF0ZRh6IAEoCzIgLm1vb25iYXNlLmNvbW1hbm'
+    'Rlci52MS5EZW1vU3RhdGVIAFIJZGVtb1N0YXRlEkEKCnRvdXJfc3RhdGUYeyABKAsyIC5tb29u'
+    'YmFzZS5jb21tYW5kZXIudjEuVG91clN0YXRlSABSCXRvdXJTdGF0ZRJQCg9wcm9qZWN0X3JlcX'
+    'Vlc3QYfCABKAsyJS5tb29uYmFzZS5jb21tYW5kZXIudjEuUHJvamVjdFJlcXVlc3RIAFIOcHJv'
+    'amVjdFJlcXVlc3QSTQoOcHJvamVjdF9zdGF0dXMYfSABKAsyJC5tb29uYmFzZS5jb21tYW5kZX'
+    'IudjEuUHJvamVjdFN0YXR1c0gAUg1wcm9qZWN0U3RhdHVzElMKEHVubG9ja19jaGFsbGVuZ2UY'
+    'fiABKAsyJi5tb29uYmFzZS5jb21tYW5kZXIudjEuVW5sb2NrQ2hhbGxlbmdlSABSD3VubG9ja0'
+    'NoYWxsZW5nZRI3CgZ1bmxvY2sYfyABKAsyHS5tb29uYmFzZS5jb21tYW5kZXIudjEuVW5sb2Nr'
+    'SABSBnVubG9jaxI/Cgl0b3VyX3N0b3AYgAEgASgLMh8ubW9vbmJhc2UuY29tbWFuZGVyLnYxLl'
+    'RvdXJTdG9wSABSCHRvdXJTdG9wEkIKCmxvY2tfc3RhdGUYgQEgASgLMiAubW9vbmJhc2UuY29t'
+    'bWFuZGVyLnYxLkxvY2tTdGF0ZUgAUglsb2NrU3RhdGUSSwoNcHJvamVjdF9vZmZlchiCASABKA'
+    'syIy5tb29uYmFzZS5jb21tYW5kZXIudjEuUHJvamVjdE9mZmVySABSDHByb2plY3RPZmZlchJC'
+    'Cgp0b3VyX3N0YXJ0GIMBIAEoCzIgLm1vb25iYXNlLmNvbW1hbmRlci52MS5Ub3VyU3RhcnRIAF'
+    'IJdG91clN0YXJ0EkUKC2xvY2tfY2hhbmdlGIQBIAEoCzIhLm1vb25iYXNlLmNvbW1hbmRlci52'
+    'MS5Mb2NrQ2hhbmdlSABSCmxvY2tDaGFuZ2USSAoMZGVtb19jb250cm9sGIUBIAEoCzIiLm1vb2'
+    '5iYXNlLmNvbW1hbmRlci52MS5EZW1vQ29udHJvbEgAUgtkZW1vQ29udHJvbEIGCgRib2R5');

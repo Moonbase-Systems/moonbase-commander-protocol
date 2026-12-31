@@ -2,6 +2,7 @@ import { create, fromBinary, toBinary } from "@bufbuild/protobuf";
 import {
   ActionKind,
   ControlKind,
+  Feature,
   FileFormat,
   Gesture,
   LinkError,
@@ -14,11 +15,13 @@ import {
   PowerState,
   ProfileSchema,
   RequestKind,
+  RESET_DECKS_TIMEOUT_MS,
   ResultCode,
   UpdateState,
   PROTOCOL_VERSION,
   Theme,
   type CommanderMessage,
+  type MessageBody,
   type MessageCase,
   type MessageValue,
   type Profile,
@@ -397,6 +400,79 @@ describe("settings, pairing and firmware", () => {
     expect(await reset({ pairings: true })).toBe(ResultCode.OK);
     expect(device.demo.shopCodeSet).toBe(false);
     expect(last("versions")?.modules).toHaveLength(device.inventory.length);
+  });
+
+  it("erase the decks in the bays first, and say how many", async () => {
+    const { host, device, all } = await connected();
+    expect(all("hello")[0]?.features).toContain(Feature.RESET_DECKS);
+    const reset = async (value: { settings?: boolean; decks?: boolean }) => {
+      const result = host.command({ case: "factoryReset", value }, RESET_DECKS_TIMEOUT_MS).then(
+        () => ({ code: ResultCode.OK, detail: 0 }),
+        ({ code: refused, detail }: LinkError) => ({ code: refused, detail }),
+      );
+      await vi.advanceTimersByTimeAsync(5000);
+      return result;
+    };
+    const live = (state: OutputState) => host.send({ case: "sessionState", value: { stream: { state } } });
+    device.settings.sounds = true;
+    expect(await reset({ decks: true })).toEqual({ code: ResultCode.BAD_VALUE, detail: 0 });
+    device.deckReset = { delayMs: 4000, listens: false };
+    expect(await reset({ settings: true, decks: true })).toEqual({ code: ResultCode.NOT_FOUND, detail: 0 });
+    device.deckReset = { delayMs: 4000, listens: true, erased: 0 };
+    expect(await reset({ settings: true, decks: true })).toEqual({ code: ResultCode.FAILED, detail: 0 });
+    live(OutputState.LIVE);
+    expect(await reset({ settings: true, decks: true })).toEqual({ code: ResultCode.ON_AIR, detail: 0 });
+    live(OutputState.IDLE);
+    device.deckReset = { delayMs: 4000, listens: true };
+    const late = reset({ settings: true, decks: true });
+    live(OutputState.LIVE);
+    expect(await late).toEqual({ code: ResultCode.ON_AIR, detail: 1 });
+    live(OutputState.IDLE);
+    expect(device.settings.sounds).toBe(true);
+    expect(await reset({ settings: true, decks: true })).toEqual({ code: ResultCode.OK, detail: 0 });
+    expect(device.settings.sounds).toBe(false);
+  });
+
+  it("go back to the program before, when there is one that is allowed", async () => {
+    const { host, device, last } = await connected();
+    const back = () => code(host.command({ case: "firmwareGoBack", value: {} }));
+    const core = () => last("versions")?.modules[0];
+    const { fwVersion, previousFwVersion } = core() ?? {};
+    expect(await back()).toBe(ResultCode.OK);
+    expect(core()).toMatchObject({ fwVersion: previousFwVersion, previousFwVersion: fwVersion });
+    device.previousFirmware = 1;
+    expect(await back()).toBe(ResultCode.TOO_OLD);
+    device.previousFirmware = 0;
+    expect(await back()).toBe(ResultCode.NOT_FOUND);
+  });
+
+  it("calibrate a fader, but not on the air and not without power for the motors", async () => {
+    const { host, device } = await connected();
+    const calibrate = (number: number) =>
+      code(host.command({ case: "faderCalibrate", value: { control: { moduleUid: virtualUid(number), kind: ControlKind.FADER, index: 0 } } }));
+    expect(await calibrate(5)).toBe(ResultCode.OK);
+    expect(await calibrate(3)).toBe(ResultCode.NOT_FOUND);
+    device.setPower(PowerState.PD_REQUIRED);
+    expect(await calibrate(5)).toBe(ResultCode.NOT_ALLOWED);
+    device.setPower(PowerState.LIMITED);
+    host.send({ case: "sessionState", value: { recording: { state: OutputState.LIVE } } });
+    expect(await calibrate(5)).toBe(ResultCode.ON_AIR);
+  });
+
+  it("do nothing new on an older program", async () => {
+    const { host, device, all } = await connected({ features: [] });
+    expect(all("hello")[0]?.features).toEqual([]);
+    const bodies: MessageBody[] = [
+      { case: "firmwareGoBack", value: {} },
+      { case: "tourStart", value: { whole: true } },
+      { case: "lockChange", value: { now: true } },
+      { case: "demoControl", value: { control: { case: "next", value: true } } },
+    ];
+    for (const body of bodies) {
+      expect(await code(host.command(body))).toBe(ResultCode.UNKNOWN_MESSAGE);
+    }
+    device.deckReset = { delayMs: 0, listens: false };
+    expect(await code(host.command({ case: "factoryReset", value: { settings: true, decks: true } }))).toBe(ResultCode.OK);
   });
 
   it("refuse an image that is older than the last good one allows", async () => {

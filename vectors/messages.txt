@@ -50,8 +50,12 @@ transfer_notes
 transfer_temporary_profile
 firmware_offer
 firmware_answer
+firmware_go_back
 demo_start
 demo_stop
+demo_control_scene
+demo_control_faders
+demo_control_next
 demo_state
 unlock_challenge
 unlock_pairing
@@ -59,6 +63,8 @@ unlock_recovery
 unlock_service
 tour_state
 tour_stop
+tour_start
+lock_change
 lock_state
 unlock_keep_lock
 project_request

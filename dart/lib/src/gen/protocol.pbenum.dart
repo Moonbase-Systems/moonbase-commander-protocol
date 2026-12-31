@@ -221,6 +221,49 @@ class LinkMode extends $pb.ProtobufEnum {
   const LinkMode._(super.value, super.name);
 }
 
+/// What a device can do beyond the first messages. An older program leaves out a field that it does not know, so the host looks
+/// here before it offers one of these.
+class Feature extends $pb.ProtobufEnum {
+  static const Feature FEATURE_UNSPECIFIED =
+      Feature._(0, _omitEnumNames ? '' : 'FEATURE_UNSPECIFIED');
+
+  /// FactoryReset.decks
+  static const Feature FEATURE_RESET_DECKS =
+      Feature._(1, _omitEnumNames ? '' : 'FEATURE_RESET_DECKS');
+
+  /// FirmwareGoBack
+  static const Feature FEATURE_GO_BACK =
+      Feature._(2, _omitEnumNames ? '' : 'FEATURE_GO_BACK');
+
+  /// TourStart
+  static const Feature FEATURE_TOUR_START =
+      Feature._(3, _omitEnumNames ? '' : 'FEATURE_TOUR_START');
+
+  /// LockChange
+  static const Feature FEATURE_LOCK_CHANGE =
+      Feature._(4, _omitEnumNames ? '' : 'FEATURE_LOCK_CHANGE');
+
+  /// DemoControl, and DemoState.faders
+  static const Feature FEATURE_DEMO_CONTROL =
+      Feature._(5, _omitEnumNames ? '' : 'FEATURE_DEMO_CONTROL');
+
+  static const $core.List<Feature> values = <Feature>[
+    FEATURE_UNSPECIFIED,
+    FEATURE_RESET_DECKS,
+    FEATURE_GO_BACK,
+    FEATURE_TOUR_START,
+    FEATURE_LOCK_CHANGE,
+    FEATURE_DEMO_CONTROL,
+  ];
+
+  static final $core.List<Feature?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 5);
+  static Feature? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const Feature._(super.value, super.name);
+}
+
 class ResultCode extends $pb.ProtobufEnum {
   static const ResultCode RESULT_CODE_UNSPECIFIED =
       ResultCode._(0, _omitEnumNames ? '' : 'RESULT_CODE_UNSPECIFIED');
@@ -1198,6 +1241,32 @@ class DemoScene extends $pb.ProtobufEnum {
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 
   const DemoScene._(super.value, super.name);
+}
+
+/// What the other faders do while a hand moves one
+class DemoFaders extends $pb.ProtobufEnum {
+  static const DemoFaders DEMO_FADERS_UNSPECIFIED =
+      DemoFaders._(0, _omitEnumNames ? '' : 'DEMO_FADERS_UNSPECIFIED');
+  static const DemoFaders DEMO_FADERS_FOLLOW =
+      DemoFaders._(1, _omitEnumNames ? '' : 'DEMO_FADERS_FOLLOW');
+  static const DemoFaders DEMO_FADERS_MIRROR =
+      DemoFaders._(2, _omitEnumNames ? '' : 'DEMO_FADERS_MIRROR');
+  static const DemoFaders DEMO_FADERS_FREE =
+      DemoFaders._(3, _omitEnumNames ? '' : 'DEMO_FADERS_FREE');
+
+  static const $core.List<DemoFaders> values = <DemoFaders>[
+    DEMO_FADERS_UNSPECIFIED,
+    DEMO_FADERS_FOLLOW,
+    DEMO_FADERS_MIRROR,
+    DEMO_FADERS_FREE,
+  ];
+
+  static final $core.List<DemoFaders?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 3);
+  static DemoFaders? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const DemoFaders._(super.value, super.name);
 }
 
 class LockKind extends $pb.ProtobufEnum {

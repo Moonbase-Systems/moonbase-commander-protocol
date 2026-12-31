@@ -139,6 +139,22 @@ enum LinkMode {
   LINK_MODE_BLUETOOTH = 4;
 }
 
+// What a device can do beyond the first messages. An older program leaves out a field that it does not know, so the host looks
+// here before it offers one of these.
+enum Feature {
+  FEATURE_UNSPECIFIED = 0;
+  // FactoryReset.decks
+  FEATURE_RESET_DECKS = 1;
+  // FirmwareGoBack
+  FEATURE_GO_BACK = 2;
+  // TourStart
+  FEATURE_TOUR_START = 3;
+  // LockChange
+  FEATURE_LOCK_CHANGE = 4;
+  // DemoControl, and DemoState.faders
+  FEATURE_DEMO_CONTROL = 5;
+}
+
 message Hello {
   Role role = 1;
   bytes device_uid = 2;
@@ -146,6 +162,7 @@ message Hello {
   uint32 fw_version = 4;
   LinkMode link_mode = 5;
   uint32 protocol_version = 6;
+  repeated Feature features = 7;
 }
 
 message HelloAck {
@@ -706,6 +723,10 @@ message FirmwareAnswer {
   bool accepted = 2;
 }
 
+// Starts the core with the program that it had before: Versions says which one. NOT_FOUND: there is none. TOO_OLD: older than
+// the oldest allowed one. After OK the device restarts.
+message FirmwareGoBack {}
+
 // ---- Power ----
 
 enum PowerState {
@@ -853,6 +874,10 @@ message FactoryReset {
   bool profiles = 3;
   // With the shop mode and its codes
   bool pairings = 4;
+  // The same in every deck that sits in a bay. The decks go first, so the Result comes only when they have answered, after 10 s at the
+  // latest. Result.detail: how many decks are erased. FAILED: a deck did not confirm. NOT_FOUND: no deck in a bay listens.
+  // With every code other than OK the core has kept everything.
+  bool decks = 5;
 }
 
 // ---- Demo, shop mode and tour ----
@@ -892,6 +917,28 @@ message DemoStart {
 
 message DemoStop {}
 
+// What the other faders do while a hand moves one
+enum DemoFaders {
+  DEMO_FADERS_UNSPECIFIED = 0;
+  DEMO_FADERS_FOLLOW = 1;
+  DEMO_FADERS_MIRROR = 2;
+  DEMO_FADERS_FREE = 3;
+}
+
+// Leads the demo that runs. NOT_ALLOWED: none runs, or its content does not have this.
+message DemoControl {
+  oneof control {
+    // Of the show
+    DemoScene scene = 1;
+    // Of the playground
+    DemoFaders faders = 2;
+    // The next step of the guide
+    bool next = 3;
+    // From the show to the playground, as a hand on a control does
+    bool play = 4;
+  }
+}
+
 // Sent when it changes, and after the handshake.
 message DemoState {
   // DEMO_CONTENT_UNSPECIFIED: no demo runs.
@@ -903,6 +950,8 @@ message DemoState {
   bool sound = 4;
   bool shop_mode = 5;
   bool shop_code_set = 6;
+  // Of the playground
+  DemoFaders faders = 7;
 }
 
 // Answer to REQUEST_KIND_UNLOCK_CHALLENGE. The proof of Unlock belongs to these numbers: docs/unlock.md.
@@ -938,6 +987,14 @@ message LockState {
   bool locked = 3;
   // This host has proved its pairing: Unlock.keep_lock. Until the connection ends.
   bool trusted = 4;
+}
+
+// NOT_FOUND: the device has no lock. The code, its kind and the end of the lock belong to the screen of the device only.
+message LockChange {
+  // As in LockState. Only from a host that is trusted there: NOT_ALLOWED.
+  optional uint32 minutes = 1;
+  // Locks the device at once. ON_AIR: not during a stream or a recording.
+  bool now = 2;
 }
 
 // Ends the shop mode without the exit code. Without the shop mode it removes the lock of the device.
@@ -982,6 +1039,13 @@ message TourState {
 
 // Ends the tour on the device, as the start of a stream does. Without a tour the answer is OK.
 message TourStop {}
+
+// Starts the tour on the screen of the device. NOT_FOUND: it has nothing to show. BUSY: a demo or an update runs, or the device is not
+// at its normal screen.
+message TourStart {
+  // Everything. Without it only the chapters of the modules that are attached.
+  bool whole = 1;
+}
 
 enum ProjectKind {
   PROJECT_KIND_UNSPECIFIED = 0;
@@ -1196,6 +1260,7 @@ message CommanderMessage {
     FirmwareStatus firmware_status = 61;
     FirmwareOffer firmware_offer = 62;
     FirmwareAnswer firmware_answer = 63;
+    FirmwareGoBack firmware_go_back = 64;
 
     PowerStatus power_status = 70;
     BatteryStatus battery_status = 71;
@@ -1229,5 +1294,8 @@ message CommanderMessage {
     TourStop tour_stop = 128;
     LockState lock_state = 129;
     ProjectOffer project_offer = 130;
+    TourStart tour_start = 131;
+    LockChange lock_change = 132;
+    DemoControl demo_control = 133;
   }
 }

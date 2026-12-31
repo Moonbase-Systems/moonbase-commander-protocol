@@ -1,6 +1,7 @@
 import {
   ControlKind,
   DemoContent,
+  DemoFaders,
   DemoScene,
   FADER_POSITION_MAX,
   ModuleType,
@@ -8,6 +9,7 @@ import {
   ProjectPhase,
   ResultCode,
   TourTopic,
+  type DemoControl,
   type MessageBody,
   type Module,
   type ProjectOffer,
@@ -36,6 +38,8 @@ export class VirtualDemo {
   content = DemoContent.UNSPECIFIED;
   scene = DemoScene.UNSPECIFIED;
   step = 0;
+  /** Of the playground */
+  faders = DemoFaders.UNSPECIFIED;
   sound = false;
   shopMode = false;
   /** Set on the screen of the device only. */
@@ -112,6 +116,46 @@ export class VirtualDemo {
     }
   }
 
+  /** From the host. The screen of the device has the same. */
+  control({ control }: DemoControl): ResultCode {
+    const content = {
+      scene: DemoContent.SHOW,
+      play: DemoContent.SHOW,
+      faders: DemoContent.PLAYGROUND,
+      next: DemoContent.GUIDE,
+    };
+    if (control.case === undefined) {
+      return ResultCode.BAD_VALUE;
+    }
+    if (this.content !== content[control.case]) {
+      return ResultCode.NOT_ALLOWED;
+    }
+    switch (control.case) {
+      case "scene":
+        if (!SCENES.includes(control.value)) {
+          return ResultCode.BAD_VALUE;
+        }
+        this.scene = control.value;
+        this.sceneStart = Date.now();
+        this.report();
+        break;
+      case "faders":
+        if (control.value === DemoFaders.UNSPECIFIED || DemoFaders[control.value] === undefined) {
+          return ResultCode.BAD_VALUE;
+        }
+        this.faders = control.value;
+        this.report();
+        break;
+      case "next":
+        this.nextStep();
+        break;
+      case "play":
+        this.touched();
+        break;
+    }
+    return ResultCode.OK;
+  }
+
   /** A hand on any control ends the show and begins the playground. */
   touched(): void {
     if (this.content === DemoContent.SHOW) {
@@ -128,6 +172,31 @@ export class VirtualDemo {
       this.askProject(ProjectKind.TOUR);
     }
     this.device.changed();
+  }
+
+  /** From the host: everything, or only the chapters of the modules. */
+  startTour(whole: boolean): ResultCode {
+    if (this.device.onAir()) {
+      return ResultCode.ON_AIR;
+    }
+    if (this.running || this.shopMode) {
+      return ResultCode.BUSY;
+    }
+    const has = (...types: ModuleType[]) => this.device.modules().some(({ type }) => types.includes(type));
+    const chapters = [
+      ...(has(ModuleType.STRIP_MASTER, ModuleType.STRIP_CHANNEL) ? [TourTopic.FADER, TourTopic.KNOB] : []),
+      ...(has(ModuleType.DECK) ? [TourTopic.DECK] : []),
+      ...(has(ModuleType.ENCODER_DECK) ? [TourTopic.ENCODER_DECK] : []),
+    ];
+    const topics = whole
+      ? [TourTopic.WELCOME, TourTopic.TABS, TourTopic.STATUS_BAR, TourTopic.CORE_KEYS, ...chapters, TourTopic.LINK, TourTopic.END]
+      : chapters;
+    const [first] = topics;
+    if (first === undefined) {
+      return ResultCode.NOT_FOUND;
+    }
+    this.showTour(first, 1, topics.length);
+    return ResultCode.OK;
   }
 
   endTour(): void {
@@ -207,8 +276,8 @@ export class VirtualDemo {
   }
 
   report(): void {
-    const { content, scene, step, sound, shopMode, shopCodeSet } = this;
-    this.device.emit({ case: "demoState", value: { content, scene, step, sound, shopMode, shopCodeSet } });
+    const { content, scene, step, sound, shopMode, shopCodeSet, faders } = this;
+    this.device.emit({ case: "demoState", value: { content, scene, step, sound, shopMode, shopCodeSet, faders } });
     this.reportTour();
   }
 
@@ -232,6 +301,7 @@ export class VirtualDemo {
     this.content = content;
     this.scene = content === DemoContent.SHOW ? DemoScene.BREATH : DemoScene.UNSPECIFIED;
     this.step = content === DemoContent.GUIDE ? 1 : 0;
+    this.faders = content === DemoContent.PLAYGROUND ? DemoFaders.FOLLOW : DemoFaders.UNSPECIFIED;
     this.sceneStart = Date.now();
     if (content === DemoContent.SHOW) {
       this.frames = setInterval(() => this.frame(), FRAME_MS);
@@ -245,6 +315,7 @@ export class VirtualDemo {
     this.content = DemoContent.UNSPECIFIED;
     this.scene = DemoScene.UNSPECIFIED;
     this.step = 0;
+    this.faders = DemoFaders.UNSPECIFIED;
     this.paused = DemoContent.UNSPECIFIED;
     this.closeProject();
   }
