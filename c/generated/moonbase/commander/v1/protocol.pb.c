@@ -213,6 +213,9 @@ PB_BIND(moonbase_commander_v1_PairingProof, moonbase_commander_v1_PairingProof, 
 PB_BIND(moonbase_commander_v1_LockState, moonbase_commander_v1_LockState, AUTO)
 
 
+PB_BIND(moonbase_commander_v1_LockCodeStatus, moonbase_commander_v1_LockCodeStatus, AUTO)
+
+
 PB_BIND(moonbase_commander_v1_LockChange, moonbase_commander_v1_LockChange, AUTO)
 
 
@@ -283,6 +286,8 @@ PB_BIND(moonbase_commander_v1_Ping, moonbase_commander_v1_Ping, AUTO)
 
 
 PB_BIND(moonbase_commander_v1_CommanderMessage, moonbase_commander_v1_CommanderMessage, 2)
+
+
 
 
 

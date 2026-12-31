@@ -6630,6 +6630,82 @@ class LockState extends $pb.GeneratedMessage {
   void clearTrusted() => $_clearField(4);
 }
 
+/// Follows a Result with LOCKED, when a device with a lock asks for its code before a FactoryReset, a FirmwareGoBack or a PairingRemove. It
+/// asks also while it is open, but never for a host that is trusted. The code itself is never sent. The end of the connection ends the
+/// question and the permission.
+class LockCodeStatus extends $pb.GeneratedMessage {
+  factory LockCodeStatus({
+    LockCodeState? state,
+    $core.int? secondsLeft,
+  }) {
+    final result = LockCodeStatus._();
+    if (state != null) result.state = state;
+    if (secondsLeft != null) result.secondsLeft = secondsLeft;
+    return result;
+  }
+
+  LockCodeStatus._();
+
+  factory LockCodeStatus.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      LockCodeStatus()..mergeFromBuffer(data, registry);
+  factory LockCodeStatus.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      LockCodeStatus()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'LockCodeStatus',
+      package: const $pb.PackageName(
+          _omitMessageNames ? '' : 'moonbase.commander.v1'),
+      createEmptyInstance: LockCodeStatus.$_createMessage)
+    ..aE<LockCodeState>(1, _omitFieldNames ? '' : 'state',
+        enumValues: LockCodeState.values)
+    ..aI(2, _omitFieldNames ? '' : 'secondsLeft',
+        fieldType: $pb.PbFieldType.OU3)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  LockCodeStatus clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  LockCodeStatus copyWith(void Function(LockCodeStatus) updates) =>
+      super.copyWith((message) => updates(message as LockCodeStatus))
+          as LockCodeStatus;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use LockCodeStatus() / LockCodeStatus.new instead')
+  static LockCodeStatus create() => LockCodeStatus._();
+  static $pb.GeneratedMessage $_createMessage() => LockCodeStatus._();
+  @$core.override
+  LockCodeStatus createEmptyInstance() => LockCodeStatus._();
+  @$core.pragma('dart2js:noInline')
+  static LockCodeStatus getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<LockCodeStatus>(
+          LockCodeStatus.$_createMessage);
+  static LockCodeStatus? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  LockCodeState get state => $_getN(0);
+  @$pb.TagNumber(1)
+  set state(LockCodeState value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasState() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearState() => $_clearField(1);
+
+  /// Only with LOCK_CODE_STATE_RIGHT
+  @$pb.TagNumber(2)
+  $core.int get secondsLeft => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set secondsLeft($core.int value) => $_setUnsignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasSecondsLeft() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearSecondsLeft() => $_clearField(2);
+}
+
 /// NOT_FOUND: the device has no lock. The code, its kind and the end of the lock belong to the screen of the device only.
 class LockChange extends $pb.GeneratedMessage {
   factory LockChange({
@@ -8499,6 +8575,7 @@ enum CommanderMessage_Body {
   tourStart,
   lockChange,
   demoControl,
+  lockCodeStatus,
   notSet
 }
 
@@ -8564,6 +8641,7 @@ class CommanderMessage extends $pb.GeneratedMessage {
     TourStart? tourStart,
     LockChange? lockChange,
     DemoControl? demoControl,
+    LockCodeStatus? lockCodeStatus,
   }) {
     final result$ = CommanderMessage._();
     if (hello != null) result$.hello = hello;
@@ -8626,6 +8704,7 @@ class CommanderMessage extends $pb.GeneratedMessage {
     if (tourStart != null) result$.tourStart = tourStart;
     if (lockChange != null) result$.lockChange = lockChange;
     if (demoControl != null) result$.demoControl = demoControl;
+    if (lockCodeStatus != null) result$.lockCodeStatus = lockCodeStatus;
     return result$;
   }
 
@@ -8700,6 +8779,7 @@ class CommanderMessage extends $pb.GeneratedMessage {
     131: CommanderMessage_Body.tourStart,
     132: CommanderMessage_Body.lockChange,
     133: CommanderMessage_Body.demoControl,
+    134: CommanderMessage_Body.lockCodeStatus,
     0: CommanderMessage_Body.notSet
   };
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
@@ -8767,7 +8847,8 @@ class CommanderMessage extends $pb.GeneratedMessage {
       130,
       131,
       132,
-      133
+      133,
+      134
     ])
     ..aOM<Hello>(1, _omitFieldNames ? '' : 'hello',
         subBuilder: Hello.$_createMessage)
@@ -8889,6 +8970,8 @@ class CommanderMessage extends $pb.GeneratedMessage {
         subBuilder: LockChange.$_createMessage)
     ..aOM<DemoControl>(133, _omitFieldNames ? '' : 'demoControl',
         subBuilder: DemoControl.$_createMessage)
+    ..aOM<LockCodeStatus>(134, _omitFieldNames ? '' : 'lockCodeStatus',
+        subBuilder: LockCodeStatus.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -8973,6 +9056,7 @@ class CommanderMessage extends $pb.GeneratedMessage {
   @$pb.TagNumber(131)
   @$pb.TagNumber(132)
   @$pb.TagNumber(133)
+  @$pb.TagNumber(134)
   CommanderMessage_Body whichBody() =>
       _CommanderMessage_BodyByTag[$_whichOneof(0)]!;
   @$pb.TagNumber(1)
@@ -9035,6 +9119,7 @@ class CommanderMessage extends $pb.GeneratedMessage {
   @$pb.TagNumber(131)
   @$pb.TagNumber(132)
   @$pb.TagNumber(133)
+  @$pb.TagNumber(134)
   void clearBody() => $_clearField($_whichOneof(0));
 
   @$pb.TagNumber(1)
@@ -9696,6 +9781,17 @@ class CommanderMessage extends $pb.GeneratedMessage {
   void clearDemoControl() => $_clearField(133);
   @$pb.TagNumber(133)
   DemoControl ensureDemoControl() => $_ensure(59);
+
+  @$pb.TagNumber(134)
+  LockCodeStatus get lockCodeStatus => $_getN(60);
+  @$pb.TagNumber(134)
+  set lockCodeStatus(LockCodeStatus value) => $_setField(134, value);
+  @$pb.TagNumber(134)
+  $core.bool hasLockCodeStatus() => $_has(60);
+  @$pb.TagNumber(134)
+  void clearLockCodeStatus() => $_clearField(134);
+  @$pb.TagNumber(134)
+  LockCodeStatus ensureLockCodeStatus() => $_ensure(60);
 }
 
 const $core.bool _omitFieldNames =

@@ -72,3 +72,4 @@ project_status
 project_offer
 session_rehearsal
 device_log
+lock_code_status

@@ -160,6 +160,7 @@ const Feature$json = {
     {'1': 'FEATURE_TOUR_START', '2': 3},
     {'1': 'FEATURE_LOCK_CHANGE', '2': 4},
     {'1': 'FEATURE_DEMO_CONTROL', '2': 5},
+    {'1': 'FEATURE_LOCK_CODE', '2': 6},
   ],
 };
 
@@ -167,7 +168,8 @@ const Feature$json = {
 final $typed_data.Uint8List featureDescriptor = $convert.base64Decode(
     'CgdGZWF0dXJlEhcKE0ZFQVRVUkVfVU5TUEVDSUZJRUQQABIXChNGRUFUVVJFX1JFU0VUX0RFQ0'
     'tTEAESEwoPRkVBVFVSRV9HT19CQUNLEAISFgoSRkVBVFVSRV9UT1VSX1NUQVJUEAMSFwoTRkVB'
-    'VFVSRV9MT0NLX0NIQU5HRRAEEhgKFEZFQVRVUkVfREVNT19DT05UUk9MEAU=');
+    'VFVSRV9MT0NLX0NIQU5HRRAEEhgKFEZFQVRVUkVfREVNT19DT05UUk9MEAUSFQoRRkVBVFVSRV'
+    '9MT0NLX0NPREUQBg==');
 
 @$core.Deprecated('Use resultCodeDescriptor instead')
 const ResultCode$json = {
@@ -794,6 +796,24 @@ const LockKind$json = {
 final $typed_data.Uint8List lockKindDescriptor = $convert.base64Decode(
     'CghMb2NrS2luZBIZChVMT0NLX0tJTkRfVU5TUEVDSUZJRUQQABIRCg1MT0NLX0tJTkRfUElOEA'
     'ESFQoRTE9DS19LSU5EX1BBVFRFUk4QAg==');
+
+@$core.Deprecated('Use lockCodeStateDescriptor instead')
+const LockCodeState$json = {
+  '1': 'LockCodeState',
+  '2': [
+    {'1': 'LOCK_CODE_STATE_UNSPECIFIED', '2': 0},
+    {'1': 'LOCK_CODE_STATE_ASKED', '2': 1},
+    {'1': 'LOCK_CODE_STATE_RIGHT', '2': 2},
+    {'1': 'LOCK_CODE_STATE_CANCELLED', '2': 3},
+    {'1': 'LOCK_CODE_STATE_EXPIRED', '2': 4},
+  ],
+};
+
+/// Descriptor for `LockCodeState`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List lockCodeStateDescriptor = $convert.base64Decode(
+    'Cg1Mb2NrQ29kZVN0YXRlEh8KG0xPQ0tfQ09ERV9TVEFURV9VTlNQRUNJRklFRBAAEhkKFUxPQ0'
+    'tfQ09ERV9TVEFURV9BU0tFRBABEhkKFUxPQ0tfQ09ERV9TVEFURV9SSUdIVBACEh0KGUxPQ0tf'
+    'Q09ERV9TVEFURV9DQU5DRUxMRUQQAxIbChdMT0NLX0NPREVfU1RBVEVfRVhQSVJFRBAE');
 
 @$core.Deprecated('Use tourTopicDescriptor instead')
 const TourTopic$json = {
@@ -2935,6 +2955,27 @@ final $typed_data.Uint8List lockStateDescriptor = $convert.base64Decode(
     'luZFIEa2luZBIYCgdtaW51dGVzGAIgASgNUgdtaW51dGVzEhYKBmxvY2tlZBgDIAEoCFIGbG9j'
     'a2VkEhgKB3RydXN0ZWQYBCABKAhSB3RydXN0ZWQ=');
 
+@$core.Deprecated('Use lockCodeStatusDescriptor instead')
+const LockCodeStatus$json = {
+  '1': 'LockCodeStatus',
+  '2': [
+    {
+      '1': 'state',
+      '3': 1,
+      '4': 1,
+      '5': 14,
+      '6': '.moonbase.commander.v1.LockCodeState',
+      '10': 'state'
+    },
+    {'1': 'seconds_left', '3': 2, '4': 1, '5': 13, '10': 'secondsLeft'},
+  ],
+};
+
+/// Descriptor for `LockCodeStatus`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List lockCodeStatusDescriptor = $convert.base64Decode(
+    'Cg5Mb2NrQ29kZVN0YXR1cxI6CgVzdGF0ZRgBIAEoDjIkLm1vb25iYXNlLmNvbW1hbmRlci52MS'
+    '5Mb2NrQ29kZVN0YXRlUgVzdGF0ZRIhCgxzZWNvbmRzX2xlZnQYAiABKA1SC3NlY29uZHNMZWZ0');
+
 @$core.Deprecated('Use lockChangeDescriptor instead')
 const LockChange$json = {
   '1': 'LockChange',
@@ -3976,6 +4017,15 @@ const CommanderMessage$json = {
       '9': 0,
       '10': 'demoControl'
     },
+    {
+      '1': 'lock_code_status',
+      '3': 134,
+      '4': 1,
+      '5': 11,
+      '6': '.moonbase.commander.v1.LockCodeStatus',
+      '9': 0,
+      '10': 'lockCodeStatus'
+    },
   ],
   '8': [
     {'1': 'body'},
@@ -4061,4 +4111,6 @@ final $typed_data.Uint8List commanderMessageDescriptor = $convert.base64Decode(
     'Cgp0b3VyX3N0YXJ0GIMBIAEoCzIgLm1vb25iYXNlLmNvbW1hbmRlci52MS5Ub3VyU3RhcnRIAF'
     'IJdG91clN0YXJ0EkUKC2xvY2tfY2hhbmdlGIQBIAEoCzIhLm1vb25iYXNlLmNvbW1hbmRlci52'
     'MS5Mb2NrQ2hhbmdlSABSCmxvY2tDaGFuZ2USSAoMZGVtb19jb250cm9sGIUBIAEoCzIiLm1vb2'
-    '5iYXNlLmNvbW1hbmRlci52MS5EZW1vQ29udHJvbEgAUgtkZW1vQ29udHJvbEIGCgRib2R5');
+    '5iYXNlLmNvbW1hbmRlci52MS5EZW1vQ29udHJvbEgAUgtkZW1vQ29udHJvbBJSChBsb2NrX2Nv'
+    'ZGVfc3RhdHVzGIYBIAEoCzIlLm1vb25iYXNlLmNvbW1hbmRlci52MS5Mb2NrQ29kZVN0YXR1c0'
+    'gAUg5sb2NrQ29kZVN0YXR1c0IGCgRib2R5');

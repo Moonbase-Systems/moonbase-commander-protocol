@@ -99,7 +99,7 @@ Gdy na urządzeniu jest ustawiony PIN albo wzór, nowy host paruje się dopiero 
 2. Po dobrym kodzie przychodzi `OFFERED` i `seconds_left`. Aplikacja wysyła `PairingOffer` jeszcze raz i parowanie idzie zwykłą drogą. Jeden kod przepuszcza jedno `PairingOffer`.
 3. `REJECTED` znaczy, że użytkownik wyszedł z pytania, a `EXPIRED`, że minął czas po dobrym kodzie. Rozłączenie kończy pytanie i zgodę.
 
-Aplikacja, która w tym połączeniu udowodniła swoje parowanie przez `Unlock` z `keep_lock`, nie jest pytana. W trakcie transmisji albo nagrania odpowiedzią jest `ON_AIR`, a gdy na urządzeniu otwarty jest inny ekran, `BUSY`.
+Aplikacja, która w tym połączeniu udowodniła swoje parowanie przez `Unlock` z `keep_lock`, nie jest pytana. Po ponownym parowaniu warto to zrobić od razu nowym kluczem: usunięcie poprzedniego wpisu przez `PairingRemove` też wymaga wtedy kodu od niezaufanej aplikacji. W trakcie transmisji albo nagrania odpowiedzią jest `ON_AIR`, a gdy na urządzeniu otwarty jest inny ekran, `BUSY`.
 
 ### Kolejność i odmowy
 

@@ -3,6 +3,7 @@ import {
   ActionKind,
   BatteryState,
   ChargeSpeed,
+  CommanderMessageSchema,
   ControlKind,
   DeckIdle,
   DeckStart,
@@ -23,6 +24,7 @@ import {
   ModuleState,
   ModuleType,
   OutputState,
+  LockCodeState,
   LockKind,
   PairingState,
   PortKind,
@@ -138,6 +140,7 @@ const ALL_FEATURES = [
   Feature.TOUR_START,
   Feature.LOCK_CHANGE,
   Feature.DEMO_CONTROL,
+  Feature.LOCK_CODE,
 ];
 
 /** Messages that an older program does not know */
@@ -148,8 +151,17 @@ const NEEDS: Partial<Record<NonNullable<MessageBody["case"]>, Feature>> = {
   demoControl: Feature.DEMO_CONTROL,
 };
 
-/** After the right code, for the offer to come again */
-const PAIRS_MS = 60_000;
+/** After the right code, for the command to come again */
+const CODE_MS = 60_000;
+
+const CODE_STATES = {
+  asked: [PairingState.CONFIRMING, LockCodeState.ASKED],
+  right: [PairingState.OFFERED, LockCodeState.RIGHT],
+  cancelled: [PairingState.REJECTED, LockCodeState.CANCELLED],
+  expired: [PairingState.EXPIRED, LockCodeState.EXPIRED],
+} as const;
+
+type AsksFor = "pairingOffer" | "factoryReset" | "firmwareGoBack" | "pairingRemove";
 
 /** What the shop mode refuses, and a locked device to a host that is not trusted. What the device shows and all reading go on. */
 const CLOSED: ReadonlySet<MessageBody["case"]> = new Set([
@@ -210,11 +222,14 @@ export class VirtualCommander {
   offer?: FirmwareOffer;
   /** The profile of a demo or tour project. It is active while it is here. */
   temporaryProfile?: Profile;
-  /** A new host wants to pair and the device has a lock: it asks for the code until answerPairing(), then one offer may come. */
-  pairs: "not" | "asks" | "may" = "not";
+  /** A device with a lock asks for its code before some commands, see codeFor: until answerCode(), then the same command may come once. */
+  code: "not" | "asks" | "may" = "not";
+  codeFor?: AsksFor;
 
   private modules: Module[];
-  private pairsTimer?: ReturnType<typeof setTimeout>;
+  private codeTimer?: ReturnType<typeof setTimeout>;
+  /** The command that the code is for, as it was sent. */
+  private codeBody?: Uint8Array;
   private readonly pairingKeys = new Map<string, LongTermKey>();
   private hostTheme = Theme.DARK;
   private link?: Link;
@@ -336,7 +351,7 @@ export class VirtualCommander {
           this.link = undefined;
           this.unlock.disconnected();
           this.trustedAs = undefined;
-          this.endPairingQuestion();
+          this.endQuestion();
           this.hostAccepted = false;
           this.session = undefined;
           this.levels = [];
@@ -461,28 +476,35 @@ export class VirtualCommander {
   setLock(kind: LockKind, minutes = 5, locked = false): void {
     this.lock = { kind, minutes: kind === LockKind.UNSPECIFIED ? 0 : minutes, locked: kind !== LockKind.UNSPECIFIED && locked };
     if (kind === LockKind.UNSPECIFIED || locked) {
-      this.answerPairing(kind === LockKind.UNSPECIFIED);
+      this.answerCode(kind === LockKind.UNSPECIFIED);
     }
     this.sendLock();
     this.changed();
   }
 
-  /** What the owner does on the device when a new host wants to pair and there is a lock: the right code, or the way back. */
-  answerPairing(right: boolean): void {
-    if (this.pairs !== "asks") {
+  /** What the owner does on the device when it asks for the code of its lock: the right code, or the way back. */
+  answerCode(right: boolean): void {
+    if (this.code !== "asks") {
       return;
     }
-    this.endPairingQuestion();
     if (right) {
-      this.pairs = "may";
-      this.pairsTimer = setTimeout(() => {
-        this.endPairingQuestion();
-        this.emit({ case: "pairingStatus", value: { state: PairingState.EXPIRED } });
-        this.changed();
-      }, PAIRS_MS);
+      this.code = "may";
+      this.codeTimer = setTimeout(() => this.expireCode(), CODE_MS);
+      this.tellCode("right");
+    } else {
+      this.tellCode("cancelled");
+      this.endQuestion();
     }
-    this.emit({ case: "pairingStatus", value: right ? { state: PairingState.OFFERED, secondsLeft: PAIRS_MS / 1000 } : { state: PairingState.REJECTED } });
     this.changed();
+  }
+
+  /** The time after the right code is over. It comes by itself after 60 s. */
+  expireCode(): void {
+    if (this.code === "may") {
+      this.tellCode("expired");
+      this.endQuestion();
+      this.changed();
+    }
   }
 
   setPower(state: PowerState): void {
@@ -597,14 +619,21 @@ export class VirtualCommander {
           break;
         }
         if (body.value.decks && this.features.includes(Feature.RESET_DECKS)) {
-          this.resetWithDecks(body.value, answer);
+          if (this.decksInBays === 0 || !this.deckReset.listens) {
+            answer(ResultCode.NOT_FOUND);
+          } else if (!this.asksForCode(body, answer)) {
+            this.resetWithDecks(body.value, answer);
+          }
+          break;
+        }
+        if (this.asksForCode(body, answer)) {
           break;
         }
         answer(ResultCode.OK);
         this.reset(body.value);
         break;
       case "firmwareGoBack":
-        this.goBack(answer);
+        this.goBack(body, answer);
         break;
       case "demoStart":
         answer(this.demo.start(body.value.content, body.value.sound, body.value.shopMode));
@@ -658,9 +687,12 @@ export class VirtualCommander {
         void this.takeUnlock(body.value, answer);
         break;
       case "pairingOffer":
-        void this.pair(body.value.publicKey, body.value.name, answer);
+        this.offerPairing(body, answer);
         break;
       case "pairingRemove":
+        if (this.pairings.has(uidText(body.value.id)) && this.asksForCode(body, answer)) {
+          break;
+        }
         answer(this.pairings.delete(uidText(body.value.id)) ? ResultCode.OK : ResultCode.NOT_FOUND);
         this.sendPairings();
         if (this.trustedAs === uidText(body.value.id)) {
@@ -778,13 +810,13 @@ export class VirtualCommander {
   }
 
   /** The decks go first. What begins meanwhile keeps the core as it is. */
+  private get decksInBays(): number {
+    return this.modules.filter(({ type, bayUid }) => type === ModuleType.DECK && bayUid.length > 0).length;
+  }
+
   private resetWithDecks(what: FactoryReset, answer: (code: ResultCode, detail?: number) => void): void {
-    const decks = this.modules.filter(({ type, bayUid }) => type === ModuleType.DECK && bayUid.length > 0).length;
-    const { listens, delayMs, erased = decks } = this.deckReset;
-    if (decks === 0 || !listens) {
-      answer(ResultCode.NOT_FOUND);
-      return;
-    }
+    const decks = this.decksInBays;
+    const { delayMs, erased = decks } = this.deckReset;
     this.resetting = true;
     const end = () => {
       this.resetting = false;
@@ -802,7 +834,7 @@ export class VirtualCommander {
     }
   }
 
-  private goBack(answer: (code: ResultCode) => void): void {
+  private goBack(body: Extract<CommanderMessage["body"], { case: "firmwareGoBack" }>, answer: (code: ResultCode) => void): void {
     const { core, previousFirmware } = this;
     const code =
       previousFirmware === 0
@@ -810,6 +842,9 @@ export class VirtualCommander {
         : previousFirmware < this.oldestAllowed(ModuleType.CORE)
           ? ResultCode.TOO_OLD
           : (this.busy ?? ResultCode.OK);
+    if (code === ResultCode.OK && this.asksForCode(body, answer)) {
+      return;
+    }
     answer(code);
     if (code === ResultCode.OK) {
       this.previousFirmware = core.fwVersion;
@@ -878,39 +913,65 @@ export class VirtualCommander {
     }
   }
 
-  private endPairingQuestion(): void {
-    this.pairs = "not";
-    clearTimeout(this.pairsTimer);
+  private endQuestion(): void {
+    this.code = "not";
+    this.codeFor = undefined;
+    this.codeBody = undefined;
+    clearTimeout(this.codeTimer);
   }
 
-  /** With a lock on the device a new host needs the code first. False: the offer has got its answer. */
-  private mayPair(publicKey: Uint8Array, name: string, answer: (code: ResultCode) => void): boolean {
-    const bad = publicKey.length !== 65 || publicKey[0] !== 4 || name === "";
-    if (this.lock.kind === LockKind.UNSPECIFIED || this.trustedAs !== undefined || bad) {
-      return true;
+  private tellCode(state: keyof typeof CODE_STATES): void {
+    const [pairing, other] = CODE_STATES[state];
+    const secondsLeft = state === "right" ? CODE_MS / 1000 : 0;
+    this.emit(
+      this.codeFor === "pairingOffer"
+        ? { case: "pairingStatus", value: { state: pairing, secondsLeft } }
+        : { case: "lockCodeStatus", value: { state: other, secondsLeft } },
+    );
+  }
+
+  /** With a lock on the device these commands need its code first. True: the command has got its answer. */
+  private asksForCode(body: Extract<CommanderMessage["body"], { case: AsksFor }>, answer: (code: ResultCode) => void): boolean {
+    const pairs = body.case === "pairingOffer";
+    if (this.lock.kind === LockKind.UNSPECIFIED || this.trustedAs !== undefined || (!pairs && !this.features.includes(Feature.LOCK_CODE))) {
+      return false;
     }
-    if (this.pairs === "may") {
-      this.endPairingQuestion();
-      return true;
+    const bytes = toBinary(CommanderMessageSchema, create(CommanderMessageSchema, { body }));
+    const same = this.codeFor === body.case && (pairs || uidText(this.codeBody ?? new Uint8Array()) === uidText(bytes));
+    if (this.code === "may" && same) {
+      this.endQuestion();
+      return false;
     }
     if (this.onAir) {
       answer(ResultCode.ON_AIR);
-      return false;
+      return true;
     }
+    if (this.code === "asks" && !same) {
+      answer(ResultCode.BUSY);
+      return true;
+    }
+    this.endQuestion();
+    this.code = "asks";
+    this.codeFor = body.case;
+    this.codeBody = bytes;
     answer(ResultCode.LOCKED);
-    this.pairs = "asks";
-    this.emit({ case: "pairingStatus", value: { state: PairingState.CONFIRMING } });
+    this.tellCode("asked");
     this.changed();
-    return false;
+    return true;
+  }
+
+  private offerPairing(body: Extract<CommanderMessage["body"], { case: "pairingOffer" }>, answer: (code: ResultCode) => void): void {
+    const { publicKey, name } = body.value;
+    const mayFit = publicKey.length === 65 && publicKey[0] === 4 && name !== "" && this.pairings.size < 8;
+    if (!mayFit || !this.asksForCode(body, answer)) {
+      void this.pair(publicKey, name, answer);
+    }
   }
 
   /** The keys are real, but nothing opens a session with them: the virtual device is always on its cable. */
   private async pair(publicKey: Uint8Array, name: string, answer: (code: ResultCode) => void): Promise<void> {
     if (this.pairings.size >= 8) {
       answer(ResultCode.NO_SPACE);
-      return;
-    }
-    if (!this.mayPair(publicKey, name, answer)) {
       return;
     }
     const pairing = await startCablePairing("device");

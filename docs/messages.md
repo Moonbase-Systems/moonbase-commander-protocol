@@ -113,6 +113,14 @@ Obraz idzie transferem z `FirmwareImage`. `FirmwareInstall` wgrywa go do wskazan
 - `WifiScan`, `WifiJoin`, `WifiForget`, `WifiStatus`, `RouteSettings`. `WifiJoin` niesie hasło, więc jest dozwolone tylko po kablu i w sesji szyfrowanej. Urządzenie nigdy nie odsyła hasła.
 - `PairingOffer`: klucz publiczny P-256 i nazwa, tylko po kablu, w obu kierunkach. Przebieg i klucz opisuje [session.md](./session.md). Urządzenie odmawia przez `BAD_VALUE` (zły klucz), `NO_SPACE` (jest już 8 parowań) albo `NOT_ALLOWED` (łącze inne niż kabel). Urządzenie z blokadą pyta najpierw o jej kod (session.md, „Parowanie przy ustawionej blokadzie”). `PairingStatus` podaje stan i czas do końca. `PairingList` i `PairingRemove` służą do przeglądania i usuwania parowań.
 
+**Kod przed krytycznymi poleceniami** (`FEATURE_LOCK_CODE`): gdy na urządzeniu jest ustawiona blokada, także otwarta, `FactoryReset`, `FirmwareGoBack` i `PairingRemove` wymagają obecnego PIN-u albo wzoru, wpisanego na ekranie urządzenia. Zaufany host (`trusted` w `LockState`) nie jest pytany.
+
+1. Na polecenie przychodzi od razu `LOCKED`, a po nim `LockCodeStatus` ze stanem `ASKED`. Ekran urządzenia mówi, co chce zrobić host. Samo `LOCKED`, bez `ASKED`, znaczy, że urządzenie jest zablokowane albo w trybie sklepowym.
+2. Po dobrym kodzie przychodzi `RIGHT` i `seconds_left`. Host wysyła to samo polecenie jeszcze raz, z tymi samymi polami, i dostaje zwykłą odpowiedź. Jeden kod przepuszcza jedno polecenie, a inne pyta od nowa.
+3. `CANCELLED` znaczy, że użytkownik wyszedł z pytania albo nikt nie dotknął ekranu przez 30 s, a `EXPIRED`, że minął czas po dobrym kodzie. Zły kod i przerwa po kilku złych kodach nie zmieniają stanu: pytanie zostaje na ekranie. Rozłączenie kończy pytanie i zgodę.
+
+Polecenie, które i tak byłoby odrzucone, dostaje swoją zwykłą odmowę bez pytania. W trakcie transmisji albo nagrania odpowiedzią jest `ON_AIR`, a gdy na urządzeniu otwarty jest inny ekran albo inne pytanie, `BUSY`.
+
 ## Demo i samouczek
 
 `DemoStart` i `DemoStop` działają tak samo jak wybór na ekranie. `DemoState` mówi, co gra: treść, scena pokazu, krok przewodnika, dźwięk i blokada. Przychodzi po `HelloAck` i po każdej zmianie.
