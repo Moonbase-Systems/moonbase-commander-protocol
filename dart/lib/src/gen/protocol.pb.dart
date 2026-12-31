@@ -6680,7 +6680,7 @@ class LockChange extends $pb.GeneratedMessage {
       $pb.GeneratedMessage.$_defaultFor<LockChange>(LockChange.$_createMessage);
   static LockChange? _defaultInstance;
 
-  /// As in LockState. Only from a host that is trusted there: NOT_ALLOWED.
+  /// As in LockState: 1, 5, 15, 60 or 0, as on the screen. Only from a host that is trusted there: NOT_ALLOWED.
   @$pb.TagNumber(1)
   $core.int get minutes => $_getIZ(0);
   @$pb.TagNumber(1)

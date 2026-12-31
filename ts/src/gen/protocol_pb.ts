@@ -2400,7 +2400,7 @@ export const LockStateSchema: GenMessage<LockState> = /*@__PURE__*/
  */
 export type LockChange = Message<"moonbase.commander.v1.LockChange"> & {
   /**
-   * As in LockState. Only from a host that is trusted there: NOT_ALLOWED.
+   * As in LockState: 1, 5, 15, 60 or 0, as on the screen. Only from a host that is trusted there: NOT_ALLOWED.
    *
    * @generated from field: optional uint32 minutes = 1;
    */
