@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ControlKind,
   DemoContent,
+  DemoFaders,
   DemoScene,
   LinkError,
   LockKind,
@@ -125,6 +126,29 @@ describe("the demo", () => {
   });
 });
 
+describe("a demo that the host leads", () => {
+  it("has a scene, the faders of the playground and the steps of the guide", async () => {
+    const { device, host, start, last } = await connected();
+    const control = (value: MessageValue<"demoControl">["control"]) => code(host.command({ case: "demoControl", value: { control: value } }));
+    expect(await control({ case: "next", value: true })).toBe(ResultCode.NOT_ALLOWED);
+    await start(DemoContent.SHOW);
+    expect(await control({ case: "scene", value: DemoScene.CHASE })).toBe(ResultCode.OK);
+    expect(last("demoState")).toMatchObject({ scene: DemoScene.CHASE, faders: DemoFaders.UNSPECIFIED });
+    expect(await control({ case: "scene", value: DemoScene.UNSPECIFIED })).toBe(ResultCode.BAD_VALUE);
+    expect(await control({ case: "faders", value: DemoFaders.FREE })).toBe(ResultCode.NOT_ALLOWED);
+    expect(await control({ case: "play", value: true })).toBe(ResultCode.OK);
+    expect(last("demoState")).toMatchObject({ content: DemoContent.PLAYGROUND, faders: DemoFaders.FOLLOW });
+    expect(await control({ case: "faders", value: DemoFaders.MIRROR })).toBe(ResultCode.OK);
+    expect(last("demoState")?.faders).toBe(DemoFaders.MIRROR);
+    await start(DemoContent.GUIDE);
+    expect(await control({ case: "next", value: true })).toBe(ResultCode.OK);
+    expect(last("demoState")).toMatchObject({ step: 2, faders: DemoFaders.UNSPECIFIED });
+    device.demo.shopCodeSet = true;
+    await start(DemoContent.SHOW, true);
+    expect(await control({ case: "play", value: true })).toBe(ResultCode.LOCKED);
+  });
+});
+
 describe("the shop mode", () => {
   it("needs an exit code, and then refuses the host", async () => {
     const { device, host, start } = await connected();
@@ -223,6 +247,21 @@ describe("the tour", () => {
     await later();
     expect(last("projectRequest")).toMatchObject({ kind: ProjectKind.TOUR, open: false });
     expect(last("tourState")).toMatchObject({ topic: TourTopic.UNSPECIFIED });
+  });
+
+  it("starts for the host: everything, or the chapters of the modules", async () => {
+    const { host, start, stream, last } = await connected();
+    const tour = (whole: boolean) => code(host.command({ case: "tourStart", value: { whole } }));
+    expect(await tour(true)).toBe(ResultCode.OK);
+    expect(last("tourState")).toMatchObject({ topic: TourTopic.WELCOME, step: 1, steps: 10 });
+    expect(await tour(false)).toBe(ResultCode.OK);
+    expect(last("tourState")).toMatchObject({ topic: TourTopic.FADER, step: 1, steps: 4 });
+    await start(DemoContent.GUIDE);
+    expect(await tour(true)).toBe(ResultCode.BUSY);
+    await stream(OutputState.LIVE);
+    expect(await tour(true)).toBe(ResultCode.ON_AIR);
+    const alone = await connected(new VirtualCommander({ modules: [virtualModule(ModuleType.CORE, 1)] }));
+    expect(await code(alone.host.command({ case: "tourStart", value: { whole: false } }))).toBe(ResultCode.NOT_FOUND);
   });
 
   it("ends for the host, with its project", async () => {
@@ -354,11 +393,29 @@ describe("the lock of the device", () => {
     expect(await unlock(async (challenge) => ({ ...(await provePairing(uid, challenge, longTerm)), keepLock: true }))).toBe(ResultCode.BAD_VALUE);
     expect(await unlock((challenge) => proveTrust(uid, challenge, longTerm))).toBe(ResultCode.OK);
     expect(last("lockState")).toMatchObject({ locked: true, trusted: true });
+    expect(await code(host.command({ case: "lockChange", value: { minutes: 0 } }))).toBe(ResultCode.OK);
+    expect(last("lockState")).toMatchObject({ minutes: 0, locked: true, trusted: true });
     expect(await settings()).toBe(ResultCode.OK);
     expect(await code(host.command({ case: "pairingRemove", value: { id: longTerm.id } }))).toBe(ResultCode.OK);
     expect(last("lockState")).toMatchObject({ locked: true, trusted: false });
     expect(await settings()).toBe(ResultCode.LOCKED);
     wire.unplug();
+  });
+
+  it("closes at the word of a host, and gives its minutes only to one that it trusts", async () => {
+    const { device, host, stream, last } = await connected();
+    const change = (value: { minutes?: number; now?: boolean }) => code(host.command({ case: "lockChange", value }));
+    expect(await change({ now: true })).toBe(ResultCode.NOT_FOUND);
+    device.setLock(LockKind.PIN, 5);
+    expect(await change({})).toBe(ResultCode.BAD_VALUE);
+    expect(await change({ minutes: 0 })).toBe(ResultCode.NOT_ALLOWED);
+    expect(last("lockState")).toMatchObject({ minutes: 5, locked: false });
+    await stream(OutputState.LIVE);
+    expect(await change({ now: true })).toBe(ResultCode.ON_AIR);
+    await stream(OutputState.IDLE);
+    expect(await change({ now: true })).toBe(ResultCode.OK);
+    expect(last("lockState")).toMatchObject({ kind: LockKind.PIN, minutes: 5, locked: true });
+    expect(await change({ now: true })).toBe(ResultCode.LOCKED);
   });
 
   it("is gone after a proof without keep_lock", async () => {

@@ -9,6 +9,7 @@ moonbase.commander.v1.ModuleVersion.module_uid max_size:8
 moonbase.commander.v1.Versions.modules max_count:16
 moonbase.commander.v1.Hello.device_uid max_size:8
 moonbase.commander.v1.Hello.name max_length:32
+moonbase.commander.v1.Hello.features max_count:16
 
 moonbase.commander.v1.ControlState.text max_length:24
 moonbase.commander.v1.StateUpdate.controls max_count:32

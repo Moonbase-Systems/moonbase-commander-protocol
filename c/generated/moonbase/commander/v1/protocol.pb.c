@@ -168,6 +168,9 @@ PB_BIND(moonbase_commander_v1_FirmwareOffer, moonbase_commander_v1_FirmwareOffer
 PB_BIND(moonbase_commander_v1_FirmwareAnswer, moonbase_commander_v1_FirmwareAnswer, AUTO)
 
 
+PB_BIND(moonbase_commander_v1_FirmwareGoBack, moonbase_commander_v1_FirmwareGoBack, AUTO)
+
+
 PB_BIND(moonbase_commander_v1_PowerContract, moonbase_commander_v1_PowerContract, AUTO)
 
 
@@ -195,6 +198,9 @@ PB_BIND(moonbase_commander_v1_DemoStart, moonbase_commander_v1_DemoStart, AUTO)
 PB_BIND(moonbase_commander_v1_DemoStop, moonbase_commander_v1_DemoStop, AUTO)
 
 
+PB_BIND(moonbase_commander_v1_DemoControl, moonbase_commander_v1_DemoControl, AUTO)
+
+
 PB_BIND(moonbase_commander_v1_DemoState, moonbase_commander_v1_DemoState, AUTO)
 
 
@@ -207,6 +213,9 @@ PB_BIND(moonbase_commander_v1_PairingProof, moonbase_commander_v1_PairingProof, 
 PB_BIND(moonbase_commander_v1_LockState, moonbase_commander_v1_LockState, AUTO)
 
 
+PB_BIND(moonbase_commander_v1_LockChange, moonbase_commander_v1_LockChange, AUTO)
+
+
 PB_BIND(moonbase_commander_v1_Unlock, moonbase_commander_v1_Unlock, AUTO)
 
 
@@ -214,6 +223,9 @@ PB_BIND(moonbase_commander_v1_TourState, moonbase_commander_v1_TourState, AUTO)
 
 
 PB_BIND(moonbase_commander_v1_TourStop, moonbase_commander_v1_TourStop, AUTO)
+
+
+PB_BIND(moonbase_commander_v1_TourStart, moonbase_commander_v1_TourStart, AUTO)
 
 
 PB_BIND(moonbase_commander_v1_ProjectRequest, moonbase_commander_v1_ProjectRequest, AUTO)
@@ -271,6 +283,10 @@ PB_BIND(moonbase_commander_v1_Ping, moonbase_commander_v1_Ping, AUTO)
 
 
 PB_BIND(moonbase_commander_v1_CommanderMessage, moonbase_commander_v1_CommanderMessage, 2)
+
+
+
+
 
 
 

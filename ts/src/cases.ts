@@ -10,10 +10,12 @@ import {
   DeckIdle,
   DeckStart,
   DemoContent,
+  DemoFaders,
   DemoScene,
   DirectorMode,
   Edge,
   FaceKind,
+  Feature,
   FileFormat,
   Gesture,
   KeyUiState,
@@ -144,6 +146,7 @@ const bodies: Array<[string, Body]> = [
         fwVersion: 0x00020001,
         linkMode: LinkMode.USB_SERIAL,
         protocolVersion: 2,
+        features: [Feature.RESET_DECKS, Feature.DEMO_CONTROL],
       },
     },
   ],
@@ -353,7 +356,7 @@ const bodies: Array<[string, Body]> = [
   // sounds is false on purpose: a present field with the default value must reach the wire.
   ["settings", { case: "settings", value: { brightnessPercent: 70, sounds: false, language: Language.POLISH, theme: Theme.HOST } }],
   ["fader_calibrate", { case: "faderCalibrate", value: { control: fader } }],
-  ["factory_reset", { case: "factoryReset", value: { settings: true, profiles: true } }],
+  ["factory_reset", { case: "factoryReset", value: { settings: true, profiles: true, decks: true } }],
   [
     "wifi_scan",
     { case: "wifiScan", value: { networks: [{ ssid: "Studio", rssiDbm: -61, secured: true, saved: true }] } },
@@ -492,13 +495,17 @@ const bodies: Array<[string, Body]> = [
     { case: "firmwareOffer", value: { fwVersion: 0x00010500, durationS: 240, moduleCount: 7, hostName: "Studio" } },
   ],
   ["firmware_answer", { case: "firmwareAnswer", value: { fwVersion: 0x00010500, accepted: true } }],
+  ["firmware_go_back", { case: "firmwareGoBack", value: {} }],
   ["demo_start", { case: "demoStart", value: { content: DemoContent.SHOW, sound: true, shopMode: true } }],
   ["demo_stop", { case: "demoStop", value: {} }],
+  ["demo_control_scene", { case: "demoControl", value: { control: { case: "scene", value: DemoScene.CHASE } } }],
+  ["demo_control_faders", { case: "demoControl", value: { control: { case: "faders", value: DemoFaders.MIRROR } } }],
+  ["demo_control_next", { case: "demoControl", value: { control: { case: "next", value: true } } }],
   [
     "demo_state",
     {
       case: "demoState",
-      value: { content: DemoContent.SHOW, scene: DemoScene.WAVE, sound: true, shopMode: true, shopCodeSet: true },
+      value: { content: DemoContent.SHOW, scene: DemoScene.WAVE, sound: true, shopMode: true, shopCodeSet: true, faders: DemoFaders.FREE },
     },
   ],
   [
@@ -524,6 +531,9 @@ const bodies: Array<[string, Body]> = [
   ["unlock_service", { case: "unlock", value: { proof: { case: "service", value: new Uint8Array(64).fill(0x3c) } } }],
   ["tour_state", { case: "tourState", value: { topic: TourTopic.LIVE_SCENE, step: 8, steps: 9 } }],
   ["tour_stop", { case: "tourStop", value: {} }],
+  ["tour_start", { case: "tourStart", value: { whole: true } }],
+  // 0 minutes on purpose: a present field with the default value must reach the wire.
+  ["lock_change", { case: "lockChange", value: { minutes: 0, now: true } }],
   ["lock_state", { case: "lockState", value: { kind: LockKind.PATTERN, minutes: 15, locked: true, trusted: true } }],
   [
     "unlock_keep_lock",

@@ -73,4 +73,13 @@ Starsza wersja z dobrym podpisem też jest przyjmowana, o ile nie jest starsza o
 
 Każdy moduł ma dwie kopie programu. Nowa, która nie wystartuje albo nie porozumie się z `core`, ustępuje poprzedniej: `ROLLED_BACK`. `core` i deck zatwierdzają nową kopię po 10 s pracy, więc `DONE` przychodzi dopiero wtedy.
 
+`FirmwareGoBack` (`FEATURE_GO_BACK`) uruchamia `core` z poprzednim programem, tym z `Versions.previous_fw_version`. Po `OK` urządzenie startuje od nowa.
+
+| Odpowiedź na `FirmwareGoBack` | Kiedy |
+|---|---|
+| `ON_AIR` | trwa transmisja albo nagranie |
+| `BUSY` | trwa aktualizacja albo restart |
+| `TOO_OLD` | poprzedni program jest starszy od najstarszej dozwolonej wersji |
+| `NOT_FOUND` | w drugiej kopii nie ma całego, podpisanego programu |
+
 Strip niesie w swoim obrazie także firmware fadera i sam go aktualizuje.

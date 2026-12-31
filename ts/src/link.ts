@@ -37,6 +37,8 @@ export class LinkError extends Error {
   constructor(
     readonly reason: "timeout" | "closed" | "refused",
     readonly code: ResultCode = ResultCode.UNSPECIFIED,
+    /** Result.detail of a refusal */
+    readonly detail = 0,
   ) {
     super(reason === "refused" ? `refused: ${ResultCode[code]}` : reason);
   }
@@ -70,6 +72,9 @@ type Incoming = { begin: TransferBegin; receiver: TransferReceiver; reported: nu
 type Finished = { id: number; length: number; crc: number; code: ResultCode };
 
 export type Transfer = { id: number; done: Promise<ResultCode>; abort: () => void };
+
+/** For FactoryReset with `decks`: the device waits up to 10 s for them. */
+export const RESET_DECKS_TIMEOUT_MS = 12_000;
 
 const DEFAULT_WINDOW = 32 * 1024;
 const TRANSFER_RETRIES = 5;
@@ -116,9 +121,9 @@ export class Link {
     return this.frame(0, toBinary(CommanderMessageSchema, create(CommanderMessageSchema, { body })));
   }
 
-  /** Sends a command and waits for its Result. A code other than OK is a LinkError. */
-  async command(body: MessageBody): Promise<void> {
-    await this.wait(body, undefined);
+  /** Sends a command and waits for its Result. A code other than OK is a LinkError. Some need longer: RESET_DECKS_TIMEOUT_MS. */
+  async command(body: MessageBody, timeoutMs = this.timeoutMs): Promise<void> {
+    await this.wait(body, undefined, timeoutMs);
   }
 
   /** Sends a question and waits for the message that answers it. */
@@ -202,7 +207,7 @@ export class Link {
     return this.seq;
   }
 
-  private wait(body: MessageBody, answer: MessageCase | undefined): Promise<unknown> {
+  private wait(body: MessageBody, answer: MessageCase | undefined, timeoutMs = this.timeoutMs): Promise<unknown> {
     if (!this.open) {
       return Promise.reject(new LinkError("closed"));
     }
@@ -211,7 +216,7 @@ export class Link {
       const entry: Waiting = { seq: (this.seq + 1) & 0xffff, answer, resolve, reject, timer: setTimeout(() => {
         this.waiting.splice(this.waiting.indexOf(entry), 1);
         reject(new LinkError("timeout"));
-      }, this.timeoutMs) };
+      }, timeoutMs) };
       this.waiting.push(entry);
       this.send(body);
     });
@@ -288,7 +293,7 @@ export class Link {
     if (result.code === ResultCode.OK) {
       entry.resolve(undefined);
     } else {
-      entry.reject(new LinkError("refused", result.code));
+      entry.reject(new LinkError("refused", result.code, result.detail));
     }
   }
 

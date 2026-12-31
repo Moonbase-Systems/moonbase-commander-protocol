@@ -9,6 +9,7 @@ import {
   DemoContent,
   Edge,
   FADER_POSITION_MAX,
+  Feature,
   FileFormat,
   Gesture,
   KeyCaptions,
@@ -44,6 +45,7 @@ import {
   type ControlRef,
   type ControlState,
   type FactoryReset,
+  type LockChange,
   type FirmwareOffer,
   type Level,
   type LongTermKey,
@@ -75,6 +77,8 @@ export type VirtualOptions = {
   updateStepMs?: number;
   /** How long the show stays in one scene. */
   demoSceneMs?: number;
+  /** What Hello says. Everything by default; an empty list is a device with an older program. */
+  features?: Feature[];
 };
 
 type HostEnd = { receive: (chunk: Uint8Array) => void; close: () => void };
@@ -125,6 +129,22 @@ function defaultSettings(): Settings {
   });
 }
 
+const ALL_FEATURES = [
+  Feature.RESET_DECKS,
+  Feature.GO_BACK,
+  Feature.TOUR_START,
+  Feature.LOCK_CHANGE,
+  Feature.DEMO_CONTROL,
+];
+
+/** Messages that an older program does not know */
+const NEEDS: Partial<Record<NonNullable<MessageBody["case"]>, Feature>> = {
+  firmwareGoBack: Feature.GO_BACK,
+  tourStart: Feature.TOUR_START,
+  lockChange: Feature.LOCK_CHANGE,
+  demoControl: Feature.DEMO_CONTROL,
+};
+
 /** After the right code, for the offer to come again */
 const PAIRS_MS = 60_000;
 
@@ -145,6 +165,10 @@ const CLOSED: ReadonlySet<MessageBody["case"]> = new Set([
   "routeSettings",
   "demoStart",
   "demoStop",
+  "demoControl",
+  "tourStart",
+  "firmwareGoBack",
+  "lockChange",
 ]);
 
 /**
@@ -167,6 +191,15 @@ export class VirtualCommander {
   readonly pairings = new Map<string, { id: Uint8Array; name: string; lastSeenMs: bigint }>();
   /** Set after HelloAck: is there a host that accepted the version. */
   hostAccepted = false;
+  /** What Hello says from the next connect() on. */
+  features: Feature[];
+  /**
+   * How the decks in the bays answer a factory reset: so many are erased, all by default, after so long. Fewer than there are: FAILED.
+   * `listens: false`: NOT_FOUND.
+   */
+  deckReset: { delayMs: number; erased?: number; listens: boolean } = { delayMs: 0, listens: true };
+  /** The program in the other copy, for firmwareGoBack. 0: there is none. */
+  previousFirmware = VIRTUAL_OLDEST;
   identified?: Uint8Array;
   readonly demo: VirtualDemo;
   readonly unlock: VirtualUnlock;
@@ -188,6 +221,7 @@ export class VirtualCommander {
   private readonly images = new Map<string, Uint8Array>();
   private readonly imageFloors = new Map<string, number>();
   private readonly floors = new Map<ModuleType, number>();
+  private resetting = false;
   private updates: { uid: Uint8Array; fwVersion: number }[] = [];
   /** Its keys, knobs and faders are silent while it is locked. */
   lock = { kind: LockKind.UNSPECIFIED, minutes: 0, locked: false };
@@ -203,6 +237,7 @@ export class VirtualCommander {
     this.modules = options.modules ?? fullKit();
     this.storageBytes = options.storageBytes ?? DECK_STORAGE_BYTES;
     this.updateStepMs = options.updateStepMs ?? 100;
+    this.features = options.features ?? [...ALL_FEATURES];
     this.power = this.powerStatus(PowerState.FULL);
     this.profiles.set(1, factoryProfile(this.modules));
     this.unlock = new VirtualUnlock(
@@ -286,6 +321,7 @@ export class VirtualCommander {
           fwVersion: this.core.fwVersion,
           linkMode: LinkMode.USB_SERIAL,
           protocolVersion: PROTOCOL_VERSION,
+          features: this.features,
         },
       }),
     );
@@ -479,6 +515,11 @@ export class VirtualCommander {
       answer(ResultCode.LOCKED);
       return;
     }
+    const needed = body.case === undefined ? undefined : NEEDS[body.case];
+    if (needed !== undefined && !this.features.includes(needed)) {
+      answer(ResultCode.UNKNOWN_MESSAGE);
+      return;
+    }
     switch (body.case) {
       case "ping":
         return;
@@ -535,7 +576,12 @@ export class VirtualCommander {
         break;
       case "faderCalibrate": {
         const module = this.module(body.value.control?.moduleUid);
-        answer((module?.faderCount ?? 0) > (body.value.control?.index ?? 0) ? ResultCode.OK : ResultCode.NOT_FOUND);
+        const hasPower = this.power.state === PowerState.FULL || this.power.state === PowerState.LIMITED;
+        answer(
+          (module?.faderCount ?? 0) <= (body.value.control?.index ?? 0)
+            ? ResultCode.NOT_FOUND
+            : (this.busy ?? (hasPower ? ResultCode.OK : ResultCode.NOT_ALLOWED)),
+        );
         break;
       }
       case "factoryReset":
@@ -543,14 +589,34 @@ export class VirtualCommander {
           answer(ResultCode.BAD_VALUE);
           break;
         }
+        if (this.busy !== undefined) {
+          answer(this.busy);
+          break;
+        }
+        if (body.value.decks && this.features.includes(Feature.RESET_DECKS)) {
+          this.resetWithDecks(body.value, answer);
+          break;
+        }
         answer(ResultCode.OK);
         this.reset(body.value);
+        break;
+      case "firmwareGoBack":
+        this.goBack(answer);
         break;
       case "demoStart":
         answer(this.demo.start(body.value.content, body.value.sound, body.value.shopMode));
         break;
       case "demoStop":
         answer(this.demo.stop());
+        break;
+      case "demoControl":
+        answer(this.demo.control(body.value));
+        break;
+      case "tourStart":
+        answer(this.busy ?? this.demo.startTour(body.value.whole));
+        break;
+      case "lockChange":
+        answer(this.changeLock(body.value));
         break;
       case "tourStop":
         this.demo.endTour();
@@ -706,6 +772,77 @@ export class VirtualCommander {
       this.stills.clear();
       this.activate(1);
     }
+  }
+
+  /** The decks go first. What begins meanwhile keeps the core as it is. */
+  private resetWithDecks(what: FactoryReset, answer: (code: ResultCode, detail?: number) => void): void {
+    const decks = this.modules.filter(({ type, bayUid }) => type === ModuleType.DECK && bayUid.length > 0).length;
+    const { listens, delayMs, erased = decks } = this.deckReset;
+    if (decks === 0 || !listens) {
+      answer(ResultCode.NOT_FOUND);
+      return;
+    }
+    this.resetting = true;
+    const end = () => {
+      this.resetting = false;
+      const code = erased < decks ? ResultCode.FAILED : (this.busy ?? ResultCode.OK);
+      answer(code, erased);
+      if (code === ResultCode.OK) {
+        this.reset(what);
+      }
+      this.changed();
+    };
+    if (delayMs === 0) {
+      end();
+    } else {
+      setTimeout(end, delayMs);
+    }
+  }
+
+  private goBack(answer: (code: ResultCode) => void): void {
+    const { core, previousFirmware } = this;
+    const code =
+      previousFirmware === 0
+        ? ResultCode.NOT_FOUND
+        : previousFirmware < this.oldestAllowed(ModuleType.CORE)
+          ? ResultCode.TOO_OLD
+          : (this.busy ?? ResultCode.OK);
+    answer(code);
+    if (code === ResultCode.OK) {
+      this.previousFirmware = core.fwVersion;
+      this.changeModule(core.uid, { fwVersion: previousFirmware });
+      this.sendInventory();
+      this.sendVersions();
+    }
+  }
+
+  private changeLock({ minutes, now }: LockChange): ResultCode {
+    const { kind } = this.lock;
+    if (kind === LockKind.UNSPECIFIED) {
+      return ResultCode.NOT_FOUND;
+    }
+    if ((minutes === undefined && !now) || (minutes ?? 0) > 255) {
+      return ResultCode.BAD_VALUE;
+    }
+    if (minutes !== undefined && this.trustedAs === undefined) {
+      return ResultCode.NOT_ALLOWED;
+    }
+    if (now && (this.onAir || this.demo.running)) {
+      return this.onAir ? ResultCode.ON_AIR : ResultCode.BUSY;
+    }
+    if (now) {
+      this.demo.endTour();
+    }
+    this.setLock(kind, minutes ?? this.lock.minutes, now || this.lock.locked);
+    return ResultCode.OK;
+  }
+
+  /** Why the device takes no reset, calibration or older program now */
+  private get busy(): ResultCode.ON_AIR | ResultCode.BUSY | undefined {
+    if (this.onAir) {
+      return ResultCode.ON_AIR;
+    }
+    return this.updates.length > 0 || this.resetting ? ResultCode.BUSY : undefined;
   }
 
   private get closedByLock(): boolean {
@@ -1041,7 +1178,7 @@ export class VirtualCommander {
           buildTime: 1798070400,
           oldestAllowed: this.oldestAllowed(type),
           neededFwVersion: type === ModuleType.CORE ? 0 : this.core.fwVersion,
-          ...(type === ModuleType.CORE && { previousFwVersion: VIRTUAL_OLDEST, radioFwVersion: 0x020301 }),
+          ...(type === ModuleType.CORE && { previousFwVersion: this.previousFirmware, radioFwVersion: 0x020301 }),
           ...((type === ModuleType.STRIP_MASTER || type === ModuleType.STRIP_CHANNEL) && {
             faderFwVersion: 0x020100,
             faderProtocol: 0x0600,
