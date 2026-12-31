@@ -991,7 +991,7 @@ message LockState {
 
 // NOT_FOUND: the device has no lock. The code, its kind and the end of the lock belong to the screen of the device only.
 message LockChange {
-  // As in LockState. Only from a host that is trusted there: NOT_ALLOWED.
+  // As in LockState: 1, 5, 15, 60 or 0, as on the screen. Only from a host that is trusted there: NOT_ALLOWED.
   optional uint32 minutes = 1;
   // Locks the device at once. ON_AIR: not during a stream or a recording.
   bool now = 2;

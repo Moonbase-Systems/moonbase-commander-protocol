@@ -1127,7 +1127,7 @@ typedef struct _moonbase_commander_v1_LockState {
 
 /* NOT_FOUND: the device has no lock. The code, its kind and the end of the lock belong to the screen of the device only. */
 typedef struct _moonbase_commander_v1_LockChange {
-    /* As in LockState. Only from a host that is trusted there: NOT_ALLOWED. */
+    /* As in LockState: 1, 5, 15, 60 or 0, as on the screen. Only from a host that is trusted there: NOT_ALLOWED. */
     bool has_minutes;
     uint32_t minutes;
     /* Locks the device at once. ON_AIR: not during a stream or a recording. */

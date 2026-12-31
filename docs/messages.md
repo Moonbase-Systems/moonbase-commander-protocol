@@ -159,7 +159,7 @@ Gdy kończy urządzenie (prawdziwa transmisja albo nagranie, własne demo lub sa
 
 `LockState` podaje rodzaj blokady (PIN albo wzór), czas bez użycia do zablokowania i to, czy urządzenie czeka teraz na kod. Przychodzi po `HelloAck`, po każdej zmianie i na `REQUEST_KIND_LOCK`. Blokadę ustawia się tylko na urządzeniu i żadna wiadomość nie niesie jej kodu.
 
-`LockChange` (`FEATURE_LOCK_CHANGE`) zmienia ustawioną blokadę: `now` zamyka urządzenie od razu, a `minutes` zmienia czas bez użycia. Czas przyjmuje się tylko od zaufanego hosta (`trusted`), bo dłuższy osłabia blokadę; inny host dostaje `NOT_ALLOWED`. Bez blokady odpowiedź to `NOT_FOUND`, a `now` na antenie dostaje `ON_AIR`, w czasie demo `BUSY`. Blokady nie można tak ustawić ani zdjąć.
+`LockChange` (`FEATURE_LOCK_CHANGE`) zmienia ustawioną blokadę: `now` zamyka urządzenie od razu, a `minutes` zmienia czas bez użycia (1, 5, 15, 60 albo 0, czyli tylko ręcznie). Czas przyjmuje się tylko od zaufanego hosta (`trusted`), bo dłuższy osłabia blokadę; inny host dostaje `NOT_ALLOWED`. Bez blokady odpowiedź to `NOT_FOUND`, a `now` na antenie dostaje `ON_AIR`, w czasie demo `BUSY`. Blokady nie można tak ustawić ani zdjąć.
 
 Zablokowane urządzenie nie wysyła zdarzeń swoich elementów, a ruszony fader wraca na miejsce. Host bez zaufania (`trusted`) dostaje `LOCKED` na zmiany ustawień, profili, plików, parowań, sieci, firmware, demo i blokady oraz na `TourStart`. Odczyt, `StateUpdate`, `SessionState` i `Levels` działają dalej, bo mówią urządzeniu tylko, co ma pokazać. Tryb sklepowy ma pierwszeństwo: w nim urządzenie nie jest zablokowane, a `Unlock` dotyczy trybu sklepowego.
 

@@ -409,6 +409,7 @@ describe("the lock of the device", () => {
     expect(await change({ now: true })).toBe(ResultCode.NOT_FOUND);
     device.setLock(LockKind.PIN, 5);
     expect(await change({})).toBe(ResultCode.BAD_VALUE);
+    expect(await change({ minutes: 7 })).toBe(ResultCode.BAD_VALUE);
     expect(await change({ minutes: 0 })).toBe(ResultCode.NOT_ALLOWED);
     expect(last("lockState")).toMatchObject({ minutes: 5, locked: false });
     await stream(OutputState.LIVE);

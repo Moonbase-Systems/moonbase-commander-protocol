@@ -129,6 +129,9 @@ function defaultSettings(): Settings {
   });
 }
 
+/** The choices on the screen */
+const LOCK_MINUTES = [1, 5, 15, 60, 0];
+
 const ALL_FEATURES = [
   Feature.RESET_DECKS,
   Feature.GO_BACK,
@@ -821,7 +824,7 @@ export class VirtualCommander {
     if (kind === LockKind.UNSPECIFIED) {
       return ResultCode.NOT_FOUND;
     }
-    if ((minutes === undefined && !now) || (minutes ?? 0) > 255) {
+    if ((minutes === undefined && !now) || !LOCK_MINUTES.includes(minutes ?? 0)) {
       return ResultCode.BAD_VALUE;
     }
     if (minutes !== undefined && this.trustedAs === undefined) {
