@@ -253,15 +253,16 @@ describe("the tour", () => {
     const { host, start, stream, last } = await connected();
     const tour = (whole: boolean) => code(host.command({ case: "tourStart", value: { whole } }));
     expect(await tour(true)).toBe(ResultCode.OK);
-    expect(last("tourState")).toMatchObject({ topic: TourTopic.WELCOME, step: 1, steps: 10 });
+    expect(last("tourState")).toMatchObject({ topic: TourTopic.WELCOME, step: 1, steps: 9 });
     expect(await tour(false)).toBe(ResultCode.OK);
-    expect(last("tourState")).toMatchObject({ topic: TourTopic.FADER, step: 1, steps: 4 });
+    expect(last("tourState")).toMatchObject({ topic: TourTopic.CORE_KEYS, step: 1, steps: 5 });
     await start(DemoContent.GUIDE);
     expect(await tour(true)).toBe(ResultCode.BUSY);
     await stream(OutputState.LIVE);
     expect(await tour(true)).toBe(ResultCode.ON_AIR);
     const alone = await connected(new VirtualCommander({ modules: [virtualModule(ModuleType.CORE, 1)] }));
-    expect(await code(alone.host.command({ case: "tourStart", value: { whole: false } }))).toBe(ResultCode.NOT_FOUND);
+    expect(await code(alone.host.command({ case: "tourStart", value: { whole: false } }))).toBe(ResultCode.OK);
+    expect(alone.last("tourState")).toMatchObject({ topic: TourTopic.CORE_KEYS, step: 1, steps: 1 });
   });
 
   it("ends for the host, with its project", async () => {

@@ -1040,10 +1040,9 @@ message TourState {
 // Ends the tour on the device, as the start of a stream does. Without a tour the answer is OK.
 message TourStop {}
 
-// Starts the tour on the screen of the device. NOT_FOUND: it has nothing to show. BUSY: a demo or an update runs, or the device is not
-// at its normal screen.
+// Starts the tour on the screen of the device. BUSY: a demo or an update runs, or the device is not at its normal screen.
 message TourStart {
-  // Everything. Without it only the chapters of the modules that are attached.
+  // Everything. Without it only the keys of the core and the chapters of the modules that are attached.
   bool whole = 1;
 }
 

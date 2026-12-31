@@ -125,7 +125,7 @@ Obraz idzie transferem z `FirmwareImage`. `FirmwareInstall` wgrywa go do wskazan
 | `LOCKED` | tryb sklepowy już działa |
 | `BUSY` | urządzenie jest w trakcie startu, konfiguracji albo aktualizacji |
 
-`DemoControl` (`FEATURE_DEMO_CONTROL`) prowadzi demo, które trwa: `scene` wybiera scenę pokazu, `play` przechodzi z pokazu do placu zabaw, `faders` mówi, co na placu zabaw robią pozostałe fadery (za ręką, lustro, osobno), a `next` to następny krok przewodnika. Bez demo albo przy innej treści odpowiedź to `NOT_ALLOWED`. `DemoState.faders` podaje bieżące zachowanie faderów, tylko na placu zabaw.
+`DemoControl` (`FEATURE_DEMO_CONTROL`) prowadzi demo, które trwa: `scene` wybiera scenę pokazu, `play` przechodzi z pokazu do placu zabaw, `faders` mówi, co na placu zabaw robią pozostałe fadery (za ręką, lustro, osobno), a `next` to następny krok przewodnika, od razu, bez czekania na ruch ręki. Bez demo albo przy innej treści odpowiedź to `NOT_ALLOWED`. `DemoState.faders` podaje bieżące zachowanie faderów, tylko na placu zabaw.
 
 W czasie demo urządzenie nie wysyła zdarzeń swoich elementów, więc nic nie zmienia sesji hosta. Wysyła za to `StateUpdate` z tym, co pokazują fadery, pierścienie i klawisze modułu Enkodery, do 10 razy na sekundę, żeby obraz zestawu u hosta ruszał się razem z nim. Klawiszy modułu głównego i decka w nim nie ma: o nich mówi `DemoState`, więc sam moduł główny nie wysyła w demo żadnego `StateUpdate`. Gdy rusza transmisja albo nagranie, demo kończy się samo. Po każdym końcu demo host wysyła pełny stan jeszcze raz.
 
@@ -138,7 +138,7 @@ W czasie demo urządzenie nie wysyła zdarzeń swoich elementów, więc nic nie 
 
 `TourState` podaje temat, numer kroku i ich liczbę. Zależą od podłączonych modułów i hosta. `TourStop` od hosta kończy samouczek tak samo jak start transmisji: projekt hosta się zamyka, a `TourState` podaje temat 0. Bez samouczka odpowiedź to też `OK`.
 
-`TourStart` (`FEATURE_TOUR_START`) zaczyna samouczek na ekranie urządzenia: z `whole` całość, bez niego tylko rozdziały podłączonych modułów. `ON_AIR` na antenie, `BUSY` w czasie demo, aktualizacji i poza zwykłym ekranem, `NOT_FOUND`, gdy nie ma czego pokazać.
+`TourStart` (`FEATURE_TOUR_START`) zaczyna samouczek na ekranie urządzenia: z `whole` całość, bez niego tylko klawisze `core` i rozdziały podłączonych modułów. `ON_AIR` na antenie, `BUSY` w czasie demo, aktualizacji i poza zwykłym ekranem.
 
 W `LIVE_OUTPUT` użytkownik zaczyna i kończy transmisję na próbę. Tymczasowy profil ma do tego klawisz na module głównym. Krok jest zaliczony, gdy `rehearsal.stream` przejdzie w `LIVE`, a potem w `IDLE`. Gdy pole zniknie wcześniej, krok jest przerwany. Numer tematu nie mówi o kolejności, podaje ją `step`.
 

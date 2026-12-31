@@ -2518,14 +2518,13 @@ export const TourStopSchema: GenMessage<TourStop> = /*@__PURE__*/
   messageDesc(file_protocol, 72);
 
 /**
- * Starts the tour on the screen of the device. NOT_FOUND: it has nothing to show. BUSY: a demo or an update runs, or the device is not
- * at its normal screen.
+ * Starts the tour on the screen of the device. BUSY: a demo or an update runs, or the device is not at its normal screen.
  *
  * @generated from message moonbase.commander.v1.TourStart
  */
 export type TourStart = Message<"moonbase.commander.v1.TourStart"> & {
   /**
-   * Everything. Without it only the chapters of the modules that are attached.
+   * Everything. Without it only the keys of the core and the chapters of the modules that are attached.
    *
    * @generated from field: bool whole = 1;
    */
