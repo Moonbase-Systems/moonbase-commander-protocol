@@ -6,6 +6,7 @@ import {
   FileFormat,
   Gesture,
   LinkError,
+  LockCodeState,
   LockKind,
   ModuleFault,
   ModuleState,
@@ -337,12 +338,12 @@ describe("settings, pairing and firmware", () => {
     expect(await offer()).toBe(ResultCode.LOCKED);
     await later();
     expect(last("pairingStatus")?.state).toBe(PairingState.CONFIRMING);
-    device.answerPairing(false);
+    device.answerCode(false);
     await later();
     expect(last("pairingStatus")?.state).toBe(PairingState.REJECTED);
 
     expect(await offer()).toBe(ResultCode.LOCKED);
-    device.answerPairing(true);
+    device.answerCode(true);
     await later();
     expect(last("pairingStatus")).toMatchObject({ state: PairingState.OFFERED, secondsLeft: 60 });
     expect(await offer()).toBe(ResultCode.OK);
@@ -350,20 +351,76 @@ describe("settings, pairing and firmware", () => {
     expect(last("pairingList")?.pairings).toHaveLength(1);
     expect(await offer()).toBe(ResultCode.LOCKED); // one offer for one code
 
-    device.answerPairing(true);
+    device.answerCode(true);
     await later(60_000);
     expect(last("pairingStatus")?.state).toBe(PairingState.EXPIRED);
     expect(await offer()).toBe(ResultCode.LOCKED);
-    device.answerPairing(false);
+    device.answerCode(false);
     await later();
     host.send({ case: "sessionState", value: { stream: { state: OutputState.LIVE } } });
     expect(await offer()).toBe(ResultCode.ON_AIR);
     host.send({ case: "sessionState", value: {} });
 
-    expect(await code(host.command({ case: "factoryReset", value: { pairings: true } }))).toBe(ResultCode.OK);
+    const reset = () => code(host.command({ case: "factoryReset", value: { pairings: true } }));
+    expect(await reset()).toBe(ResultCode.LOCKED);
+    device.answerCode(true);
+    expect(await reset()).toBe(ResultCode.OK);
     expect(device.lock.kind).toBe(LockKind.PIN); // only its code takes it off
     device.setLock(LockKind.UNSPECIFIED);
     expect(await offer()).toBe(ResultCode.OK);
+  });
+
+  it("asks for the code of the lock before a reset, the last program and the end of a pairing", async () => {
+    const { host, device, last } = await connected();
+    const app = await startCablePairing("app");
+    const reset = (value: { settings?: boolean; profiles?: boolean; decks?: boolean }) => code(host.command({ case: "factoryReset", value }));
+    const goBack = () => code(host.command({ case: "firmwareGoBack", value: {} }));
+    const remove = (id: Uint8Array) => code(host.command({ case: "pairingRemove", value: { id } }));
+    await code(host.command({ case: "pairingOffer", value: { publicKey: app.publicKey, name: "Studio" } }));
+    await later();
+    const { id } = last("pairingList")!.pairings[0]!;
+    const own = last("versions")?.modules[0]?.fwVersion;
+    device.setLock(LockKind.PIN);
+    device.settings.deviceName = "Mine";
+
+    // refused, and the question is there; what is wrong anyway is refused without it
+    expect(await reset({ settings: true })).toBe(ResultCode.LOCKED);
+    await later();
+    expect(last("lockCodeStatus")?.state).toBe(LockCodeState.ASKED);
+    expect([device.code, device.codeFor, device.settings.deviceName]).toEqual(["asks", "factoryReset", "Mine"]);
+    expect(await goBack()).toBe(ResultCode.BUSY); // one question at a time
+    expect(await reset({})).toBe(ResultCode.BAD_VALUE);
+    device.answerCode(false);
+    await later();
+    expect(last("lockCodeStatus")?.state).toBe(LockCodeState.CANCELLED);
+    expect(await remove(new Uint8Array(8))).toBe(ResultCode.NOT_FOUND);
+
+    // the code is for the command that the device has shown, and for one time
+    expect(await reset({ settings: true })).toBe(ResultCode.LOCKED);
+    device.answerCode(true);
+    await later();
+    expect(last("lockCodeStatus")).toMatchObject({ state: LockCodeState.RIGHT, secondsLeft: 60 });
+    expect(await reset({ settings: true, profiles: true })).toBe(ResultCode.LOCKED);
+    device.answerCode(true);
+    expect(await reset({ settings: true, profiles: true })).toBe(ResultCode.OK);
+    expect(device.settings.deviceName).not.toBe("Mine");
+    expect(await reset({ settings: true, profiles: true })).toBe(ResultCode.LOCKED);
+    device.answerCode(true);
+    device.expireCode();
+    await later();
+    expect(last("lockCodeStatus")?.state).toBe(LockCodeState.EXPIRED);
+
+    expect(await goBack()).toBe(ResultCode.LOCKED);
+    expect(last("versions")?.modules[0]?.fwVersion).toBe(own);
+    device.answerCode(true);
+    expect(await goBack()).toBe(ResultCode.OK);
+    expect(await remove(id)).toBe(ResultCode.LOCKED);
+    device.answerCode(true);
+    expect(await remove(id)).toBe(ResultCode.OK);
+
+    // a device that does not know it yet
+    device.features = device.features.filter((feature) => feature !== Feature.LOCK_CODE);
+    expect(await reset({ settings: true })).toBe(ResultCode.OK);
   });
 
   it("update a module, but never on the air", async () => {

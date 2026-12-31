@@ -247,6 +247,10 @@ class Feature extends $pb.ProtobufEnum {
   static const Feature FEATURE_DEMO_CONTROL =
       Feature._(5, _omitEnumNames ? '' : 'FEATURE_DEMO_CONTROL');
 
+  /// LockCodeStatus: with a lock set, the device asks for its code before FactoryReset, FirmwareGoBack and PairingRemove
+  static const Feature FEATURE_LOCK_CODE =
+      Feature._(6, _omitEnumNames ? '' : 'FEATURE_LOCK_CODE');
+
   static const $core.List<Feature> values = <Feature>[
     FEATURE_UNSPECIFIED,
     FEATURE_RESET_DECKS,
@@ -254,10 +258,11 @@ class Feature extends $pb.ProtobufEnum {
     FEATURE_TOUR_START,
     FEATURE_LOCK_CHANGE,
     FEATURE_DEMO_CONTROL,
+    FEATURE_LOCK_CODE,
   ];
 
   static final $core.List<Feature?> _byValue =
-      $pb.ProtobufEnum.$_initByValueList(values, 5);
+      $pb.ProtobufEnum.$_initByValueList(values, 6);
   static Feature? valueOf($core.int value) =>
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 
@@ -300,7 +305,7 @@ class ResultCode extends $pb.ProtobufEnum {
   static const ResultCode RESULT_CODE_TOO_OLD =
       ResultCode._(15, _omitEnumNames ? '' : 'RESULT_CODE_TOO_OLD');
 
-  /// The shop mode is on.
+  /// The shop mode is on, the device is locked, or it asks for the code of its lock: LockCodeStatus, or PairingStatus for an offer.
   static const ResultCode RESULT_CODE_LOCKED =
       ResultCode._(16, _omitEnumNames ? '' : 'RESULT_CODE_LOCKED');
 
@@ -1289,6 +1294,40 @@ class LockKind extends $pb.ProtobufEnum {
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 
   const LockKind._(super.value, super.name);
+}
+
+class LockCodeState extends $pb.ProtobufEnum {
+  static const LockCodeState LOCK_CODE_STATE_UNSPECIFIED =
+      LockCodeState._(0, _omitEnumNames ? '' : 'LOCK_CODE_STATE_UNSPECIFIED');
+
+  /// The screen of the device waits for the code.
+  static const LockCodeState LOCK_CODE_STATE_ASKED =
+      LockCodeState._(1, _omitEnumNames ? '' : 'LOCK_CODE_STATE_ASKED');
+
+  /// The code was right: the same command, sent again within seconds_left, is taken once.
+  static const LockCodeState LOCK_CODE_STATE_RIGHT =
+      LockCodeState._(2, _omitEnumNames ? '' : 'LOCK_CODE_STATE_RIGHT');
+
+  /// The user has left the question.
+  static const LockCodeState LOCK_CODE_STATE_CANCELLED =
+      LockCodeState._(3, _omitEnumNames ? '' : 'LOCK_CODE_STATE_CANCELLED');
+  static const LockCodeState LOCK_CODE_STATE_EXPIRED =
+      LockCodeState._(4, _omitEnumNames ? '' : 'LOCK_CODE_STATE_EXPIRED');
+
+  static const $core.List<LockCodeState> values = <LockCodeState>[
+    LOCK_CODE_STATE_UNSPECIFIED,
+    LOCK_CODE_STATE_ASKED,
+    LOCK_CODE_STATE_RIGHT,
+    LOCK_CODE_STATE_CANCELLED,
+    LOCK_CODE_STATE_EXPIRED,
+  ];
+
+  static final $core.List<LockCodeState?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 4);
+  static LockCodeState? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const LockCodeState._(super.value, super.name);
 }
 
 class TourTopic extends $pb.ProtobufEnum {

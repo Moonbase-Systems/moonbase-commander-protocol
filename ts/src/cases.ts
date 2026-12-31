@@ -23,6 +23,7 @@ import {
   Language,
   LinkMode,
   LinkRoute,
+  LockCodeState,
   LockKind,
   ModuleFault,
   ModuleState,
@@ -577,6 +578,7 @@ const bodies: Array<[string, Body]> = [
       },
     },
   ],
+  ["lock_code_status", { case: "lockCodeStatus", value: { state: LockCodeState.RIGHT, secondsLeft: 60 } }],
 ];
 
 export const protoCases: ProtoCase[] = bodies.map(([name, body], index) => ({ name, seq: index + 1, body }));

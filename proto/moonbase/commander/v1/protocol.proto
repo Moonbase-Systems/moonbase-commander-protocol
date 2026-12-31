@@ -153,6 +153,8 @@ enum Feature {
   FEATURE_LOCK_CHANGE = 4;
   // DemoControl, and DemoState.faders
   FEATURE_DEMO_CONTROL = 5;
+  // LockCodeStatus: with a lock set, the device asks for its code before FactoryReset, FirmwareGoBack and PairingRemove
+  FEATURE_LOCK_CODE = 6;
 }
 
 message Hello {
@@ -189,7 +191,7 @@ enum ResultCode {
   RESULT_CODE_ABORTED = 14;
   // Older than the oldest version that the device still takes.
   RESULT_CODE_TOO_OLD = 15;
-  // The shop mode is on.
+  // The shop mode is on, the device is locked, or it asks for the code of its lock: LockCodeStatus, or PairingStatus for an offer.
   RESULT_CODE_LOCKED = 16;
 }
 
@@ -989,6 +991,26 @@ message LockState {
   bool trusted = 4;
 }
 
+enum LockCodeState {
+  LOCK_CODE_STATE_UNSPECIFIED = 0;
+  // The screen of the device waits for the code.
+  LOCK_CODE_STATE_ASKED = 1;
+  // The code was right: the same command, sent again within seconds_left, is taken once.
+  LOCK_CODE_STATE_RIGHT = 2;
+  // The user has left the question.
+  LOCK_CODE_STATE_CANCELLED = 3;
+  LOCK_CODE_STATE_EXPIRED = 4;
+}
+
+// Follows a Result with LOCKED, when a device with a lock asks for its code before a FactoryReset, a FirmwareGoBack or a PairingRemove. It
+// asks also while it is open, but never for a host that is trusted. The code itself is never sent. The end of the connection ends the
+// question and the permission.
+message LockCodeStatus {
+  LockCodeState state = 1;
+  // Only with LOCK_CODE_STATE_RIGHT
+  uint32 seconds_left = 2;
+}
+
 // NOT_FOUND: the device has no lock. The code, its kind and the end of the lock belong to the screen of the device only.
 message LockChange {
   // As in LockState: 1, 5, 15, 60 or 0, as on the screen. Only from a host that is trusted there: NOT_ALLOWED.
@@ -1296,5 +1318,6 @@ message CommanderMessage {
     TourStart tour_start = 131;
     LockChange lock_change = 132;
     DemoControl demo_control = 133;
+    LockCodeStatus lock_code_status = 134;
   }
 }
